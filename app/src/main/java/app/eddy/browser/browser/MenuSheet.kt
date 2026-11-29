@@ -105,6 +105,8 @@ fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidde
 
     var editing by rememberSaveable { mutableStateOf(false) }
     val devToolsAvailable = DevTools.available(LocalContext.current)
+    // shortcut: audio-based, so a muted or paused video hides it; track per-tab <video> state if users ask.
+    val mediaPlaying = MediaService.isPlaying(LocalContext.current)
     val ready = tab?.webView != null
     val healthy = ready && tab?.error == null
     val actions = buildList {
@@ -132,7 +134,7 @@ fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidde
         item(MenuItem.ReopenClosedTab, Icons.Rounded.Restore, vm.tabs.closedCount > 0, click = act { vm.restoreClosedTab() })
         item(MenuItem.DesktopSite, Icons.Rounded.DesktopWindows, webPage, ready, tab?.desktopActive == true, click = act { vm.toggleDesktop() })
         item(MenuItem.FullScreen, Icons.Rounded.Fullscreen, webPage, active = vm.fullscreen, click = act { vm.toggleFullscreen() })
-        item(MenuItem.PlaybackSpeed, Icons.Rounded.Speed, webPage && healthy) {}
+        item(MenuItem.PlaybackSpeed, Icons.Rounded.Speed, webPage && healthy && mediaPlaying) {}
         item(MenuItem.Translate, Icons.Rounded.Translate, webPage && ready, click = act { vm.translateVisible = true })
         item(MenuItem.AddToStartPage, Icons.Rounded.Home, webPage, click = act { tab?.let(vm::addShortcut) })
         item(MenuItem.ViewSource, Icons.Rounded.Code, webPage && healthy, click = act { vm.viewPageSource() })
