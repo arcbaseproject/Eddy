@@ -444,6 +444,8 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="loads_sites_over_https_and_warns_before">Saytları HTTPS ilə yükləyir və hər adi http səhifəsindən əvvəl xəbərdarlıq edir</string>
     <string name="always_open_incognito">Həmişə gizli açılsın</string>
     <string name="new_tabs_links_from_other_apps_and_widge">Yeni tablar, başqa tətbiqlərdən linklər və vidjet axtarışları gizli tabda açılır</string>
+    <string name="allow_incognito_screenshots">Gizli rejimdə ekran şəklinə icazə ver</string>
+    <string name="allow_incognito_screenshots_summary">Ekran şəkilləri, ekran yazısı və son tətbiqlər önizləməsi gizli tabları göstərə bilər</string>
     <string name="offer_to_save_passwords">Parolları yadda saxlamağı təklif et</string>
     <string name="asks_after_you_sign_in_or_sign_up">Daxil olduqdan və ya qeydiyyatdan sonra soruşur</string>
     <string name="needs_a_newer_android_system_webview">Daha yeni Android System WebView tələb olunur</string>

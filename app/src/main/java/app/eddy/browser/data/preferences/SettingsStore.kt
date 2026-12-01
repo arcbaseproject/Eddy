@@ -121,6 +121,7 @@ class SettingsStore(private val context: Context) {
         val restore = booleanPreferencesKey("restore_tabs")
         // Renamed from "always_incognito": 0.6.19 saved it on by default, so this resets everyone to off.
         val alwaysIncognito = booleanPreferencesKey("always_incognito_v2")
+        val incognitoScreenshots = booleanPreferencesKey("incognito_screenshots")
         val switchToNew = booleanPreferencesKey("switch_to_new_tabs")
         val tabLayout = stringPreferencesKey("tab_layout")
         val closeBehavior = stringPreferencesKey("close_behavior")
@@ -184,6 +185,7 @@ class SettingsStore(private val context: Context) {
             autofillPasswords = this[K.autofillPasswords] ?: d.autofillPasswords,
             restoreTabs = this[K.restore] ?: d.restoreTabs,
             alwaysIncognito = this[K.alwaysIncognito] ?: d.alwaysIncognito,
+            incognitoScreenshots = this[K.incognitoScreenshots] ?: d.incognitoScreenshots,
             switchToNewTabs = this[K.switchToNew] ?: d.switchToNewTabs,
             tabLayout = this[K.tabLayout].toEnum(d.tabLayout),
             closeTabBehavior = this[K.closeBehavior].toEnum(d.closeTabBehavior),
@@ -244,6 +246,7 @@ class SettingsStore(private val context: Context) {
         this[K.autofillPasswords] = s.autofillPasswords
         this[K.restore] = s.restoreTabs
         this[K.alwaysIncognito] = s.alwaysIncognito
+        this[K.incognitoScreenshots] = s.incognitoScreenshots
         this[K.switchToNew] = s.switchToNewTabs
         this[K.tabLayout] = s.tabLayout.name
         this[K.closeBehavior] = s.closeTabBehavior.name

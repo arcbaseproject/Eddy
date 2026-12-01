@@ -445,6 +445,8 @@ Each site, search engine and list host you contact can see your IP address and t
     <string name="loads_sites_over_https_and_warns_before">Loads sites over HTTPS and warns before any plain http page</string>
     <string name="always_open_incognito">Always open incognito</string>
     <string name="new_tabs_links_from_other_apps_and_widge">New tabs, links from other apps and widget searches open in an incognito tab</string>
+    <string name="allow_incognito_screenshots">Allow screenshots in incognito</string>
+    <string name="allow_incognito_screenshots_summary">Screenshots, screen recording and the recent apps preview can show incognito tabs</string>
     <string name="offer_to_save_passwords">Offer to save passwords</string>
     <string name="asks_after_you_sign_in_or_sign_up">Asks after you sign in or sign up</string>
     <string name="needs_a_newer_android_system_webview">Needs a newer Android System WebView</string>

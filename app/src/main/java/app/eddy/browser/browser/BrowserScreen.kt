@@ -140,13 +140,15 @@ fun BrowserRoot(vm: BrowserViewModel) {
     val selected = vm.tabs.selected
     val incognito = vm.incognitoShown
 
-    // Incognito content stays out of screenshots and the recents thumbnail while an incognito tab is on screen.
+    // Incognito content stays out of screenshots and the recents thumbnail while an incognito tab is on screen,
+    // unless the user allows screenshots in settings.
     val context = LocalContext.current
+    val secure = incognito && !settings.incognitoScreenshots
     // Keyed on the screen too: the passwords screen clears the same flag when it closes, so re-apply it there.
-    DisposableEffect(incognito, vm.screen) {
+    DisposableEffect(secure, vm.screen) {
         val window = (context as? Activity)?.window
-        if (incognito) window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { if (incognito) window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        if (secure) window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { if (secure) window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 
     EddyTheme(settings, incognito) {

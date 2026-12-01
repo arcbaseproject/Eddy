@@ -445,6 +445,8 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="loads_sites_over_https_and_warns_before">Carrega sites por HTTPS e avisa antes de qualquer página em http simples</string>
     <string name="always_open_incognito">Sempre abrir no modo anônimo</string>
     <string name="new_tabs_links_from_other_apps_and_widge">Novas guias, links de outros apps e pesquisas pelo widget abrem em uma guia anônima</string>
+    <string name="allow_incognito_screenshots">Permitir capturas no modo anônimo</string>
+    <string name="allow_incognito_screenshots_summary">Capturas de tela, gravação de tela e a prévia de apps recentes podem mostrar guias anônimas</string>
     <string name="offer_to_save_passwords">Oferecer para salvar senhas</string>
     <string name="asks_after_you_sign_in_or_sign_up">Pergunta depois que você faz login ou se cadastra</string>
     <string name="needs_a_newer_android_system_webview">Requer um Android System WebView mais recente</string>

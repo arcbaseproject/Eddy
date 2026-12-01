@@ -445,6 +445,8 @@ Cada sitio, buscador y servidor de listas con el que contactas puede ver tu dire
     <string name="loads_sites_over_https_and_warns_before">Carga los sitios por HTTPS y avisa antes de cualquier página http sin cifrar</string>
     <string name="always_open_incognito">Abrir siempre en incógnito</string>
     <string name="new_tabs_links_from_other_apps_and_widge">Las pestañas nuevas, los enlaces de otras apps y las búsquedas del widget se abren en una pestaña de incógnito</string>
+    <string name="allow_incognito_screenshots">Permitir capturas en incógnito</string>
+    <string name="allow_incognito_screenshots_summary">Las capturas de pantalla, la grabación de pantalla y la vista de apps recientes pueden mostrar las pestañas de incógnito</string>
     <string name="offer_to_save_passwords">Ofrecer guardar contraseñas</string>
     <string name="asks_after_you_sign_in_or_sign_up">Pregunta después de que inicies sesión o te registres</string>
     <string name="needs_a_newer_android_system_webview">Necesita una versión más reciente de Android System WebView</string>

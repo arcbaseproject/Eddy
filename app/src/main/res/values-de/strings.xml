@@ -444,6 +444,8 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="loads_sites_over_https_and_warns_before">Lädt Websites über HTTPS und warnt vor jeder einfachen http-Seite</string>
     <string name="always_open_incognito">Immer inkognito öffnen</string>
     <string name="new_tabs_links_from_other_apps_and_widge">Neue Tabs, Links aus anderen Apps und Widget-Suchen öffnen sich in einem Inkognito-Tab</string>
+    <string name="allow_incognito_screenshots">Screenshots im Inkognito-Modus erlauben</string>
+    <string name="allow_incognito_screenshots_summary">Screenshots, Bildschirmaufnahmen und die Vorschau der letzten Apps können Inkognito-Tabs zeigen</string>
     <string name="offer_to_save_passwords">Speichern von Passwörtern anbieten</string>
     <string name="asks_after_you_sign_in_or_sign_up">Fragt nach der Anmeldung oder Registrierung</string>
     <string name="needs_a_newer_android_system_webview">Benötigt eine neuere Android System WebView</string>

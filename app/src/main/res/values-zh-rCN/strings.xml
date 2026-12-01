@@ -443,6 +443,8 @@
     <string name="loads_sites_over_https_and_warns_before">通过 HTTPS 加载网站，并在打开任何普通 http 页面前发出警告</string>
     <string name="always_open_incognito">始终以无痕模式打开</string>
     <string name="new_tabs_links_from_other_apps_and_widge">新标签页、来自其他应用的链接以及小部件搜索都会在无痕标签页中打开</string>
+    <string name="allow_incognito_screenshots">允许在无痕模式下截屏</string>
+    <string name="allow_incognito_screenshots_summary">截屏、录屏和最近应用预览可以显示无痕标签页</string>
     <string name="offer_to_save_passwords">提示保存密码</string>
     <string name="asks_after_you_sign_in_or_sign_up">在你登录或注册后询问</string>
     <string name="needs_a_newer_android_system_webview">需要更新版本的 Android System WebView</string>

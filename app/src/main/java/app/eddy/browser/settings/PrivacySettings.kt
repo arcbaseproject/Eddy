@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Tune
@@ -89,6 +90,8 @@ fun PrivacySettings(vm: BrowserViewModel, s: Settings) {
         SwitchRow(str(R.string.https_only_mode), s.httpsOnly, { v -> vm.launchSettings { it.copy(httpsOnly = v) } }, str(R.string.loads_sites_over_https_and_warns_before), Icons.Rounded.Https)
         GroupDivider()
         SwitchRow(str(R.string.always_open_incognito), s.alwaysIncognito, { v -> vm.launchSettings { it.copy(alwaysIncognito = v) } }, str(R.string.new_tabs_links_from_other_apps_and_widge), Icons.Rounded.VisibilityOff)
+        GroupDivider()
+        SwitchRow(str(R.string.allow_incognito_screenshots), s.incognitoScreenshots, { v -> vm.launchSettings { it.copy(incognitoScreenshots = v) } }, str(R.string.allow_incognito_screenshots_summary), Icons.Rounded.Screenshot)
     }
     SettingsGroup(str(R.string.passwords)) {
         SwitchRow(str(R.string.offer_to_save_passwords), s.savePasswords, { v -> vm.launchSettings { it.copy(savePasswords = v) } }, if (vm.pageBridgeSupported) str(R.string.asks_after_you_sign_in_or_sign_up) else str(R.string.needs_a_newer_android_system_webview), Icons.Rounded.Key, enabled = vm.pageBridgeSupported)

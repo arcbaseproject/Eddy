@@ -445,6 +445,8 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
     <string name="loads_sites_over_https_and_warns_before">Charge les sites en HTTPS et avertit avant toute page en http simple</string>
     <string name="always_open_incognito">Toujours ouvrir en privé</string>
     <string name="new_tabs_links_from_other_apps_and_widge">Les nouveaux onglets, les liens d’autres applis et les recherches du widget s’ouvrent dans un onglet privé</string>
+    <string name="allow_incognito_screenshots">Autoriser les captures en navigation privée</string>
+    <string name="allow_incognito_screenshots_summary">Les captures d’écran, l’enregistrement de l’écran et l’aperçu des applis récentes peuvent afficher les onglets privés</string>
     <string name="offer_to_save_passwords">Proposer d’enregistrer les mots de passe</string>
     <string name="asks_after_you_sign_in_or_sign_up">Demande après la connexion ou l’inscription</string>
     <string name="needs_a_newer_android_system_webview">Nécessite une version plus récente d’Android System WebView</string>

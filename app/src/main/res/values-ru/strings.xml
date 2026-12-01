@@ -446,6 +446,8 @@
     <string name="loads_sites_over_https_and_warns_before">Загружает сайты по HTTPS и предупреждает перед любой страницей с обычным http</string>
     <string name="always_open_incognito">Всегда открывать инкогнито</string>
     <string name="new_tabs_links_from_other_apps_and_widge">Новые вкладки, ссылки из других приложений и поиск из виджета открываются во вкладке инкогнито</string>
+    <string name="allow_incognito_screenshots">Разрешить скриншоты в инкогнито</string>
+    <string name="allow_incognito_screenshots_summary">Скриншоты, запись экрана и превью недавних приложений могут показывать вкладки инкогнито</string>
     <string name="offer_to_save_passwords">Предлагать сохранять пароли</string>
     <string name="asks_after_you_sign_in_or_sign_up">Спрашивает после входа или регистрации</string>
     <string name="needs_a_newer_android_system_webview">Требуется более новый Android System WebView</string>

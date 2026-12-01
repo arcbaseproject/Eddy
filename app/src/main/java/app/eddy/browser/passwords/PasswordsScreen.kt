@@ -103,7 +103,7 @@ fun PasswordsScreen(vm: BrowserViewModel) {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose {
             // This runs after the exit animation, when an incognito tab may already be back on screen and own the flag.
-            if (!vm.incognitoShown) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            if (!vm.incognitoShown || vm.settings.incognitoScreenshots) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             vm.passwordsUnlocked = false
         }
     }

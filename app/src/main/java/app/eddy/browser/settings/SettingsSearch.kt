@@ -70,6 +70,7 @@ internal val settingsIndex = listOf(
     SettingEntry(R.string.add_custom_search_engine, listOf(GENERAL, SEARCH_ENGINES), "custom engine"),
     SettingEntry(R.string.add_filter_list, listOf(PRIVACY, FILTER_LISTS), "custom list url"),
     SettingEntry(R.string.web_debugging, listOf(ADVANCED), "developer inspect devtools usb"),
+    SettingEntry(R.string.allow_incognito_screenshots, listOf(PRIVACY), "screenshot screen capture recording black dark secure private"),
     SettingEntry(R.string.https_only_mode, listOf(PRIVACY), "https secure encryption upgrade insecure http"),
     SettingEntry(R.string.clear_when_i_leave, listOf(PRIVACY), "clear on exit quit delete data swipe recents"),
     SettingEntry(R.string.app_logs, listOf(ADVANCED), "logcat debug crash bug report"),
