@@ -697,6 +697,28 @@ class BrowserAuditTest {
         assertTrue("Incognito tab lost FLAG_SECURE after closing passwords", secure())
     }
 
+    @Test fun incognitoScreenshotsSettingClearsSecureFlag() {
+        fun secure(): Boolean {
+            var flags = 0
+            scenario.onActivity { flags = it.window.attributes.flags }
+            return flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+        }
+        main { vm.newTab(incognito = true) }
+        await { secure() }
+        try {
+            main { vm.launchSettings { it.copy(incognitoScreenshots = true) } }
+            await { !secure() }
+            main { vm.screen = app.eddy.browser.browser.Screen.PASSWORDS }
+            await { secure() } // passwords stay secure regardless of the setting
+            main { vm.screen = app.eddy.browser.browser.Screen.BROWSER }
+            Thread.sleep(1500) // past the passwords exit animation, when it disposes
+            assertFalse("Incognito tab stayed secure with screenshots allowed", secure())
+        } finally {
+            main { vm.launchSettings { it.copy(incognitoScreenshots = false) } }
+            await { !vm.settings.incognitoScreenshots }
+        }
+    }
+
     @Test fun sharedTextOpensItsLink() {
         HttpFixture().use { server ->
             main { vm.handleIntent(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Look at this ${server.origin}/b please")) }
