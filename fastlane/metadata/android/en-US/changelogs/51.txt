@@ -1,0 +1,3 @@
+* New option in Privacy settings: allow screenshots in incognito.
+* The playback speed button shows only while media plays.
+* Reader mode removes unsafe data: and vbscript: links.

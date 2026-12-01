@@ -1,0 +1,3 @@
+* Nueva opción en los ajustes de Privacidad: permitir capturas en incógnito.
+* El botón de velocidad de reproducción solo aparece mientras se reproduce contenido.
+* El modo lectura quita los enlaces data: y vbscript: inseguros.
