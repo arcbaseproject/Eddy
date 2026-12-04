@@ -67,6 +67,7 @@ data class Settings(
     val showBackButton: Boolean = true,
     val showNewTabButton: Boolean = true,
     val showBlockingBadge: Boolean = false,
+    val menuHalfHeight: Boolean = false,
     val toolbarPosition: ToolbarPosition = ToolbarPosition.BOTTOM,
     val homeDensity: HomeDensity = HomeDensity.COMFORTABLE,
     val motion: MotionPref = MotionPref.FULL,

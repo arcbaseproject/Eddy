@@ -742,6 +742,7 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="show_back_button">Geri düyməsini göstər</string>
     <string name="show_new_tab_button">Yeni vərəq düyməsini göstər</string>
     <string name="show_blocking_badge">Bloklama nişanını göstər</string>
+    <string name="menu_half_height">Menyunu yarım hündürlükdə aç</string>
     <string name="compact_list">Yığcam siyahı</string>
     <string name="edit_menu">Menyunu redaktə et</string>
     <string name="check_for_updates">Yeniləmələri yoxla</string>

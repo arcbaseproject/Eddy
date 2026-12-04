@@ -87,6 +87,8 @@ fun AppearanceSettings(vm: BrowserViewModel, s: Settings) {
         SwitchRow(str(R.string.show_new_tab_button), s.showNewTabButton, { v -> vm.launchSettings { it.copy(showNewTabButton = v) } })
         GroupDivider()
         SwitchRow(str(R.string.show_blocking_badge), s.showBlockingBadge, { v -> vm.launchSettings { it.copy(showBlockingBadge = v) } })
+        GroupDivider()
+        SwitchRow(str(R.string.menu_half_height), s.menuHalfHeight, { v -> vm.launchSettings { it.copy(menuHalfHeight = v) } })
     }
     SettingsGroup(str(R.string.motion_and_feedback)) {
         // System "Remove animations" wins over this setting, so say so instead of showing "Full".

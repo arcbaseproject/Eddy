@@ -32,6 +32,7 @@ internal val settingsIndex = listOf(
     SettingEntry(R.string.show_back_button, listOf(APPEARANCE), "address bar toolbar"),
     SettingEntry(R.string.show_new_tab_button, listOf(APPEARANCE), "address bar toolbar"),
     SettingEntry(R.string.show_blocking_badge, listOf(APPEARANCE), "address bar toolbar"),
+    SettingEntry(R.string.menu_half_height, listOf(APPEARANCE), "menu sheet half compact reach"),
     SettingEntry(R.string.toolbar_position, listOf(APPEARANCE), "address bar top bottom"),
     SettingEntry(R.string.start_page, listOf(APPEARANCE), "new tab home customize sections"),
     SettingEntry(R.string.show_title, listOf(APPEARANCE, START_PAGE), "wordmark name heading hide start page"),

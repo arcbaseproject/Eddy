@@ -749,6 +749,7 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="show_back_button">Mostrar botão de voltar</string>
     <string name="show_new_tab_button">Mostrar botão de nova aba</string>
     <string name="show_blocking_badge">Mostrar indicador de bloqueio</string>
+    <string name="menu_half_height">Abrir o menu na metade da tela</string>
     <string name="compact_list">Lista compacta</string>
     <string name="edit_menu">Editar menu</string>
     <string name="check_for_updates">Verificar atualizações</string>

@@ -749,6 +749,7 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
     <string name="show_back_button">Afficher le bouton de retour</string>
     <string name="show_new_tab_button">Afficher le bouton de nouvel onglet</string>
     <string name="show_blocking_badge">Afficher l’indicateur de blocage</string>
+    <string name="menu_half_height">Ouvrir le menu à mi-hauteur</string>
     <string name="compact_list">Liste compacte</string>
     <string name="edit_menu">Modifier le menu</string>
     <string name="check_for_updates">Rechercher des mises à jour</string>

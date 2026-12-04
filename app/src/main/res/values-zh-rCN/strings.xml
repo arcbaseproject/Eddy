@@ -735,6 +735,7 @@
     <string name="show_back_button">显示返回按钮</string>
     <string name="show_new_tab_button">显示新建标签页按钮</string>
     <string name="show_blocking_badge">显示拦截标记</string>
+    <string name="menu_half_height">以半屏高度打开菜单</string>
     <string name="compact_list">紧凑列表</string>
     <string name="edit_menu">编辑菜单</string>
     <string name="check_for_updates">检查更新</string>

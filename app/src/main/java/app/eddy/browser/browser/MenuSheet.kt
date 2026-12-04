@@ -94,7 +94,7 @@ import app.eddy.browser.util.UrlUtils
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidden: Set<String>, savedOrder: List<String>, onDismiss: () -> Unit) {
+fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidden: Set<String>, savedOrder: List<String>, halfHeight: Boolean, onDismiss: () -> Unit) {
     val webPage = tab != null && UrlUtils.isWebUrl(tab.url)
     val haptics = rememberHaptics()
     val reorder = remember { MenuReorder(savedOrder, haptics::longPress) { order -> vm.launchSettings { it.copy(menuOrder = order) } } }
@@ -151,7 +151,7 @@ fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidde
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = !halfHeight),
         dragHandle = {
             Box(Modifier.fillMaxWidth()) {
                 BottomSheetDefaults.DragHandle(Modifier.align(Alignment.Center))

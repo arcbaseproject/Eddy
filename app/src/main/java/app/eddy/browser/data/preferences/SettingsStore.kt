@@ -81,6 +81,7 @@ class SettingsStore(private val context: Context) {
         val showBackButton = booleanPreferencesKey("show_back_button")
         val showNewTabButton = booleanPreferencesKey("show_new_tab_button")
         val showBlockingBadge = booleanPreferencesKey("show_blocking_badge")
+        val menuHalfHeight = booleanPreferencesKey("menu_half_height")
         val toolbar = stringPreferencesKey("toolbar")
         val density = stringPreferencesKey("density")
         val motion = stringPreferencesKey("motion")
@@ -148,6 +149,7 @@ class SettingsStore(private val context: Context) {
             showBackButton = this[K.showBackButton] ?: d.showBackButton,
             showNewTabButton = this[K.showNewTabButton] ?: d.showNewTabButton,
             showBlockingBadge = this[K.showBlockingBadge] ?: d.showBlockingBadge,
+            menuHalfHeight = this[K.menuHalfHeight] ?: d.menuHalfHeight,
             toolbarPosition = this[K.toolbar].toEnum(d.toolbarPosition),
             homeDensity = this[K.density].toEnum(d.homeDensity),
             motion = this[K.motion].toEnum(d.motion),
@@ -208,6 +210,7 @@ class SettingsStore(private val context: Context) {
         this[K.showBackButton] = s.showBackButton
         this[K.showNewTabButton] = s.showNewTabButton
         this[K.showBlockingBadge] = s.showBlockingBadge
+        this[K.menuHalfHeight] = s.menuHalfHeight
         this[K.toolbar] = s.toolbarPosition.name
         this[K.density] = s.homeDensity.name
         this[K.motion] = s.motion.name

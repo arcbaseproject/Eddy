@@ -756,6 +756,7 @@
     <string name="show_back_button">Показывать кнопку «Назад»</string>
     <string name="show_new_tab_button">Показывать кнопку новой вкладки</string>
     <string name="show_blocking_badge">Показывать значок блокировки</string>
+    <string name="menu_half_height">Открывать меню на половину экрана</string>
     <string name="compact_list">Компактный список</string>
     <string name="edit_menu">Настроить меню</string>
     <string name="check_for_updates">Проверить обновления</string>

@@ -745,6 +745,7 @@ Each site, search engine and list host you contact can see your IP address and t
     <string name="show_back_button">Show back button</string>
     <string name="show_new_tab_button">Show new tab button</string>
     <string name="show_blocking_badge">Show blocking badge</string>
+    <string name="menu_half_height">Open menu at half height</string>
     <string name="compact_list">Compact list</string>
     <string name="edit_menu">Edit menu</string>
     <string name="protection_level">Protection level</string>
