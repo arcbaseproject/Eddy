@@ -40,6 +40,7 @@ internal val settingsIndex = listOf(
     SettingEntry(R.string.shortcuts, listOf(APPEARANCE, START_PAGE), "start page tiles hide"),
     SettingEntry(R.string.frequently_visited, listOf(APPEARANCE, START_PAGE), "start page most visited hide"),
     SettingEntry(R.string.recently_visited, listOf(APPEARANCE, START_PAGE), "start page recent hide"),
+    SettingEntry(R.string.wallpaper, listOf(APPEARANCE, START_PAGE), "start page background image photo picture theme"),
     SettingEntry(R.string.background_shapes, listOf(APPEARANCE, START_PAGE), "start page ambient blobs motion hide"),
     SettingEntry(R.string.shortcut_columns, listOf(APPEARANCE, START_PAGE), "start page grid width"),
     SettingEntry(R.string.homepage_layout, listOf(APPEARANCE, START_PAGE), "home density compact comfortable"),

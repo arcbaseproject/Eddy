@@ -355,7 +355,7 @@
     <string name="comfortable">宽松</string>
     <string name="compact">紧凑</string>
     <string name="shortcuts_themselves_are_added_and_reord">快捷方式本身需在起始页上添加和排序。</string>
-    <string name="last_updated_november_2026">最后更新于 2026 年 11 月</string>
+    <string name="last_updated_december_2026">最后更新于 2026 年 12 月</string>
     <string name="last_updated_september_2026">最后更新于 2026 年 9 月</string>
     <string name="the_short_version">简而言之</string>
     <string name="eddy_does_not_collect_sell_or_share_your">Eddy 不会收集、出售或分享你的个人数据。它没有账号、广告、分析或崩溃报告。</string>
@@ -366,6 +366,7 @@
 • 书签、文件夹和起始页快捷方式。
 • 你的设置（包括显示哪些菜单项）以及你为各个网站所做的选择，例如相机或位置权限。
 • 打开的标签页及其页面预览，以便你重新打开应用时 Eddy 可以恢复它们。Eddy 从不保存无痕标签页。
+• 起始页壁纸（如果你选择了）。Eddy 保存一份缩小的副本，不含照片的位置或其他信息。
 • 网站图标，以及网页通过浏览器引擎创建的 Cookie、网站数据和缓存。
 • 你的下载列表。文件本身保存在“下载”文件夹中。
 • 已保存的登录信息。Eddy 存储网站地址和用户名，并使用保存在 Android Keystore 中的密钥加密每个密码。
@@ -767,4 +768,10 @@
     <plurals name="lists_failed_to_update">
         <item quantity="other">%1$d 个列表更新失败</item>
     </plurals>
+    <string name="wallpaper">壁纸</string>
+    <string name="wallpaper_none">无</string>
+    <string name="wallpaper_set">起始页背后的照片</string>
+    <string name="choose_image">选择图片</string>
+    <string name="remove_wallpaper">移除壁纸</string>
+    <string name="could_not_use_that_image">无法使用该图片</string>
 </resources>

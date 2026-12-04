@@ -356,7 +356,7 @@
     <string name="comfortable">Komfortabel</string>
     <string name="compact">Kompakt</string>
     <string name="shortcuts_themselves_are_added_and_reord">Verknüpfungen selbst werden auf der Startseite hinzugefügt und sortiert.</string>
-    <string name="last_updated_november_2026">Zuletzt aktualisiert im November 2026</string>
+    <string name="last_updated_december_2026">Zuletzt aktualisiert im Dezember 2026</string>
     <string name="last_updated_september_2026">Zuletzt aktualisiert im September 2026</string>
     <string name="the_short_version">Kurz gesagt</string>
     <string name="eddy_does_not_collect_sell_or_share_your">"Eddy sammelt, verkauft oder teilt keine personenbezogenen Daten. Es hat keine Konten, keine Werbung, keine Analysen und keine Absturzberichte. "</string>
@@ -367,6 +367,7 @@
 • Lesezeichen, Ordner und Verknüpfungen auf der Startseite.
 • Deine Einstellungen, einschließlich der sichtbaren Menüeinträge, und die Entscheidungen, die du für einzelne Websites triffst, etwa Kamera- oder Standortzugriff.
 • Offene Tabs und ihre Seitenvorschauen, damit Eddy sie beim erneuten Öffnen der App wiederherstellen kann. Eddy speichert nie Inkognito-Tabs.
+• Das Hintergrundbild der Startseite, falls Sie eines auswählen. Eddy speichert eine verkleinerte Kopie ohne den Aufnahmeort oder andere Angaben des Fotos.
 • Website-Symbole sowie die Cookies, Websitedaten und den Cache, die Webseiten über die Browser-Engine anlegen.
 • Eine Liste deiner Downloads. Die Dateien selbst landen in deinem Download-Ordner.
 • Gespeicherte Anmeldedaten. Eddy speichert die Websiteadresse und den Benutzernamen und verschlüsselt jedes Passwort mit einem Schlüssel, der im Android Keystore bleibt.
@@ -776,4 +777,10 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
         <item quantity="one">%1$d Liste konnte nicht aktualisiert werden</item>
         <item quantity="other">%1$d Listen konnten nicht aktualisiert werden</item>
     </plurals>
+    <string name="wallpaper">Hintergrundbild</string>
+    <string name="wallpaper_none">Keins</string>
+    <string name="wallpaper_set">Foto hinter der Startseite</string>
+    <string name="choose_image">Bild auswählen</string>
+    <string name="remove_wallpaper">Hintergrundbild entfernen</string>
+    <string name="could_not_use_that_image">Dieses Bild kann nicht verwendet werden</string>
 </resources>

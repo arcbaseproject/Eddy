@@ -358,7 +358,7 @@
     <string name="comfortable">Просторный</string>
     <string name="compact">Компактный</string>
     <string name="shortcuts_themselves_are_added_and_reord">Сами ярлыки добавляются и упорядочиваются на стартовой странице.</string>
-    <string name="last_updated_november_2026">Последнее обновление: ноябрь 2026 г.</string>
+    <string name="last_updated_december_2026">Последнее обновление: декабрь 2026 г.</string>
     <string name="last_updated_september_2026">Последнее обновление: сентябрь 2026 г.</string>
     <string name="the_short_version">Коротко</string>
     <string name="eddy_does_not_collect_sell_or_share_your">"Eddy не собирает, не продаёт и не передаёт ваши личные данные. В нём нет аккаунтов, рекламы, аналитики и отчётов о сбоях. "</string>
@@ -369,6 +369,7 @@
 • Закладки, папки и ярлыки стартовой страницы.
 • Ваши настройки, включая выбор видимых пунктов меню, и решения, принятые для отдельных сайтов, например доступ к камере или местоположению.
 • Открытые вкладки и их превью, чтобы Eddy мог восстановить их при следующем запуске. Eddy никогда не сохраняет вкладки инкогнито.
+• Обои стартовой страницы, если вы их выбрали. Eddy хранит уменьшенную копию без местоположения и других данных фото.
 • Значки сайтов, а также cookie, данные сайтов и кеш, которые веб-страницы создают через движок браузера.
 • Список ваших загрузок. Сами файлы сохраняются в папку «Загрузки».
 • Сохранённые данные для входа. Eddy хранит адрес сайта и имя пользователя и шифрует каждый пароль ключом, который остаётся в Android Keystore.
@@ -794,4 +795,10 @@
         <item quantity="many">Не удалось обновить %1$d списков</item>
         <item quantity="other">Не удалось обновить %1$d списка</item>
     </plurals>
+    <string name="wallpaper">Обои</string>
+    <string name="wallpaper_none">Нет</string>
+    <string name="wallpaper_set">Фото за стартовой страницей</string>
+    <string name="choose_image">Выбрать изображение</string>
+    <string name="remove_wallpaper">Убрать обои</string>
+    <string name="could_not_use_that_image">Не удалось использовать это изображение</string>
 </resources>

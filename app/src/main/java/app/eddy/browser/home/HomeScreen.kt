@@ -2,6 +2,14 @@ package app.eddy.browser.home
 
 import app.eddy.browser.R
 import app.eddy.browser.util.str
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -90,7 +98,16 @@ fun HomeScreen(
 
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
       Box(Modifier.fillMaxSize()) {
-        if (settings.homeShowBackground) AmbientShapes()
+        val context = LocalContext.current
+        val wallpaper by produceState<Bitmap?>(null, vm.wallpaperVersion) {
+            value = if (vm.wallpaperVersion == 0L) null else withContext(Dispatchers.IO) { Wallpaper.load(context) }
+        }
+        val image = wallpaper
+        if (image != null) {
+            Image(image.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            // Keeps the title and sections readable on any photo.
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f)))
+        } else if (settings.homeShowBackground) AmbientShapes()
         BoxWithConstraints(Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.TopCenter) {
             val columns = settings.homeColumns.takeIf { it > 0 } ?: if (maxWidth >= 600.dp) 6 else 4
             Column(

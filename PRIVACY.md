@@ -1,6 +1,6 @@
 # Eddy Privacy Policy
 
-_Last updated November 2026_
+_Last updated December 2026_
 
 ## The short version
 
@@ -12,6 +12,7 @@ Eddy does not collect, sell or share your personal data. It has no accounts, adv
 - Bookmarks, folders and home-page shortcuts.
 - Your settings, including which menu items you show, and the choices you make for individual sites, such as camera or location access.
 - Open tabs and their page previews, so Eddy can restore them when you reopen the app. Eddy never saves incognito tabs.
+- The start page wallpaper, if you choose one. Eddy keeps a resized copy without the photo's location or other details.
 - Site icons, and the cookies, site data and cache that web pages create through the browser engine.
 - A list of your downloads. The files themselves go to your Downloads folder.
 - Saved logins. Eddy stores the site address and username, and encrypts each password with a key that stays in the Android Keystore.

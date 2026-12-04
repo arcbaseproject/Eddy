@@ -357,7 +357,7 @@
     <string name="comfortable">Confortable</string>
     <string name="compact">Compacte</string>
     <string name="shortcuts_themselves_are_added_and_reord">Les raccourcis eux-mêmes s’ajoutent et se réorganisent sur la page d’accueil.</string>
-    <string name="last_updated_november_2026">Dernière mise à jour : novembre 2026</string>
+    <string name="last_updated_december_2026">Dernière mise à jour : décembre 2026</string>
     <string name="last_updated_september_2026">Dernière mise à jour : septembre 2026</string>
     <string name="the_short_version">En bref</string>
     <string name="eddy_does_not_collect_sell_or_share_your">"Eddy ne collecte, ne vend ni ne partage vos données personnelles. Il n’a ni comptes, ni publicité, ni statistiques, ni rapports de plantage. "</string>
@@ -368,6 +368,7 @@
 • Favoris, dossiers et raccourcis de la page d’accueil.
 • Vos paramètres, dont les éléments visibles du menu, et les choix que vous faites pour chaque site, comme l’accès à la caméra ou à la position.
 • Les onglets ouverts et leurs aperçus, pour qu’Eddy les restaure quand vous rouvrez l’appli. Eddy n’enregistre jamais les onglets privés.
+• Le fond d’écran de la page d’accueil, si vous en choisissez un. Eddy conserve une copie réduite sans le lieu ni les autres informations de la photo.
 • Les icônes des sites, ainsi que les cookies, données de site et cache que les pages web créent via le moteur du navigateur.
 • Une liste de vos téléchargements. Les fichiers eux-mêmes vont dans votre dossier Téléchargements.
 • Les identifiants enregistrés. Eddy stocke l’adresse du site et le nom d’utilisateur, et chiffre chaque mot de passe avec une clé qui reste dans l’Android Keystore.
@@ -783,4 +784,10 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
         <item quantity="one">%1$d liste n’a pas pu être mise à jour</item>
         <item quantity="other">%1$d listes n’ont pas pu être mises à jour</item>
     </plurals>
+    <string name="wallpaper">Fond d’écran</string>
+    <string name="wallpaper_none">Aucun</string>
+    <string name="wallpaper_set">Photo derrière la page d’accueil</string>
+    <string name="choose_image">Choisir une image</string>
+    <string name="remove_wallpaper">Retirer le fond d’écran</string>
+    <string name="could_not_use_that_image">Impossible d’utiliser cette image</string>
 </resources>

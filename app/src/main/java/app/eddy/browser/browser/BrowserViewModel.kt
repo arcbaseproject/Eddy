@@ -25,6 +25,7 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -71,6 +72,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.eddy.browser.MainActivity
 import app.eddy.browser.R
+import app.eddy.browser.home.Wallpaper
 import app.eddy.browser.widget.SearchWidget
 import java.util.UUID
 
@@ -243,6 +245,24 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     }
 
     fun launchSettings(block: (Settings) -> Settings) { viewModelScope.launch { store.update(block) } }
+
+    /** Changes whenever the start-page wallpaper is set or removed; 0 means none. */
+    var wallpaperVersion by mutableLongStateOf(Wallpaper.file(app).lastModified())
+        private set
+
+    fun setWallpaper(uri: Uri) {
+        viewModelScope.launch {
+            if (withContext(Dispatchers.IO) { Wallpaper.save(app, uri) }) wallpaperVersion = System.currentTimeMillis()
+            else snackbar(str(R.string.could_not_use_that_image))
+        }
+    }
+
+    fun removeWallpaper() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { Wallpaper.file(app).delete() }
+            wallpaperVersion = 0
+        }
+    }
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {

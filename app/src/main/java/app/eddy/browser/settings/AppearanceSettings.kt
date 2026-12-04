@@ -3,6 +3,11 @@ package app.eddy.browser.settings
 import app.eddy.browser.R
 import app.eddy.browser.util.str
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -123,6 +128,8 @@ fun StartPageSettings(vm: BrowserViewModel, s: Settings) {
         GroupDivider()
         SwitchRow(str(R.string.recently_visited), s.homeShowRecent, { v -> vm.launchSettings { it.copy(homeShowRecent = v) } })
         GroupDivider()
+        WallpaperRow(vm)
+        GroupDivider()
         SwitchRow(str(R.string.background_shapes), s.homeShowBackground, { v -> vm.launchSettings { it.copy(homeShowBackground = v) } }, str(R.string.drifting_silhouettes_behind_the_page))
     }
     SettingsGroup(str(R.string.shortcuts)) {
@@ -143,6 +150,23 @@ fun StartPageSettings(vm: BrowserViewModel, s: Settings) {
         ChoiceRow(str(R.string.homepage_layout), HomeDensity.entries, s.homeDensity, { if (it == HomeDensity.COMFORTABLE) str(R.string.comfortable) else str(R.string.compact) }, { v -> vm.launchSettings { it.copy(homeDensity = v) } })
     }
     SettingsFootnote(str(R.string.shortcuts_themselves_are_added_and_reord))
+}
+
+@Composable
+private fun WallpaperRow(vm: BrowserViewModel) {
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::setWallpaper) }
+    var menu by remember { mutableStateOf(false) }
+    val choose = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    Box {
+        ActionRow(
+            str(R.string.wallpaper), { if (vm.wallpaperVersion == 0L) choose() else menu = true },
+            if (vm.wallpaperVersion == 0L) str(R.string.wallpaper_none) else str(R.string.wallpaper_set),
+        )
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text(str(R.string.choose_image)) }, onClick = { menu = false; choose() })
+            DropdownMenuItem(text = { Text(str(R.string.remove_wallpaper)) }, onClick = { menu = false; vm.removeWallpaper() })
+        }
+    }
 }
 
 @Composable
