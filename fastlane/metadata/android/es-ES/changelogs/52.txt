@@ -1,0 +1,2 @@
+* Arrastra una pestaña sobre otra en el selector de pestañas para ponerlas en una carpeta.
+* Vídeo a pantalla completa: toca dos veces a los lados para saltar 10 segundos y desliza a la izquierda para el brillo y a la derecha para el volumen.

@@ -1,0 +1,2 @@
+* Drag a tab onto another in the tab switcher to put them in a folder.
+* Full-screen video: double-tap the sides to skip 10 seconds, swipe on the left for brightness and on the right for volume.
