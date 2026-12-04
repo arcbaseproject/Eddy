@@ -164,8 +164,8 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
             if (isMainFrame) host.onClipboardRead(tab, sourceOrigin.toString(), reply)
         }
         WebViewCompat.addDocumentStartJavaScript(view, ClipboardBridge.SOURCE, setOf("*"))
-        // Playback speed reaches players inside iframes, which the main frame's script cannot touch across origins.
-        WebViewCompat.addDocumentStartJavaScript(view, SPEED_SCRIPT, setOf("*"))
+        // Playback speed and seeking reach players inside iframes, which the main frame's script cannot touch across origins.
+        WebViewCompat.addDocumentStartJavaScript(view, MEDIA_SCRIPT, setOf("*"))
     }
 
     /** Settings that do not depend on the current site; also re-run when the user changes a preference. */
@@ -405,11 +405,16 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
                 "if(v){if(!s)s={v:v,m:v.muted,r:v.playbackRate};v.muted=true;v.playbackRate=16;" +
                 "var b=document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');if(b)b.click()}" +
                 "else if(s){s.v.muted=s.m;s.v.playbackRate=s.r;s=null}},300)})()"
-        /** Sets this frame's media to the posted speed and passes the message on to its own child frames. */
-        private const val SPEED_SCRIPT =
-            "addEventListener('message',function(e){var r=e.data&&e.data.eddySpeed;if(typeof r!='number')return;" +
-                "document.querySelectorAll('video,audio').forEach(function(m){m.playbackRate=r});" +
-                "for(var i=0;i<frames.length;i++)frames[i].postMessage({eddySpeed:r},'*')})"
+        /**
+         * Sets this frame's media to the posted speed, or seeks its started videos by the posted seconds,
+         * and passes the message on to its own child frames.
+         */
+        private const val MEDIA_SCRIPT =
+            "addEventListener('message',function(e){var d=e.data||{},r=d.eddySpeed,k=d.eddySeek;" +
+                "if(typeof r=='number')document.querySelectorAll('video,audio').forEach(function(m){m.playbackRate=r});" +
+                "else if(typeof k=='number')document.querySelectorAll('video').forEach(function(m){if(m.currentTime>0)m.currentTime+=k});" +
+                "else return;var o=typeof r=='number'?{eddySpeed:r}:{eddySeek:k};" +
+                "for(var i=0;i<frames.length;i++)frames[i].postMessage(o,'*')})"
         private const val DNT_SCRIPT =
             "try{Object.defineProperty(navigator,'doNotTrack',{get:function(){return '1'}});" +
                 "Object.defineProperty(navigator,'globalPrivacyControl',{get:function(){return true}})}catch(e){}"

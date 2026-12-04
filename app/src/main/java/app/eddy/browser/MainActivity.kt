@@ -284,9 +284,11 @@ class MainActivity : ComponentActivity() {
 
     private fun showCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
         if (customView != null) { callback.onCustomViewHidden(); return }
-        customView = view
+        val layout = VideoGestureLayout(this, window, vm::seekVideo)
+        layout.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        customView = layout
         customViewCallback = callback
-        (window.decorView as FrameLayout).addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        (window.decorView as FrameLayout).addView(layout, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -297,6 +299,9 @@ class MainActivity : ComponentActivity() {
     private fun hideCustomView() {
         val view = customView ?: return
         (window.decorView as FrameLayout).removeView(view)
+        (view as ViewGroup).removeAllViews()
+        // Brightness set by swiping only lasts for the video.
+        window.attributes = window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
         customView = null
         customViewCallback?.onCustomViewHidden()
         customViewCallback = null

@@ -606,6 +606,15 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         )
     }
 
+    /** Seeks started videos by [seconds]; the posted message reaches iframes through WebViewFactory's media script. */
+    fun seekVideo(seconds: Int) {
+        tabs.selected?.webView?.evaluateJavascript(
+            "document.querySelectorAll('video').forEach(function(m){if(m.currentTime>0)m.currentTime+=$seconds});" +
+                "for(var i=0;i<frames.length;i++)frames[i].postMessage({eddySeek:$seconds},'*')",
+            null,
+        )
+    }
+
     fun toggleDevTools() {
         val tab = tabs.selected ?: return
         val view = tab.webView ?: return
