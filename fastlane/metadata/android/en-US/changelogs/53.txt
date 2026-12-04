@@ -1,3 +1,4 @@
 * Stronger ad and tracker blocking: EasyList and EasyPrivacy are now on by default, and more filter rules work.
 * Blocked requests now fail like in other ad blockers, so ad block tests show what Eddy really blocks.
 * New option to open the menu at half height: Settings > Appearance.
+* Set your own photo as the start page wallpaper: Settings > Appearance > Start page.

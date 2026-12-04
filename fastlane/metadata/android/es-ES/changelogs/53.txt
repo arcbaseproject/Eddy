@@ -1,3 +1,4 @@
 * Bloqueo de anuncios y rastreadores más fuerte: EasyList y EasyPrivacy vienen activadas por defecto y funcionan más reglas de filtro.
 * Las solicitudes bloqueadas ahora fallan como en otros bloqueadores, así que las pruebas de bloqueo muestran lo que Eddy bloquea de verdad.
 * Nueva opción para abrir el menú a media altura: Ajustes > Apariencia.
+* Pon tu propia foto como fondo de la página de inicio: Ajustes > Apariencia > Página de inicio.
