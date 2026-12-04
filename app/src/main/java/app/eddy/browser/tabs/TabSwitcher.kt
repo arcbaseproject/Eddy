@@ -106,7 +106,7 @@ fun TabSwitcher(vm: BrowserViewModel, settings: Settings, modifier: Modifier = M
     val group = vm.switcherGroup?.takeIf { it in groups }
     val shown = if (group == null) mode else mode.filter { it.group == group }
     var folderFor by remember { mutableStateOf<BrowserTab?>(null) }
-    var newFolderFor by remember { mutableStateOf<BrowserTab?>(null) }
+    var newFolderFor by remember { mutableStateOf<List<BrowserTab>?>(null) }
     val normalCount = all.count { !it.incognito }
     val incognitoCount = all.count { it.incognito }
     var menu by remember { mutableStateOf(false) }
@@ -118,6 +118,8 @@ fun TabSwitcher(vm: BrowserViewModel, settings: Settings, modifier: Modifier = M
     var finger by remember { mutableStateOf(Offset.Zero) }
     var grab by remember { mutableStateOf(Offset.Zero) }
     var lastSwap by remember { mutableLongStateOf(0L) }
+    // Tab under the finger's centre zone: dropping there puts both tabs in one folder.
+    var dropOn by remember { mutableStateOf<BrowserTab?>(null) }
 
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -181,6 +183,7 @@ fun TabSwitcher(vm: BrowserViewModel, settings: Settings, modifier: Modifier = M
                             compact = settings.tabLayout == TabLayout.COMPACT,
                             thumbHeight = if (columns == 1) 120.dp else Dimens.tabCardThumbHeight,
                             dragging = dragging,
+                            dropTarget = dropOn?.id == tab.id,
                             onFolder = { folderFor = tab },
                             // The dragged card follows the finger, so only the others animate into their new places.
                             modifier = Modifier
@@ -198,19 +201,33 @@ fun TabSwitcher(vm: BrowserViewModel, settings: Settings, modifier: Modifier = M
                                         onDrag = { change, _ ->
                                             change.consume()
                                             finger = (slots[tab.id]?.topLeft ?: Offset.Zero) + change.position
-                                            val now = System.currentTimeMillis()
-                                            // Let layout catch up with one swap before considering the next.
-                                            if (now - lastSwap < 150) return@detectDragGesturesAfterLongPress
                                             val visible = grid.layoutInfo.visibleItemsInfo.map { it.key }
                                             val target = shown.firstOrNull { it.id != tab.id && it.id in visible && slots[it.id]?.contains(finger) == true }
-                                            if (target != null) { haptics.tick(); vm.tabs.move(tab, target); lastSwap = now }
+                                            val zone = target?.let { dropZone(finger, slots.getValue(it.id), slots[tab.id] ?: Rect.Zero) }
+                                            // Tabs already in the same folder have nothing to merge, so they only reorder.
+                                            val merge = target?.takeIf { zone == DropZone.MERGE && (it.group == null || it.group != tab.group) }
+                                            if (merge != null && merge != dropOn) haptics.tick()
+                                            dropOn = merge
+                                            val now = System.currentTimeMillis()
+                                            // Let layout catch up with one swap before considering the next.
+                                            if (target != null && zone == DropZone.SWAP && now - lastSwap >= 150) { haptics.tick(); vm.tabs.move(tab, target); lastSwap = now }
                                         },
-                                        onDragEnd = { draggingId = null },
-                                        onDragCancel = { draggingId = null },
+                                        onDragEnd = {
+                                            draggingId = null
+                                            dropOn?.let { target ->
+                                                haptics.confirm()
+                                                if (target.group != null) { tab.group = target.group; vm.tabs.requestPersist() }
+                                                else newFolderFor = listOf(tab, target)
+                                            }
+                                            dropOn = null
+                                        },
+                                        onDragCancel = { draggingId = null; dropOn = null },
                                     )
                                 }
                                 .graphicsLayer {
                                     if (dragging) (finger - grab - (slots[tab.id]?.topLeft ?: finger - grab)).let { translationX = it.x; translationY = it.y }
+                                    // The lifted card covers its drop target, so let the target's highlight show through.
+                                    alpha = if (dragging && dropOn != null) 0.7f else 1f
                                 },
                         )
                     }
@@ -266,27 +283,27 @@ fun TabSwitcher(vm: BrowserViewModel, settings: Settings, modifier: Modifier = M
             label = { i -> if (i == 0) str(R.string.no_folder) else groups.getOrNull(i - 1) ?: str(R.string.new_folder) },
             onDismiss = { folderFor = null },
             onSelect = { i ->
-                if (i > groups.size) newFolderFor = tab
+                if (i > groups.size) newFolderFor = listOf(tab)
                 else { tab.group = groups.getOrNull(i - 1); vm.tabs.requestPersist() }
             },
         )
     }
-    newFolderFor?.let { tab ->
+    newFolderFor?.let { tabs ->
         TextInputDialog(
             title = str(R.string.new_folder), initial = "", label = str(R.string.folder_name),
             onDismiss = { newFolderFor = null },
-            onConfirm = { name -> tab.group = name; vm.tabs.requestPersist(); newFolderFor = null },
+            onConfirm = { name -> tabs.forEach { it.group = name }; vm.tabs.requestPersist(); newFolderFor = null },
         )
     }
 }
 
 @Composable
-private fun TabCard(vm: BrowserViewModel, tab: BrowserTab, selected: Boolean, compact: Boolean, thumbHeight: androidx.compose.ui.unit.Dp, dragging: Boolean, onFolder: () -> Unit, modifier: Modifier = Modifier) {
+private fun TabCard(vm: BrowserViewModel, tab: BrowserTab, selected: Boolean, compact: Boolean, thumbHeight: androidx.compose.ui.unit.Dp, dragging: Boolean, dropTarget: Boolean, onFolder: () -> Unit, modifier: Modifier = Modifier) {
     val haptics = rememberHaptics()
     val thumb by produceState(vm.thumbnails.peek(tab.id), tab.id, tab.thumbVersion) { value = vm.thumbnails.load(tab.id) }
     val scheme = MaterialTheme.colorScheme
-    val border by animateFloatAsState(if (selected) 3f else 0f, spatialSpring(), label = "selected")
-    val lift by animateFloatAsState(if (dragging) 1.05f else 1f, spatialSpring(), label = "lift")
+    val border by animateFloatAsState(if (selected || dropTarget) 3f else 0f, spatialSpring(), label = "selected")
+    val lift by animateFloatAsState(if (dragging) 1.05f else if (dropTarget) 0.92f else 1f, spatialSpring(), label = "lift")
     val title = tab.displayTitle(if (tab.isHome) str(R.string.new_tab) else str(R.string.tab))
 
     val preview: @Composable (Modifier) -> Unit = { size ->
@@ -348,4 +365,18 @@ private fun TabCard(vm: BrowserViewModel, tab: BrowserTab, selected: Boolean, co
             }
         }
     }
+}
+
+internal enum class DropZone { NONE, MERGE, SWAP }
+
+/**
+ * Where a dragged card's finger sits on [target]: the middle half merges into a folder, the band on the far side
+ * from the dragged card's own slot [from] swaps, and the near band does nothing, so the finger can reach the middle.
+ */
+internal fun dropZone(finger: Offset, target: Rect, from: Rect): DropZone {
+    val inner = Rect(target.left + target.width / 4, target.top + target.height / 4, target.right - target.width / 4, target.bottom - target.height / 4)
+    if (inner.contains(finger)) return DropZone.MERGE
+    val toTarget = target.center - from.center
+    val past = finger - target.center
+    return if (past.x * toTarget.x + past.y * toTarget.y > 0) DropZone.SWAP else DropZone.NONE
 }
