@@ -277,6 +277,8 @@ class SettingsStore(private val context: Context) {
                 "builtin-trackers", "Eddy tracker list", "asset://filters/eddy-trackers.txt",
                 enabled = true, builtIn = true, tracker = true,
             ),
+            FilterList("easylist", "EasyList", "https://easylist.to/easylist/easylist.txt"),
+            FilterList("easyprivacy", "EasyPrivacy", "https://easylist.to/easylist/easyprivacy.txt", tracker = true),
             FilterList(
                 "adguard-dns", "AdGuard DNS filter",
                 "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt",
@@ -342,7 +344,7 @@ class SettingsStore(private val context: Context) {
             // Lists shipped after the user's settings were written are added, keeping their default state. Older
             // settings have no record, but their decoder already re-added every default, so all count as seen.
             val known = seen ?: DefaultFilterLists.map { it.id }.toSet()
-            saved + DefaultFilterLists.filter { d -> d.id !in known && saved.none { it.id == d.id } }
+            saved + DefaultFilterLists.filter { d -> d.id !in known && saved.none { it.id == d.id || it.url == d.url } }
         }.getOrDefault(DefaultFilterLists)
     }
 }

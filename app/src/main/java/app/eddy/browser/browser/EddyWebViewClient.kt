@@ -19,6 +19,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import app.eddy.browser.data.models.ExternalLinks
 import app.eddy.browser.privacy.ContentBlocker
+import app.eddy.browser.privacy.NetworkRule
 import app.eddy.browser.util.UrlUtils
 import java.io.ByteArrayInputStream
 
@@ -29,9 +30,9 @@ class EddyWebViewClient(
 ) : WebViewClient() {
 
     /**
-     * A blocked request answers with empty content of the type the page asked for. Answering an image with
-     * an error made WebView draw its broken-image placeholder where the ad used to be; a transparent pixel
-     * leaves nothing behind.
+     * A blocked image answers with a transparent pixel: an error made WebView draw its broken-image placeholder
+     * where the ad used to be. Anything else fails like a network error, as in other blockers, so scripts and
+     * fetches see the request was blocked instead of loading an empty file.
      */
     private fun blocked(request: WebResourceRequest): WebResourceResponse {
         val accept = request.requestHeaders["Accept"].orEmpty()
@@ -44,8 +45,8 @@ class EddyWebViewClient(
             accept.contains("text/html") -> "text/html"
             else -> "text/plain"
         }
-        val body = if (image) TRANSPARENT_GIF else ByteArray(0)
-        return WebResourceResponse(mime, null, 200, "OK", mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(body))
+        if (image) return WebResourceResponse(mime, null, 200, "OK", mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(TRANSPARENT_GIF))
+        return WebResourceResponse(mime, null, 200, "OK", mapOf("Cache-Control" to "no-store"), FailingStream)
     }
 
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -239,7 +240,9 @@ class EddyWebViewClient(
         if (request.isForMainFrame || (!tab.blockingActive && !tab.trackerBlockingActive)) return null
         val reqHost = request.url.host?.lowercase() ?: return null
         val pageHost = tab.pageHost
-        if (!host.blocker.isRequestBlocked(request.url.toString(), reqHost, pageHost, tab.blockingActive, tab.trackerBlockingActive)) return null
+        val url = request.url.toString()
+        val type = NetworkRule.typeOf(url, request.requestHeaders["Accept"].orEmpty())
+        if (!host.blocker.isRequestBlocked(url, reqHost, pageHost, tab.blockingActive, tab.trackerBlockingActive, type)) return null
         tab.blockedRaw++
         host.blocker.blockedTotal.incrementAndGet()
         if (!tab.incognito) Log.d("ContentBlocker", "Blocked $reqHost on $pageHost")
@@ -267,6 +270,11 @@ class EddyWebViewClient(
 
     private companion object {
         const val ERROR_SCHEME = "chrome-error://"
+        /** A body that fails to read makes WebView fail the request, so the page sees a blocked request, not an empty file. */
+        private object FailingStream : java.io.InputStream() {
+            override fun available(): Int = throw java.io.IOException("blocked")
+            override fun read(): Int = throw java.io.IOException("blocked")
+        }
         val IMAGE_SUFFIXES = listOf(".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif", ".ico", ".bmp")
         /** 1x1 fully transparent GIF. */
         val TRANSPARENT_GIF: ByteArray = android.util.Base64.decode(

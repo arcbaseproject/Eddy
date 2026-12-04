@@ -21,6 +21,8 @@ adnxs-simple.com
 adotmob.com
 adroll.com
 adrta.com
+ads-api.tiktok.com
+ads-sg.tiktok.com
 adsafeprotected.com
 ads-api.twitter.com
 adscale.de
@@ -37,6 +39,7 @@ ads.twitter.com
 ads.yahoo.com
 adsymptotic.com
 adtech.com
+adtech.yahooinc.com
 adtechus.com
 adtelligent.com
 adverline.com
@@ -60,6 +63,7 @@ bidtheatre.com
 bluekai.com
 brightcove-ads.com
 bsa.network
+business-api.tiktok.com
 buysellads.com
 carbonads.com
 casalemedia.com

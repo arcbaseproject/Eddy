@@ -64,13 +64,13 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
     }
 
     /** URL rules can block same-site resources; domain-only lists retain their third-party safeguard. */
-    fun isRequestBlocked(url: String, host: String, pageHost: String, ads: Boolean, trackers: Boolean): Boolean {
+    fun isRequestBlocked(url: String, host: String, pageHost: String, ads: Boolean, trackers: Boolean, type: Int = 0): Boolean {
         if (!ads && !trackers) return false
         awaitFirstLoad()
         val current = rules
         val thirdParty = isThirdParty(host, pageHost)
-        val adDecision = if (ads) current.adUrls.decision(url, host, pageHost, thirdParty) else null
-        val trackerDecision = if (trackers) current.trackerUrls.decision(url, host, pageHost, thirdParty) else null
+        val adDecision = if (ads) current.adUrls.decision(url, host, pageHost, thirdParty, type) else null
+        val trackerDecision = if (trackers) current.trackerUrls.decision(url, host, pageHost, thirdParty, type) else null
         if (adDecision == false || trackerDecision == false) return false
         return adDecision == true || trackerDecision == true ||
             (thirdParty && isBlocked(host, ads, trackers))

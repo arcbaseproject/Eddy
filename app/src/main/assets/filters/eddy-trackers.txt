@@ -17,6 +17,7 @@ api.segment.io
 appboy.com
 app-measurement.com
 appmetrica.yandex.com
+appmetrica.yandex.ru
 appsflyer.com
 bam.nr-data.net
 bat.bing.com
@@ -27,6 +28,7 @@ bugsnag.com
 chartbeat.com
 chartbeat.net
 clarity.ms
+click.googleanalytics.com
 clicky.com
 comscore.com
 counter.yadro.ru
@@ -127,6 +129,7 @@ tenjin.io
 tiqcdn.com
 top-fwz1.mail.ru
 top.mail.ru
+tracking.rus.miui.com
 trackingmore.com
 trackjs.com
 tribalfusion.com
