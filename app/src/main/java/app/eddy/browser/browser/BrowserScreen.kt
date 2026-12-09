@@ -200,13 +200,18 @@ fun BrowserRoot(vm: BrowserViewModel) {
                     }
                 }
                 val lift by animateFloatAsState(
-                    if (vm.screen == Screen.BROWSER && settings.toolbarPosition == ToolbarPosition.BOTTOM && !vm.editing) 1f else 0f,
+                    when {
+                        // Above the switcher's Done / New tab / menu row (16dp padding + 56dp button, less the snackbar's own 12dp margin and the host's 16dp, plus 8dp).
+                        vm.screen == Screen.TABS -> 52f
+                        vm.screen == Screen.BROWSER && settings.toolbarPosition == ToolbarPosition.BOTTOM && !vm.editing -> 38f
+                        else -> 0f
+                    },
                     spatialSpring(), label = "snackLift",
                 )
                 // Over the bottom bar, the message sits just above it (chromeGap + omniboxHeight, less the snackbar's own 12dp margin, plus 8dp).
                 SnackbarHost(
                     snackbar,
-                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp + (lift * 38).dp),
+                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp + lift.dp),
                 ) { data ->
                     // Swiping either way dismisses; without this the message has to time out on its own.
                     val dismiss = key(data) {
