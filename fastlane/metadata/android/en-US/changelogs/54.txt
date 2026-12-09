@@ -1,0 +1,1 @@
+* After you close a tab, the Undo message no longer covers the Done, New tab and menu buttons.

@@ -1,0 +1,1 @@
+* Al cerrar una pestaña, el mensaje Deshacer ya no tapa los botones Listo, Pestaña nueva y menú.
