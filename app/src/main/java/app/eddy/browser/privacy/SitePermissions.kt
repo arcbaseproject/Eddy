@@ -102,10 +102,23 @@ class SitePermissions(private val dao: SiteSettingsDao, private val scope: Corou
         scope.launch { writes.withLock { loaded.await(); dao.delete(host); if (revisions[host] === mine) cache.remove(host) } }
     }
 
-    fun resetAll() {
+    private fun clearInMemory() {
         revisions.clear()
         cache.clear()
         private.clear()
-        scope.launch { writes.withLock { loaded.await(); dao.clear(); cache.keys.removeAll { !revisions.containsKey(it) } } }
+    }
+
+    private suspend fun persistResetAll() {
+        writes.withLock { loaded.await(); dao.clear(); cache.keys.removeAll { !revisions.containsKey(it) } }
+    }
+
+    suspend fun resetAllNow() {
+        clearInMemory()
+        persistResetAll()
+    }
+
+    fun resetAll() {
+        clearInMemory()
+        scope.launch { persistResetAll() }
     }
 }

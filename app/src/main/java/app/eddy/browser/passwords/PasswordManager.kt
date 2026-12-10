@@ -111,7 +111,9 @@ class PasswordManager(private val dao: LoginDao, private val scope: CoroutineSco
 
     fun touch(id: Long) { scope.launch { dao.touch(id, System.currentTimeMillis()) } }
     fun delete(id: Long) { scope.launch { dao.delete(id) } }
-    fun deleteAll() { scope.launch { dao.clear() } }
+    suspend fun deleteAllNow() { dao.clear() }
+
+    fun deleteAll() { scope.launch { deleteAllNow() } }
     fun neverSave(origin: String) { scope.launch { dao.block(LoginBlock(origin)) } }
     fun resetNeverSave() { scope.launch { dao.clearBlocklist() } }
 

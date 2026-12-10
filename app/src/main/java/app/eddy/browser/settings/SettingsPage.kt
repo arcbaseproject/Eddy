@@ -15,6 +15,7 @@ enum class SettingsPage(@StringRes private val titleRes: Int) {
     SITE_PERMISSIONS(R.string.site_permissions),
     FILTER_LISTS(R.string.filter_lists),
     PRIVACY_REPORT(R.string.privacy_report),
+    CLEAR_BROWSING_DATA(R.string.clear_browsing_data),
     SEARCH_ENGINES(R.string.search_engines),
     ABOUT(R.string.about),
     SUPPORT(R.string.support),

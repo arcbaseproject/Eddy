@@ -9,13 +9,15 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import app.eddy.browser.AppContainer
 import app.eddy.browser.EddyApp
+import app.eddy.browser.data.models.DataType
+import app.eddy.browser.data.models.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Deletes browsing data when the task is swiped out of recents, for the "clear when I leave" setting.
+ * Deletes the selected browsing data when the task is swiped out of recents, for the "clear when I leave" setting.
  * A service is the only place Android still calls code after the task is gone; the activity's own
  * lifecycle callbacks are not guaranteed to run.
  */
@@ -28,9 +30,12 @@ class ExitCleanupService : Service() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val container = (application as EddyApp).container
-        if (container.settings.value.clearOnExit) {
+        val settings = container.settings.value
+        if (ExitCleanup.shouldRun(settings)) {
             // The process is about to go away, so this runs inline rather than on a scope that may never resume.
-            runCatching { runBlocking { ExitCleanup.run(this@ExitCleanupService, container) } }
+            runCatching { runBlocking { ExitCleanup.run(this@ExitCleanupService, container, settings.clearOnExitTypes) } }
+        } else {
+            ExitCleanup.clearPending(this@ExitCleanupService)
         }
         stopSelf()
         super.onTaskRemoved(rootIntent)
@@ -55,20 +60,82 @@ object ExitCleanup {
 
     fun markOpen(context: Context) { runCatching { marker(context).createNewFile() } }
 
+    fun clearPending(context: Context) { runCatching { marker(context).delete() } }
+
     fun pending(context: Context) = marker(context).exists()
 
+    /** Saved passwords are manual-only and never deleted automatically on exit. */
+    fun effectiveTypes(types: Set<DataType>): Set<DataType> = types - DataType.PASSWORDS
+
+    fun shouldRun(settings: Settings): Boolean = settings.clearOnExit && effectiveTypes(settings.clearOnExitTypes).isNotEmpty()
+
     /** Call on the main thread: the WebView storage APIs need it. */
-    suspend fun run(context: Context, container: AppContainer) {
-        withContext(Dispatchers.IO) {
-            container.database.history().clear()
-            container.favicons.clear()
-            // Restored tabs carry their whole back/forward history, so they go too. The folders stay: their owners hold them open.
-            listOf("tabs.json", "tabs.json.bak", "tabs.json.new").forEach { File(context.filesDir, it).delete() }
-            listOf("tabstate", "thumbs").forEach { dir -> File(context.filesDir, dir).listFiles()?.forEach { it.deleteRecursively() } }
-        }
-        CookieManager.getInstance().apply { removeAllCookies(null); flush() }
-        WebStorage.getInstance().deleteAllData()
-        WebView(context).apply { clearCache(true); destroy() }
+    suspend fun run(
+        context: Context,
+        container: AppContainer,
+        types: Set<DataType> = container.settings.value.clearOnExitTypes,
+    ) {
+        clearBrowsingData(context, container, effectiveTypes(types), clearSessionFiles = true)
         marker(context).delete()
     }
+}
+
+/**
+ * Clears the requested browsing data types. Must be called on the main thread when [DataType.COOKIES] or
+ * [DataType.CACHE] is included because WebView storage APIs require it.
+ */
+suspend fun clearBrowsingData(
+    context: Context,
+    container: AppContainer,
+    types: Set<DataType>,
+    historyRangeMillis: Long? = null,
+    webView: WebView? = null,
+    clearSessionFiles: Boolean = false,
+) {
+    clearSelectedData(
+        types = types,
+        clearHistory = {
+            withContext(Dispatchers.IO) {
+                if (historyRangeMillis == null) container.history.clearNow()
+                else container.history.deleteSinceNow(historyRangeMillis)
+                if (clearSessionFiles) clearSavedSessionFiles(context.filesDir)
+            }
+        },
+        clearCookies = {
+            CookieManager.getInstance().apply { removeAllCookies(null); flush() }
+            WebStorage.getInstance().deleteAllData()
+        },
+        clearCache = {
+            if (webView != null) webView.clearCache(true) else WebView(context).apply { clearCache(true); destroy() }
+            withContext(Dispatchers.IO) { container.favicons.clear() }
+            container.thumbnails.clear()
+        },
+        clearDownloads = { withContext(Dispatchers.IO) { container.downloads.clearFinishedNow() } },
+        clearSiteSettings = { withContext(Dispatchers.IO) { container.sites.resetAllNow() } },
+        clearPasswords = { withContext(Dispatchers.IO) { container.passwords.deleteAllNow() } },
+    )
+}
+
+internal suspend fun clearSelectedData(
+    types: Set<DataType>,
+    clearHistory: suspend () -> Unit,
+    clearCookies: () -> Unit,
+    clearCache: suspend () -> Unit,
+    clearDownloads: suspend () -> Unit,
+    clearSiteSettings: suspend () -> Unit,
+    clearPasswords: suspend () -> Unit,
+) {
+    if (types.isEmpty()) return
+    if (DataType.HISTORY in types) clearHistory()
+    if (DataType.COOKIES in types) clearCookies()
+    if (DataType.CACHE in types) clearCache()
+    if (DataType.DOWNLOADS in types) clearDownloads()
+    if (DataType.SITE_SETTINGS in types) clearSiteSettings()
+    if (DataType.PASSWORDS in types) clearPasswords()
+}
+
+internal fun clearSavedSessionFiles(filesDir: File) {
+    // Restored tabs carry their whole back/forward history, so they go too. The folders stay: their owners hold them open.
+    listOf("tabs.json", "tabs.json.bak", "tabs.json.new").forEach { File(filesDir, it).delete() }
+    File(filesDir, "tabstate").listFiles()?.forEach { it.deleteRecursively() }
 }

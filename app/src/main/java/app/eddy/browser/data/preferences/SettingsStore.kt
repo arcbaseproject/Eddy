@@ -114,6 +114,7 @@ class SettingsStore(private val context: Context) {
         val dnt = booleanPreferencesKey("dnt")
         val httpsOnly = booleanPreferencesKey("https_only")
         val clearOnExit = booleanPreferencesKey("clear_on_exit")
+        val clearOnExitTypes = stringPreferencesKey("clear_on_exit_types")
         val onboardingDone = booleanPreferencesKey("onboarding_done")
         val discordAnnounced = booleanPreferencesKey("discord_announced")
         val changelogSeen = intPreferencesKey("changelog_seen")
@@ -180,6 +181,7 @@ class SettingsStore(private val context: Context) {
             doNotTrack = this[K.dnt] ?: d.doNotTrack,
             httpsOnly = this[K.httpsOnly] ?: d.httpsOnly,
             clearOnExit = this[K.clearOnExit] ?: d.clearOnExit,
+            clearOnExitTypes = this[K.clearOnExitTypes]?.let(::decodeDataTypes) ?: d.clearOnExitTypes,
             onboardingCompleted = this[K.onboardingDone] ?: d.onboardingCompleted,
             discordAnnounced = this[K.discordAnnounced] ?: d.discordAnnounced,
             changelogSeen = this[K.changelogSeen] ?: d.changelogSeen,
@@ -242,6 +244,7 @@ class SettingsStore(private val context: Context) {
         this[K.dnt] = s.doNotTrack
         this[K.httpsOnly] = s.httpsOnly
         this[K.clearOnExit] = s.clearOnExit
+        this[K.clearOnExitTypes] = encodeDataTypes(s.clearOnExitTypes)
         this[K.onboardingDone] = s.onboardingCompleted
         this[K.discordAnnounced] = s.discordAnnounced
         this[K.changelogSeen] = s.changelogSeen
@@ -346,5 +349,13 @@ class SettingsStore(private val context: Context) {
             val known = seen ?: DefaultFilterLists.map { it.id }.toSet()
             saved + DefaultFilterLists.filter { d -> d.id !in known && saved.none { it.id == d.id || it.url == d.url } }
         }.getOrDefault(DefaultFilterLists)
+
+        internal fun encodeDataTypes(types: Set<DataType>): String =
+            DataType.entries.filter { it in types && it != DataType.PASSWORDS }.joinToString(",") { it.name }
+
+        internal fun decodeDataTypes(raw: String): Set<DataType> =
+            raw.split(',').mapNotNullTo(mutableSetOf()) { name ->
+                DataType.entries.firstOrNull { it.name == name && it != DataType.PASSWORDS }
+            }
     }
 }

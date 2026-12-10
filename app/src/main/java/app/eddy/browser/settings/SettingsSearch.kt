@@ -61,7 +61,7 @@ internal val settingsIndex = listOf(
     SettingEntry(R.string.cookies, listOf(PRIVACY), "third-party block"),
     SettingEntry(R.string.javascript, listOf(PRIVACY), "js scripts"),
     SettingEntry(R.string.site_permissions, listOf(PRIVACY, SITE_PERMISSIONS), "location camera microphone per-site"),
-    SettingEntry(R.string.clear_browsing_data, listOf(PRIVACY), "delete history cache cookies wipe"),
+    SettingEntry(R.string.clear_browsing_data, listOf(PRIVACY, CLEAR_BROWSING_DATA), "delete history cache cookies wipe"),
 
     SettingEntry(R.string.restore_tabs_on_launch, listOf(TABS), "reopen session"),
     SettingEntry(R.string.switch_to_tabs_opened_by_links, listOf(TABS), "new tab background focus automatic"),
@@ -74,7 +74,7 @@ internal val settingsIndex = listOf(
     SettingEntry(R.string.web_debugging, listOf(ADVANCED), "developer inspect devtools usb"),
     SettingEntry(R.string.allow_incognito_screenshots, listOf(PRIVACY), "screenshot screen capture recording black dark secure private"),
     SettingEntry(R.string.https_only_mode, listOf(PRIVACY), "https secure encryption upgrade insecure http"),
-    SettingEntry(R.string.clear_when_i_leave, listOf(PRIVACY), "clear on exit quit delete data swipe recents"),
+    SettingEntry(R.string.clear_when_i_leave, listOf(PRIVACY, CLEAR_BROWSING_DATA), "clear on exit quit delete data swipe recents"),
     SettingEntry(R.string.app_logs, listOf(ADVANCED), "logcat debug crash bug report"),
     SettingEntry(R.string.reset_all_settings, listOf(ADVANCED), "defaults restore"),
     SettingEntry(R.string.check_for_updates, listOf(ABOUT), "update new version release download apk"),

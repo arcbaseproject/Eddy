@@ -30,9 +30,13 @@ class HistoryManager(private val dao: HistoryDao, private val scope: CoroutineSc
 
     fun delete(id: Long) { scope.launch { dao.delete(id) } }
 
-    fun deleteSince(millisAgo: Long) { scope.launch { dao.deleteSince(System.currentTimeMillis() - millisAgo) } }
+    suspend fun deleteSinceNow(millisAgo: Long) { dao.deleteSince(System.currentTimeMillis() - millisAgo) }
 
-    fun clear() { scope.launch { dao.clear() } }
+    suspend fun clearNow() { dao.clear() }
+
+    fun deleteSince(millisAgo: Long) { scope.launch { deleteSinceNow(millisAgo) } }
+
+    fun clear() { scope.launch { clearNow() } }
 
     /** History older than three months is dropped once per launch to keep queries fast. */
     fun prune() { scope.launch { dao.deleteBefore(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(90)) } }
