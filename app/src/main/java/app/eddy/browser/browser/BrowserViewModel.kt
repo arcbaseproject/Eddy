@@ -21,7 +21,6 @@ import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.URLUtil
-import android.webkit.WebStorage
 import android.webkit.WebView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,6 +44,7 @@ import app.eddy.browser.data.database.SiteSettings
 import androidx.webkit.JavaScriptReplyProxy
 import org.json.JSONArray
 import org.json.JSONObject
+import app.eddy.browser.data.models.DataType
 import app.eddy.browser.data.models.ExternalLinks
 import app.eddy.browser.data.models.HomepageMode
 import app.eddy.browser.data.models.SearchEngine
@@ -54,6 +54,7 @@ import app.eddy.browser.downloads.BlobDownloader
 import app.eddy.browser.downloads.DownloadNames
 import app.eddy.browser.downloads.DownloadRequest
 import app.eddy.browser.privacy.ExitCleanup
+import app.eddy.browser.privacy.clearBrowsingData as clearStoredBrowsingData
 import app.eddy.browser.passwords.ClipboardClearReceiver
 import app.eddy.browser.privacy.SiteFeature
 import app.eddy.browser.settings.SettingsPage
@@ -95,8 +96,6 @@ private val TEXT_MIME = Regex("text/.*|application/(json|xml|javascript|xhtml\\+
 private val TEXT_EXTENSIONS = setOf("txt", "html", "htm", "xhtml", "css", "js", "mjs", "json", "xml", "svg", "md", "csv", "log", "ini", "yml", "yaml")
 // ponytail: longer files are cut off; page through the stream if people need whole multi-megabyte logs.
 private const val MAX_SOURCE_CHARS = 2_000_000
-
-enum class DataType { HISTORY, COOKIES, CACHE, DOWNLOADS, SITE_SETTINGS, PASSWORDS }
 
 /** A submitted login waiting to see whether the sign-in worked before the user is asked to save it. */
 private class PendingLogin(val tabId: String, val origin: String, val username: String, val password: String, val at: Long)
@@ -221,7 +220,15 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         MediaService.pauseAll = { tabs.tabs.forEach { it.webView?.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m => m.pause())", null) } }
         viewModelScope.launch {
             // The last session ended without the swipe cleanup running (the system had stopped its service).
-            if (settings.clearOnExit && ExitCleanup.pending(app)) runCatching { ExitCleanup.run(app, container) }
+            if (ExitCleanup.pending(app)) {
+                if (ExitCleanup.shouldRun(settings)) {
+                    runCatching { ExitCleanup.run(app, container, settings.clearOnExitTypes) }
+                    // Re-mark the newly started session in case MainActivity armed ExitCleanupService while cleanup was running.
+                    if (ExitCleanup.shouldRun(settings)) ExitCleanup.markOpen(app)
+                } else {
+                    ExitCleanup.clearPending(app)
+                }
+            }
             downloads.clearIncognito()
             val restored = settings.restoreTabs && tabs.restore()
             if (!restored || settings.alwaysIncognito) openHomeTab(settings.alwaysIncognito)
@@ -796,22 +803,10 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
 
     fun clearBrowsingData(types: Set<DataType>, historyRangeMillis: Long?) {
         viewModelScope.launch {
-            if (DataType.HISTORY in types) if (historyRangeMillis == null) history.clear() else history.deleteSince(historyRangeMillis)
-            if (DataType.COOKIES in types) {
-                val cm = android.webkit.CookieManager.getInstance()
-                cm.removeAllCookies(null)
-                cm.flush()
-                WebStorage.getInstance().deleteAllData()
-            }
-            if (DataType.CACHE in types) {
-                val view = tabs.selected?.webView?.takeIf { !it.incognito }
-                if (view != null) view.clearCache(true) else WebView(app).apply { clearCache(true); destroy() }
-                container.favicons.clear()
-                thumbnails.clear()
-            }
-            if (DataType.DOWNLOADS in types) downloads.clearFinished()
-            if (DataType.SITE_SETTINGS in types) sites.resetAll()
-            if (DataType.PASSWORDS in types) passwords.deleteAll()
+            clearStoredBrowsingData(
+                app, container, types, historyRangeMillis,
+                webView = tabs.selected?.webView?.takeIf { !it.incognito },
+            )
             snackbar(str(R.string.browsing_data_cleared))
         }
     }

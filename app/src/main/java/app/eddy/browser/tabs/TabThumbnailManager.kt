@@ -68,10 +68,10 @@ class TabThumbnailManager(context: Context, private val scope: CoroutineScope) {
     fun trim() = cache.evictAll()
 
     /** Forgets every preview, on disk too, for "Clear cached images and files". */
-    fun clear() {
+    suspend fun clear() {
         generation++
         cache.evictAll()
-        scope.launch(io) { dir.listFiles()?.forEach { it.delete() } }
+        withContext(io) { dir.listFiles()?.forEach { it.delete() } }
     }
 
     /** Drops files for tabs that no longer exist. */

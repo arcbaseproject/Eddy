@@ -3,6 +3,10 @@ package app.eddy.browser.data.models
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 enum class ToolbarPosition { BOTTOM, TOP }
 enum class CookieMode { ALLOW_ALL, BLOCK_THIRD_PARTY, BLOCK_ALL }
+enum class DataType { HISTORY, COOKIES, CACHE, DOWNLOADS, SITE_SETTINGS, PASSWORDS }
+
+/** Default types cleared when "Clear when I leave" is enabled (and for the [ProtectionLevel.STRICT] preset). */
+val DefaultClearOnExitTypes: Set<DataType> = setOf(DataType.HISTORY, DataType.COOKIES, DataType.CACHE)
 
 /** Presets over the privacy switches. The level is derived, never stored: any other mix of switches reads as CUSTOM. */
 enum class ProtectionLevel {
@@ -11,6 +15,7 @@ enum class ProtectionLevel {
     fun applyTo(s: Settings): Settings = if (this == CUSTOM) s else s.copy(
         adBlock = true, trackerProtection = true, doNotTrack = true, httpsOnly = true,
         cookieMode = CookieMode.BLOCK_THIRD_PARTY, clearOnExit = this == STRICT,
+        clearOnExitTypes = if (this == STRICT) DefaultClearOnExitTypes else s.clearOnExitTypes,
     )
 
     companion object {
@@ -101,8 +106,9 @@ data class Settings(
     val doNotTrack: Boolean = true,
     /** Upgrades http:// pages to https:// and shows a warning when the secure version does not load. */
     val httpsOnly: Boolean = true,
-    /** Clears history, open tabs, cookies, site data and cache when the app is swiped away or its process ends. */
+    /** Clears the selected [clearOnExitTypes] when the app is swiped away or its process ends. */
     val clearOnExit: Boolean = false,
+    val clearOnExitTypes: Set<DataType> = DefaultClearOnExitTypes,
     val onboardingCompleted: Boolean = false,
     /** Set once the Discord announcement has been shown, so it never appears again. */
     val discordAnnounced: Boolean = false,

@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withStarted
 import app.eddy.browser.browser.BrowserRoot
+import app.eddy.browser.privacy.ExitCleanup
 import app.eddy.browser.privacy.ExitCleanupService
 import app.eddy.browser.settings.AppIcon
 import app.eddy.browser.browser.BrowserViewModel
@@ -128,7 +129,10 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             // The service only matters once the task is swiped away, so it is started, not bound.
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.settingsState.collect { if (it.clearOnExit) ExitCleanupService.arm(this@MainActivity) }
+                vm.settingsState.collect {
+                    if (ExitCleanup.shouldRun(it)) ExitCleanupService.arm(this@MainActivity)
+                    else ExitCleanup.clearPending(this@MainActivity)
+                }
             }
         }
         if (savedInstanceState == null) vm.handleIntent(intent)

@@ -136,6 +136,7 @@ fun SettingsScreen(vm: BrowserViewModel, settings: Settings) {
                     SettingsPage.SITE_PERMISSIONS -> SitePermissionsSettings(vm)
                     SettingsPage.FILTER_LISTS -> FilterListsSettings(vm, settings)
                     SettingsPage.PRIVACY_REPORT -> PrivacyReport(vm, settings)
+                    SettingsPage.CLEAR_BROWSING_DATA -> ClearBrowsingDataSettings(vm, settings)
                     SettingsPage.SEARCH_ENGINES -> SearchSettings(vm, settings)
                     SettingsPage.ABOUT -> AboutSettings(vm)
                     SettingsPage.SUPPORT -> SupportSettings()

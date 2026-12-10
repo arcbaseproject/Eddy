@@ -465,7 +465,9 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="clear_browsing_data">Browserdaten löschen</string>
     <string name="history_cookies_cache_and_more">Verlauf, Cookies, Cache und mehr</string>
     <string name="clear_when_i_leave">Beim Verlassen löschen</string>
-    <string name="deletes_history_open_tabs_cookies_site_d">Löscht Verlauf, offene Tabs, Cookies, Websitedaten und Cache, wenn du Eddy wegwischst oder es geschlossen wird</string>
+    <string name="deletes_history_open_tabs_cookies_site_d">Löscht die ausgewählten Daten, wenn du Eddy wegwischst oder es geschlossen wird</string>
+    <string name="clear_data_selection_footnote">Änderungen werden sofort für „Beim Verlassen löschen“ gespeichert. Gespeicherte Passwörter werden nur gelöscht, wenn du auf „Löschen“ tippst.</string>
+    <string name="time_range_manual_history_footnote">Der Zeitraum gilt nur für den Browserverlauf, wenn du auf „Löschen“ tippst.</string>
     <string name="incognito_tabs_use_a_separate_storage_pr">Inkognito-Tabs nutzen ein separates Speicherprofil. Eddy löscht es, wenn der letzte Inkognito-Tab geschlossen wird.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">Die WebView dieses Geräts kann den Inkognito-Speicher nicht isolieren. Inkognito-Tabs überspringen Verlauf und Cache, teilen aber Cookies mit normalen Tabs.</string>
     <string name="browsing_history_range">Zeitraum des Browserverlaufs: %1$s</string>
