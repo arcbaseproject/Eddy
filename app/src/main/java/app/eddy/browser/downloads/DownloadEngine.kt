@@ -14,6 +14,7 @@ import app.eddy.browser.data.database.DownloadStatus
 import app.eddy.browser.data.models.DownloadLocation
 import app.eddy.browser.data.models.Settings
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +67,8 @@ class DownloadEngine(
     private val profileCookie: (String) -> String = { "" },
 ) {
     private val partDir = File(context.filesDir, "downloads").apply { mkdirs() }
-    private val jobs = ConcurrentHashMap<Long, Job>()
+    private class Transfer(val job: Job, val settled: CompletableDeferred<Unit> = CompletableDeferred())
+    private val jobs = ConcurrentHashMap<Long, Transfer>()
     private val intents = ConcurrentHashMap<Long, DownloadStatus>()
     private val privateDownloads = Mutex()
     /** id -> (host the cookie was read for, Cookie header). Never sent to a different host. */
@@ -111,19 +113,25 @@ class DownloadEngine(
 
     fun pause(id: Long) {
         intents[id] = DownloadStatus.PAUSED
-        jobs[id]?.cancel(CancellationException("paused"))
+        jobs[id]?.job?.cancel(CancellationException("paused"))
     }
 
     fun resume(id: Long) {
-        if (jobs.containsKey(id)) return
-        start(id)
+        val transfer = jobs[id]
+        if (transfer == null) start(id) else scope.launch {
+            transfer.settled.await()
+            privateDownloads.withLock {
+                val status = dao.get(id)?.status
+                if (status == DownloadStatus.PAUSED || status == DownloadStatus.FAILED) start(id)
+            }
+        }
     }
 
     fun retry(id: Long) = resume(id)
 
     fun cancel(id: Long) {
         intents[id] = DownloadStatus.CANCELED
-        val job = jobs[id]
+        val job = jobs[id]?.job
         if (job != null) job.cancel(CancellationException("canceled")) else scope.launch { finishCanceled(id) }
     }
 
@@ -135,7 +143,11 @@ class DownloadEngine(
     }
 
     private suspend fun deleteNow(id: Long, deleteFile: Boolean) {
-        jobs[id]?.let { intents[id] = DownloadStatus.CANCELED; it.cancelAndJoin() }
+        jobs[id]?.let {
+            intents[id] = DownloadStatus.CANCELED
+            it.job.cancel()
+            it.settled.await()
+        }
         val d = dao.get(id)
         if (d != null && deleteFile && d.contentUri.isNotEmpty()) {
             runCatching { context.contentResolver.delete(Uri.parse(d.contentUri), null, null) }
@@ -151,13 +163,12 @@ class DownloadEngine(
     /** The system ran out of background time: stop every transfer where it is, so each can resume later. */
     fun pauseAll() { jobs.keys.forEach(::pause) }
 
-    private suspend fun Job.cancelAndJoin() { cancel(); join() }
-
     private fun start(id: Long) {
         val job = scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
             slots.withPermit { run(id) }
         }
-        if (jobs.putIfAbsent(id, job) != null) { job.cancel(); return }
+        val transfer = Transfer(job)
+        if (jobs.putIfAbsent(id, transfer) != null) { job.cancel(); return }
         _active.update { it + 1 }
         job.invokeOnCompletion { cause ->
             // Even a job cancelled before its body starts needs a terminal database state.
@@ -170,8 +181,9 @@ class DownloadEngine(
                 } finally {
                     intents.remove(id)
                     _live.update { it - id }
-                    jobs.remove(id, job)
+                    jobs.remove(id, transfer)
                     _active.update { it - 1 }
+                    transfer.settled.complete(Unit)
                 }
             }
         }

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import app.eddy.browser.browser.BrowserViewModel
+import app.eddy.browser.data.database.DownloadStatus
 import app.eddy.browser.downloads.DownloadRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -469,11 +470,12 @@ class BrowserAuditTest {
             try {
                 kotlinx.coroutines.withTimeout(15000) { while ((vm.downloads.live.value[id]?.downloaded ?: 0) == 0L) kotlinx.coroutines.delay(50) }
                 vm.downloads.pause(id)
-                kotlinx.coroutines.withTimeout(15000) { while (vm.downloads.active.value != 0) kotlinx.coroutines.delay(50) }
-                assertEquals(app.eddy.browser.data.database.DownloadStatus.PAUSED, dao.get(id)!!.status)
+                kotlinx.coroutines.withTimeout(15000) { dao.all().first { rows -> rows.any { it.id == id && it.status == DownloadStatus.PAUSED } } }
                 vm.downloads.resume(id)
-                kotlinx.coroutines.withTimeout(15000) { while (vm.downloads.active.value != 0) kotlinx.coroutines.delay(50) }
-                val result = dao.get(id)!!
+                val result = kotlinx.coroutines.withTimeout(15000) {
+                    dao.all().first { rows -> rows.any { it.id == id && it.status in setOf(DownloadStatus.COMPLETED, DownloadStatus.FAILED) } }
+                        .single { it.id == id }
+                }
                 assertEquals(result.error, app.eddy.browser.data.database.DownloadStatus.COMPLETED, result.status)
                 assertEquals(2L * 1024 * 1024, result.downloadedBytes)
             } finally { vm.downloads.delete(id, true) }
