@@ -7,6 +7,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import app.eddy.browser.browser.BrowserViewModel
 import app.eddy.browser.data.database.DownloadStatus
+import app.eddy.browser.data.models.CloseTabBehavior
 import app.eddy.browser.downloads.DownloadEngine
 import app.eddy.browser.downloads.DownloadRequest
 import kotlinx.coroutines.flow.first
@@ -92,6 +93,25 @@ class BrowserAuditTest {
             }
         } finally {
             runBlocking { store.update { it.copy(alwaysIncognito = original) } }
+        }
+    }
+
+    @Test fun adjacentCloseSkipsPrivateTabs() {
+        val store = (instrumentation.targetContext.applicationContext as EddyApp).container.settingsStore
+        val original = vm.settingsState.value.closeTabBehavior
+        try {
+            runBlocking { store.update { it.copy(closeTabBehavior = CloseTabBehavior.ADJACENT) } }
+            await { vm.settingsState.value.closeTabBehavior == CloseTabBehavior.ADJACENT }
+            main {
+                val first = vm.tabs.selected!!
+                vm.tabs.newTab(incognito = true, select = false)
+                val next = vm.tabs.newTab(select = false)
+                vm.tabs.newTab(select = false)
+                vm.closeTab(first)
+                assertEquals(next.id, vm.tabs.selectedId)
+            }
+        } finally {
+            runBlocking { store.update { it.copy(closeTabBehavior = original) } }
         }
     }
 

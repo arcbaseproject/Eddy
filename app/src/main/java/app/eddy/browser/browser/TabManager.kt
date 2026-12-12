@@ -266,7 +266,7 @@ class TabManager(
         val next = tabs.firstOrNull { it.id == closedTab.openerId && (!keepPrivate || it.incognito) }
             ?: when (settings().closeTabBehavior) {
                 CloseTabBehavior.RECENT -> sameMode.maxByOrNull { it.lastActive }
-                CloseTabBehavior.ADJACENT -> tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))?.takeIf { it.incognito == closedTab.incognito }
+                CloseTabBehavior.ADJACENT -> tabs.subList(index, tabs.size).firstOrNull { it.incognito == closedTab.incognito }
                     ?: sameMode.lastOrNull()
             }
             ?: tabs.takeUnless { keepPrivate }?.maxByOrNull { it.lastActive }
