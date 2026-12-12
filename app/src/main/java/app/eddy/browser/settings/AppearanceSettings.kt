@@ -64,19 +64,21 @@ fun AppearanceSettings(vm: BrowserViewModel, s: Settings) {
             GroupDivider()
             SwitchRow(str(R.string.dynamic_colors), s.dynamicColor, { v -> vm.launchSettings { it.copy(dynamicColor = v) } }, str(R.string.use_colors_from_your_wallpaper))
         }
-        if (!dynamicAvailable || !s.dynamicColor) {
-            GroupDivider()
-            Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Palette.entries.forEachIndexed { i, p ->
-                    val selected = s.palette == i
-                    Box(
-                        Modifier.size(Dimens.touchTarget).clip(CircleShape).background(p.swatch)
-                            .border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                            .clickable { vm.launchSettings { it.copy(palette = i) } }
-                            .semantics { contentDescription = str(R.string.palette_description, p.label) + if (selected) str(R.string.selected_suffix) else "" },
-                        contentAlignment = Alignment.Center,
-                    ) { if (selected) Icon(Icons.Rounded.Check, null, tint = androidx.compose.ui.graphics.Color.White) }
-                }
+        GroupDivider()
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Palette.entries.forEachIndexed { i, p ->
+                val selected = s.palette == i && !(dynamicAvailable && s.dynamicColor)
+                Box(
+                    Modifier.size(Dimens.touchTarget).clip(CircleShape).background(p.swatch)
+                        .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
+                        // Wallpaper colors would override the pick, so picking turns them off.
+                        .clickable { vm.launchSettings { it.copy(palette = i, dynamicColor = false) } }
+                        .semantics { contentDescription = str(R.string.palette_description, p.label) + if (selected) str(R.string.selected_suffix) else "" },
+                    contentAlignment = Alignment.Center,
+                ) { if (selected) Icon(Icons.Rounded.Check, null, tint = androidx.compose.ui.graphics.Color.White) }
             }
         }
     }

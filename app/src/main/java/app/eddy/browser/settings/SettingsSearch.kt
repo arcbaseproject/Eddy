@@ -25,7 +25,7 @@ internal val settingsIndex = listOf(
     SettingEntry(R.string.download_location, listOf(GENERAL), "downloads folder storage"),
     SettingEntry(R.string.download_with_another_app, listOf(GENERAL), "external download manager adm idm"),
 
-    SettingEntry(R.string.theme, listOf(APPEARANCE), "dark light system mode night"),
+    SettingEntry(R.string.theme, listOf(APPEARANCE), "dark light system mode night accent color colour palette"),
     SettingEntry(R.string.amoled_black, listOf(APPEARANCE), "true black dark oled"),
     SettingEntry(R.string.app_icon, listOf(APPEARANCE), "launcher logo home screen pixel"),
     SettingEntry(R.string.dynamic_colors, listOf(APPEARANCE), "wallpaper material you"),
