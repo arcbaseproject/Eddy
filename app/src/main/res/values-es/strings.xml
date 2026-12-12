@@ -473,6 +473,7 @@ Cada sitio, buscador y servidor de listas con el que contactas puede ver tu dire
     <string name="incognito_tabs_use_a_separate_storage_pr">Las pestañas de incógnito usan un perfil de almacenamiento aparte. Eddy lo elimina cuando se cierra la última pestaña de incógnito.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">El WebView de este dispositivo no puede aislar el almacenamiento de incógnito. Las pestañas de incógnito no guardan historial ni caché, pero comparten cookies con las pestañas normales.</string>
     <string name="browsing_history">Historial de navegación</string>
+    <string name="browsing_history_and_open_tabs">Historial de navegación y pestañas abiertas</string>
     <string name="cookies_and_site_data">Cookies y datos de sitios</string>
     <string name="cached_images_and_files">Imágenes y archivos en caché</string>
     <string name="download_list">Lista de descargas</string>

@@ -472,6 +472,7 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="incognito_tabs_use_a_separate_storage_pr">Inkognito-Tabs nutzen ein separates Speicherprofil. Eddy löscht es, wenn der letzte Inkognito-Tab geschlossen wird.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">Die WebView dieses Geräts kann den Inkognito-Speicher nicht isolieren. Inkognito-Tabs überspringen Verlauf und Cache, teilen aber Cookies mit normalen Tabs.</string>
     <string name="browsing_history">Browserverlauf</string>
+    <string name="browsing_history_and_open_tabs">Browserverlauf und offene Tabs</string>
     <string name="cookies_and_site_data">Cookies und Websitedaten</string>
     <string name="cached_images_and_files">Bilder und Dateien im Cache</string>
     <string name="download_list">Downloadliste</string>

@@ -474,6 +474,7 @@
     <string name="incognito_tabs_use_a_separate_storage_pr">Вкладки инкогнито используют отдельный профиль хранения. Eddy удаляет его, когда закрывается последняя вкладка инкогнито.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">WebView на этом устройстве не может изолировать хранилище инкогнито. Вкладки инкогнито не сохраняют историю и кеш, но делят cookie с обычными вкладками.</string>
     <string name="browsing_history">История просмотров</string>
+    <string name="browsing_history_and_open_tabs">История просмотров и открытые вкладки</string>
     <string name="cookies_and_site_data">Cookie и данные сайтов</string>
     <string name="cached_images_and_files">Кешированные изображения и файлы</string>
     <string name="download_list">Список загрузок</string>

@@ -125,7 +125,7 @@ class ClearOnExitTest {
             assertTrue(thumb.exists())
             assertEquals(1, loginDao.rows.size)
 
-            // Exit cleanup with HISTORY removes history and saved tab session files while keeping passwords and thumbs.
+            // Exit cleanup with HISTORY removes history, saved tab session files and page previews while keeping passwords.
             clearSelectedData(
                 types = ExitCleanup.effectiveTypes(setOf(DataType.HISTORY)),
                 clearHistory = { history.clearNow(); clearSavedSessionFiles(filesDir) },
@@ -140,7 +140,7 @@ class ClearOnExitTest {
             assertFalse(tabsFile.exists())
             assertFalse(tabState.exists())
             assertTrue(tabStateDir.isDirectory)
-            assertTrue(thumb.exists())
+            assertFalse(thumb.exists())
             assertEquals(1, loginDao.rows.size)
 
             // Manual clear with PASSWORDS does delete saved logins.

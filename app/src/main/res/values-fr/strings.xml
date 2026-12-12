@@ -473,6 +473,7 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
     <string name="incognito_tabs_use_a_separate_storage_pr">Les onglets privés utilisent un profil de stockage séparé. Eddy le supprime à la fermeture du dernier onglet privé.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">La WebView de cet appareil ne peut pas isoler le stockage privé. Les onglets privés évitent l’historique et le cache mais partagent les cookies avec les onglets normaux.</string>
     <string name="browsing_history">Historique de navigation</string>
+    <string name="browsing_history_and_open_tabs">Historique de navigation et onglets ouverts</string>
     <string name="cookies_and_site_data">Cookies et données de site</string>
     <string name="cached_images_and_files">Images et fichiers en cache</string>
     <string name="download_list">Liste des téléchargements</string>

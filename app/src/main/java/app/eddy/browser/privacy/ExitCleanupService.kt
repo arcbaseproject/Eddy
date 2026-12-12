@@ -137,5 +137,5 @@ internal suspend fun clearSelectedData(
 internal fun clearSavedSessionFiles(filesDir: File) {
     // Restored tabs carry their whole back/forward history, so they go too. The folders stay: their owners hold them open.
     listOf("tabs.json", "tabs.json.bak", "tabs.json.new").forEach { File(filesDir, it).delete() }
-    File(filesDir, "tabstate").listFiles()?.forEach { it.deleteRecursively() }
+    listOf("tabstate", "thumbs").forEach { dir -> File(filesDir, dir).listFiles()?.forEach { it.deleteRecursively() } }
 }

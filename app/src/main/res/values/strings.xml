@@ -473,6 +473,7 @@ Each site, search engine and list host you contact can see your IP address and t
     <string name="incognito_tabs_use_a_separate_storage_pr">Incognito tabs use a separate storage profile. Eddy deletes it when the last incognito tab closes.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">This device\'s WebView cannot isolate incognito storage. Incognito tabs skip history and cache but share cookies with normal tabs.</string>
     <string name="browsing_history">Browsing history</string>
+    <string name="browsing_history_and_open_tabs">Browsing history and open tabs</string>
     <string name="cookies_and_site_data">Cookies and site data</string>
     <string name="cached_images_and_files">Cached images and files</string>
     <string name="download_list">Download list</string>

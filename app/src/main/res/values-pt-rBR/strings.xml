@@ -473,6 +473,7 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="incognito_tabs_use_a_separate_storage_pr">Guias anônimas usam um perfil de armazenamento separado. O Eddy o exclui quando a última guia anônima é fechada.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">O WebView deste dispositivo não consegue isolar o armazenamento anônimo. Guias anônimas ignoram histórico e cache, mas compartilham cookies com as guias normais.</string>
     <string name="browsing_history">Histórico de navegação</string>
+    <string name="browsing_history_and_open_tabs">Histórico de navegação e guias abertas</string>
     <string name="cookies_and_site_data">Cookies e dados de sites</string>
     <string name="cached_images_and_files">Imagens e arquivos em cache</string>
     <string name="download_list">Lista de downloads</string>

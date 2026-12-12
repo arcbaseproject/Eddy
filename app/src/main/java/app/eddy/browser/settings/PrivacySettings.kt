@@ -204,7 +204,7 @@ fun ClearBrowsingDataSettings(vm: BrowserViewModel, s: Settings) {
         if (s.clearOnExit) {
             GroupDivider()
             Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-                CheckRow(str(R.string.browsing_history), DataType.HISTORY in s.clearOnExitTypes) { toggleExit(DataType.HISTORY, it) }
+                CheckRow(str(R.string.browsing_history_and_open_tabs), DataType.HISTORY in s.clearOnExitTypes) { toggleExit(DataType.HISTORY, it) }
                 CheckRow(str(R.string.cookies_and_site_data), DataType.COOKIES in s.clearOnExitTypes) { toggleExit(DataType.COOKIES, it) }
                 CheckRow(str(R.string.cached_images_and_files), DataType.CACHE in s.clearOnExitTypes) { toggleExit(DataType.CACHE, it) }
                 CheckRow(str(R.string.download_list), DataType.DOWNLOADS in s.clearOnExitTypes) { toggleExit(DataType.DOWNLOADS, it) }

@@ -472,6 +472,7 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="incognito_tabs_use_a_separate_storage_pr">Gizli tablar ayrıca yaddaş profilindən istifadə edir. Son gizli tab bağlandıqda Eddy onu silir.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">Bu cihazın WebView-u gizli yaddaşı təcrid edə bilmir. Gizli tablar tarixçə və keş saxlamır, lakin kukiləri adi tablarla paylaşır.</string>
     <string name="browsing_history">Brauzer tarixçəsi</string>
+    <string name="browsing_history_and_open_tabs">Brauzer tarixçəsi və açıq tablar</string>
     <string name="cookies_and_site_data">Kukilər və sayt məlumatları</string>
     <string name="cached_images_and_files">Keşlənmiş şəkillər və fayllar</string>
     <string name="download_list">Endirmə siyahısı</string>
