@@ -588,7 +588,6 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         tabs.closeAll(incognito, group)
         if (tabs.tabs.none { it.incognito == switcherIncognito }) switcherIncognito = false
         // Leaving an empty switcher would be a dead end, so land on a fresh page.
-        if (tabs.tabs.none { !it.incognito }) tabs.newTab()
         screen = Screen.BROWSER
     }
 

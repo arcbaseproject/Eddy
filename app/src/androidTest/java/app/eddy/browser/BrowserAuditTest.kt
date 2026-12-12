@@ -75,6 +75,24 @@ class BrowserAuditTest {
         }
     }
 
+    @Test fun lastIncognitoTabStaysPrivateWhenAlwaysIncognitoIsOn() {
+        val store = (instrumentation.targetContext.applicationContext as EddyApp).container.settingsStore
+        val original = vm.settingsState.value.alwaysIncognito
+        try {
+            runBlocking { store.update { it.copy(alwaysIncognito = true) } }
+            await { vm.settingsState.value.alwaysIncognito }
+            main {
+                val regular = vm.tabs.selected!!
+                val privateTab = vm.tabs.newTab(incognito = true, opener = regular)
+                vm.closeTab(privateTab)
+                assertTrue(vm.tabs.selected?.incognito == true)
+                assertNotEquals(privateTab.id, vm.tabs.selectedId)
+            }
+        } finally {
+            runBlocking { store.update { it.copy(alwaysIncognito = original) } }
+        }
+    }
+
     @Test fun clearSiteDataRemovesCookiesOutsideCurrentPath() {
         org.junit.Assume.assumeTrue(androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DELETE_BROWSING_DATA))
         HttpFixture().use { server ->

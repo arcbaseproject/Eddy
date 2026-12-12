@@ -222,8 +222,12 @@ class TabManager(
             sweepIncognitoProfiles()
             onPrivateSessionEnd()
         }
-        // There is always at least one normal tab; when the last one goes, a fresh new-tab page takes its place.
-        if (tabs.none { !it.incognito }) newTab(select = wasSelected || selected == null || selected?.incognito != true)
+        // When the last tab goes, replace it with a fresh tab in the default browsing mode.
+        if (settings().alwaysIncognito) {
+            if (selected == null) newTab(incognito = true)
+        } else if (tabs.none { !it.incognito }) {
+            newTab(select = wasSelected || selected == null || selected?.incognito != true)
+        }
         requestPersist()
     }
 
@@ -258,13 +262,14 @@ class TabManager(
 
     private fun selectAfterClose(index: Int, closedTab: BrowserTab) {
         val sameMode = tabs.filter { it.incognito == closedTab.incognito }
-        val next = tabs.firstOrNull { it.id == closedTab.openerId }
+        val keepPrivate = closedTab.incognito && settings().alwaysIncognito
+        val next = tabs.firstOrNull { it.id == closedTab.openerId && (!keepPrivate || it.incognito) }
             ?: when (settings().closeTabBehavior) {
                 CloseTabBehavior.RECENT -> sameMode.maxByOrNull { it.lastActive }
                 CloseTabBehavior.ADJACENT -> tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))?.takeIf { it.incognito == closedTab.incognito }
                     ?: sameMode.lastOrNull()
             }
-            ?: tabs.maxByOrNull { it.lastActive }
+            ?: tabs.takeUnless { keepPrivate }?.maxByOrNull { it.lastActive }
         if (next != null) select(next) else selectedId = null
     }
 
