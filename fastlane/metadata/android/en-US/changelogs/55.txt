@@ -1,0 +1,7 @@
+* Pages load faster right after you open Eddy.
+* Accent colors are always shown in Settings > Appearance.
+* With Always open incognito on, closing tabs keeps you in incognito.
+* Closing a tab selects the next tab in the same mode.
+* Incognito downloads can't start after their session ends.
+* If a page is bookmarked more than once, Eddy asks which copy to remove.
+* More reliable downloads: resume and retry work better, and failed saves are reported.

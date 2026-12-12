@@ -1,0 +1,7 @@
+* Las páginas cargan más rápido al abrir Eddy.
+* Los colores de acento siempre se ven en Ajustes > Apariencia.
+* Con Abrir siempre en incógnito, al cerrar pestañas sigues en incógnito.
+* Al cerrar una pestaña se elige la siguiente del mismo modo.
+* Las descargas de incógnito no empiezan si su sesión terminó.
+* Si una página está varias veces en marcadores, Eddy pregunta qué copia quitar.
+* Descargas más fiables: reanudar y reintentar funcionan mejor y se avisa si falla el guardado.
