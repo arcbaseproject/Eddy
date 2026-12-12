@@ -494,7 +494,33 @@ class BrowserAuditTest {
                 }
                 assertEquals(result.error, app.eddy.browser.data.database.DownloadStatus.COMPLETED, result.status)
                 assertEquals("report.txt", result.fileName)
+                assertEquals(server.origin + "/download.php", result.url)
             } finally { vm.downloads.delete(id, true) }
+        }
+    }
+
+    @Test fun resumeRefreshesTemporaryRedirect() = runBlocking {
+        val dao = (instrumentation.targetContext.applicationContext as EddyApp).container.database.downloads()
+        HttpFixture().use { server ->
+            val url = server.origin + "/temporary-download"
+            val id = vm.downloads.enqueue(DownloadRequest(url, "", "", "attachment; filename=ticket.bin", "application/octet-stream", -1))
+            try {
+                kotlinx.coroutines.withTimeout(15000) {
+                    vm.downloads.live.first { (it[id]?.downloaded ?: 0) > 0 }
+                }
+                vm.downloads.pause(id)
+                kotlinx.coroutines.withTimeout(15000) { dao.all().first { rows -> rows.any { it.id == id && it.status == DownloadStatus.PAUSED } } }
+                vm.downloads.resume(id)
+                val result = kotlinx.coroutines.withTimeout(15000) {
+                    dao.all().first { rows -> rows.any { it.id == id && it.status in setOf(DownloadStatus.COMPLETED, DownloadStatus.FAILED) } }
+                        .single { it.id == id }
+                }
+                assertEquals(result.error, DownloadStatus.COMPLETED, result.status)
+                assertEquals(url, result.url)
+                assertEquals(2, server.downloadRedirects.get())
+            } finally {
+                vm.downloads.delete(id, true)
+            }
         }
     }
 

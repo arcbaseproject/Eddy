@@ -219,18 +219,23 @@ class DownloadEngine(
         // Without a validator the server could send a newer file's tail, so start again instead of splicing.
         var offset = if (d.resumable && d.etag.isNotEmpty() && part.exists()) part.length() else 0L
         if (offset == 0L) part.delete()
-        var conn = open(d, offset)
-        var redirects = 0
-        while (conn.responseCode in 300..399 && redirects++ < MAX_REDIRECTS) {
-            val from = URL(conn.url.toString())
-            val next = URL(from, conn.getHeaderField("Location") ?: throw IOException("Bad redirect"))
-            if (next.protocol != "http" && next.protocol != "https") throw IOException("Unsupported redirect")
-            if (from.protocol == "https" && next.protocol == "http") throw IOException("Insecure redirect")
-            conn.disconnect()
-            d = d.copy(url = next.toString())
-            conn = open(d, offset)
-        }
+        // Redirected responses store the URL that issued the validator on the first line.
+        val rangeUrl = d.etag.substringBefore('\n', d.url)
+        val rangeValidator = d.etag.substringAfter('\n')
+        var conn = open(d, d.url, if (d.url == rangeUrl) offset else 0, rangeValidator)
         try {
+            var redirects = 0
+            while (conn.responseCode in 300..399 && redirects++ < MAX_REDIRECTS) {
+                val from = conn.url
+                val next = URL(from, conn.getHeaderField("Location") ?: throw IOException("Bad redirect"))
+                if (next.protocol != "http" && next.protocol != "https") throw IOException("Unsupported redirect")
+                if (from.protocol == "https" && next.protocol == "http") throw IOException("Insecure redirect")
+                conn.disconnect()
+                val url = next.toString()
+                conn = open(d, url, if (url == rangeUrl) offset else 0, rangeValidator)
+            }
+            val responseUrl = conn.url.toString()
+            if (offset > 0 && responseUrl != rangeUrl) { part.delete(); offset = 0 }
             val code = conn.responseCode
             when {
                 code == 206 -> Unit
@@ -251,15 +256,17 @@ class DownloadEngine(
                 }
             }
             val responseName = DownloadNames.responseName(disposition) ?: if (d.fileName.startsWith("downloadfile")) {
-                DownloadNames.forDownload(d.url, "", served)
+                DownloadNames.forDownload(responseUrl, "", served)
             } else d.fileName
             // The user was only asked about installers under the first name; a later response cannot turn it into one.
             val name = sanitize(responseName)
                 .takeUnless { DownloadNames.isExecutable(it) && !DownloadNames.isExecutable(d.fileName) } ?: d.fileName
             val mime = DownloadNames.typeFor(name, served)
+            val validator = validator(conn)
             d = d.copy(
                 totalBytes = total, mimeType = mime, fileName = name, downloadedBytes = offset,
-                etag = validator(conn), resumable = code == 206 || conn.getHeaderField("Accept-Ranges") == "bytes",
+                etag = if (validator.isNotEmpty() && responseUrl != d.url) "$responseUrl\n$validator" else validator,
+                resumable = code == 206 || conn.getHeaderField("Accept-Ranges") == "bytes",
             )
             dao.update(d)
             copyStream(conn, d, part, offset)
@@ -304,21 +311,21 @@ class DownloadEngine(
         if (d.totalBytes > 0 && downloaded < d.totalBytes) throw IOException(str(R.string.connection_closed_early))
     }
 
-    private fun open(d: DownloadEntity, offset: Long): HttpURLConnection {
-        val conn = URL(d.url).openConnection() as HttpURLConnection
+    private fun open(d: DownloadEntity, url: String, offset: Long, rangeValidator: String): HttpURLConnection {
+        val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 20_000
         conn.readTimeout = 30_000
         conn.instanceFollowRedirects = false
         conn.setRequestProperty("Accept-Encoding", "identity")
         if (d.userAgent.isNotBlank()) conn.setRequestProperty("User-Agent", d.userAgent)
-        DownloadPolicy.referrerFor(d.referer, d.url)?.let { conn.setRequestProperty("Referer", it) }
-        val cookie = cookies[d.id]?.takeIf { it.first == hostOf(d.url) }?.second
-            ?: if (!d.incognito) runCatching { profileCookie(d.url) }.getOrNull().orEmpty() else ""
+        DownloadPolicy.referrerFor(d.referer, url)?.let { conn.setRequestProperty("Referer", it) }
+        val cookie = cookies[d.id]?.takeIf { it.first == hostOf(url) }?.second
+            ?: if (!d.incognito) runCatching { profileCookie(url) }.getOrNull().orEmpty() else ""
         if (cookie.isNotEmpty()) conn.setRequestProperty("Cookie", cookie)
         if (offset > 0) {
             conn.setRequestProperty("Range", "bytes=$offset-")
             // If-Range takes a strong ETag or an HTTP date; a changed file then comes back whole, as a 200.
-            conn.setRequestProperty("If-Range", d.etag)
+            conn.setRequestProperty("If-Range", rangeValidator)
         }
         return conn
     }

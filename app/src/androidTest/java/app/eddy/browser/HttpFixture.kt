@@ -6,6 +6,7 @@ import java.util.concurrent.Executors
 
 /** Loopback-only pages; tests never depend on a public website. */
 class HttpFixture(tls: Boolean = false) : AutoCloseable {
+    val downloadRedirects = java.util.concurrent.atomic.AtomicInteger()
     private val socket = if (tls) {
         val store = java.security.KeyStore.getInstance("PKCS12")
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets.open("audit-test-only.p12").use {
@@ -34,8 +35,17 @@ class HttpFixture(tls: Boolean = false) : AutoCloseable {
                             if (line.isEmpty()) break
                             headers[line.substringBefore(':').lowercase()] = line.substringAfter(':').trim()
                         }
+                        if (path == "/temporary-download") {
+                            val ticket = downloadRedirects.incrementAndGet()
+                            it.getOutputStream().write("HTTP/1.1 302 Found\r\nLocation: /slow-ticket-$ticket\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                            return@use
+                        }
                         if (path.startsWith("/slow") || path == "/bad-range") {
                             val out = it.getOutputStream()
+                            if (path.startsWith("/slow-ticket-") && headers.containsKey("range")) {
+                                out.write("HTTP/1.1 410 Gone\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                                return@use
+                            }
                             if (path == "/slow-auth" && headers["cookie"] != "auth=yes") {
                                 out.write("HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
                                 return@use
