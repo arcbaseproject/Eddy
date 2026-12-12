@@ -467,11 +467,11 @@ Each site, search engine and list host you contact can see your IP address and t
     <string name="history_cookies_cache_and_more">History, cookies, cache and more</string>
     <string name="clear_when_i_leave">Clear when I leave</string>
     <string name="deletes_history_open_tabs_cookies_site_d">Deletes the selected data when you swipe Eddy away or it closes</string>
-    <string name="clear_data_selection_footnote">Changes are saved right away for Clear when I leave. Saved passwords are only cleared when you tap Clear.</string>
+    <string name="clear_now">Clear now</string>
+    <string name="clear_browsing_data_confirm">Eddy will permanently delete the selected browsing data.</string>
     <string name="time_range_manual_history_footnote">Time range applies only to browsing history when you tap Clear.</string>
     <string name="incognito_tabs_use_a_separate_storage_pr">Incognito tabs use a separate storage profile. Eddy deletes it when the last incognito tab closes.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">This device\'s WebView cannot isolate incognito storage. Incognito tabs skip history and cache but share cookies with normal tabs.</string>
-    <string name="browsing_history_range">Browsing history range: %1$s</string>
     <string name="browsing_history">Browsing history</string>
     <string name="cookies_and_site_data">Cookies and site data</string>
     <string name="cached_images_and_files">Cached images and files</string>

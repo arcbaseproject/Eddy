@@ -465,11 +465,11 @@
     <string name="history_cookies_cache_and_more">历史记录、Cookie、缓存等</string>
     <string name="clear_when_i_leave">离开时清除</string>
     <string name="deletes_history_open_tabs_cookies_site_d">在你划掉 Eddy 或其关闭时，删除所选数据</string>
-    <string name="clear_data_selection_footnote">更改会立即保存用于“离开时清除”。已保存的密码仅在你点击“清除”时才会删除。</string>
+    <string name="clear_now">立即清除</string>
+    <string name="clear_browsing_data_confirm">Eddy 将永久删除所选的浏览数据。</string>
     <string name="time_range_manual_history_footnote">时间范围仅在你点击“清除”时适用于浏览历史记录。</string>
     <string name="incognito_tabs_use_a_separate_storage_pr">无痕标签页使用独立的存储配置文件。最后一个无痕标签页关闭时，Eddy 会将其删除。</string>
     <string name="this_device_s_webview_cannot_isolate_inc">此设备的 WebView 无法隔离无痕存储。无痕标签页不保存历史记录和缓存，但会与普通标签页共享 Cookie。</string>
-    <string name="browsing_history_range">浏览历史记录范围：%1$s</string>
     <string name="browsing_history">浏览历史记录</string>
     <string name="cookies_and_site_data">Cookie 和网站数据</string>
     <string name="cached_images_and_files">缓存的图片和文件</string>

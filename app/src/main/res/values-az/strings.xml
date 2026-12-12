@@ -466,11 +466,11 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="history_cookies_cache_and_more">Tarixçə, kukilər, keş və s.</string>
     <string name="clear_when_i_leave">Çıxanda təmizlə</string>
     <string name="deletes_history_open_tabs_cookies_site_d">Eddy-ni sürüşdürüb bağladıqda və ya o bağlandıqda seçilmiş məlumatları silir</string>
-    <string name="clear_data_selection_footnote">Dəyişikliklər «Çıxanda təmizlə» üçün dərhal yadda saxlanılır. Yadda saxlanmış parollar yalnız «Təmizlə» düyməsinə toxunduqda silinir.</string>
+    <string name="clear_now">İndi təmizlə</string>
+    <string name="clear_browsing_data_confirm">Eddy seçilmiş baxış məlumatlarını həmişəlik siləcək.</string>
     <string name="time_range_manual_history_footnote">Vaxt aralığı yalnız «Təmizlə» düyməsinə toxunduqda brauzer tarixçəsinə tətbiq olunur.</string>
     <string name="incognito_tabs_use_a_separate_storage_pr">Gizli tablar ayrıca yaddaş profilindən istifadə edir. Son gizli tab bağlandıqda Eddy onu silir.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">Bu cihazın WebView-u gizli yaddaşı təcrid edə bilmir. Gizli tablar tarixçə və keş saxlamır, lakin kukiləri adi tablarla paylaşır.</string>
-    <string name="browsing_history_range">Tarixçə dövrü: %1$s</string>
     <string name="browsing_history">Brauzer tarixçəsi</string>
     <string name="cookies_and_site_data">Kukilər və sayt məlumatları</string>
     <string name="cached_images_and_files">Keşlənmiş şəkillər və fayllar</string>

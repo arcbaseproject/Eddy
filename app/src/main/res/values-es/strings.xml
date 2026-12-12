@@ -467,11 +467,11 @@ Cada sitio, buscador y servidor de listas con el que contactas puede ver tu dire
     <string name="history_cookies_cache_and_more">Historial, cookies, caché y más</string>
     <string name="clear_when_i_leave">Borrar al salir</string>
     <string name="deletes_history_open_tabs_cookies_site_d">Elimina los datos seleccionados cuando deslizas Eddy para cerrarlo o se cierra</string>
-    <string name="clear_data_selection_footnote">Los cambios se guardan al instante para Borrar al salir. Las contraseñas guardadas solo se borran al pulsar Borrar.</string>
+    <string name="clear_now">Borrar ahora</string>
+    <string name="clear_browsing_data_confirm">Eddy borrará permanentemente los datos de navegación seleccionados.</string>
     <string name="time_range_manual_history_footnote">El intervalo de tiempo solo se aplica al historial de navegación cuando pulsas Borrar.</string>
     <string name="incognito_tabs_use_a_separate_storage_pr">Las pestañas de incógnito usan un perfil de almacenamiento aparte. Eddy lo elimina cuando se cierra la última pestaña de incógnito.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">El WebView de este dispositivo no puede aislar el almacenamiento de incógnito. Las pestañas de incógnito no guardan historial ni caché, pero comparten cookies con las pestañas normales.</string>
-    <string name="browsing_history_range">Rango del historial de navegación: %1$s</string>
     <string name="browsing_history">Historial de navegación</string>
     <string name="cookies_and_site_data">Cookies y datos de sitios</string>
     <string name="cached_images_and_files">Imágenes y archivos en caché</string>
