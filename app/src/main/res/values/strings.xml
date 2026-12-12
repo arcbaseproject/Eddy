@@ -79,6 +79,7 @@
     <string name="copy_link">Copy link</string>
     <string name="copied">Copied</string>
     <string name="bookmark_removed">Bookmark removed</string>
+    <string name="choose_bookmark_to_remove">Choose a bookmark to remove</string>
     <string name="actions_for_folder">Actions for folder %1$s</string>
     <string name="rename">Rename</string>
     <string name="delete_folder">Delete folder</string>

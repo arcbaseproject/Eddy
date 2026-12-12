@@ -79,6 +79,7 @@
     <string name="copy_link">Copiar enlace</string>
     <string name="copied">Copiado</string>
     <string name="bookmark_removed">Marcador eliminado</string>
+    <string name="choose_bookmark_to_remove">Elige el marcador que quieres eliminar</string>
     <string name="actions_for_folder">Acciones para la carpeta %1$s</string>
     <string name="rename">Cambiar nombre</string>
     <string name="delete_folder">Eliminar carpeta</string>

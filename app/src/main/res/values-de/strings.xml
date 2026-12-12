@@ -78,6 +78,7 @@
     <string name="copy_link">Link kopieren</string>
     <string name="copied">Kopiert</string>
     <string name="bookmark_removed">Lesezeichen entfernt</string>
+    <string name="choose_bookmark_to_remove">Lesezeichen zum Entfernen auswählen</string>
     <string name="actions_for_folder">Aktionen für Ordner %1$s</string>
     <string name="rename">Umbenennen</string>
     <string name="delete_folder">Ordner löschen</string>

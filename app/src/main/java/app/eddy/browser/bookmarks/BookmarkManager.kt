@@ -21,11 +21,26 @@ class BookmarkManager(private val database: EddyDatabase, private val scope: Cor
 
     suspend fun suggest(query: String, limit: Int) = dao.suggest(query, limit)
 
-    /** Adds the bookmark, or removes it when the URL is already saved. Returns true if now bookmarked. */
-    suspend fun toggle(url: String, title: String): Boolean {
-        val exists = dao.isBookmarked(url).first()
-        if (exists) dao.deleteByUrl(url) else dao.insert(Bookmark(title = title.ifBlank { url }, url = url))
-        return !exists
+    sealed interface ToggleResult {
+        data object Added : ToggleResult
+        data object Removed : ToggleResult
+        data class Choose(val copies: List<Bookmark>) : ToggleResult
+    }
+
+    /** Adds or removes a single bookmark. Multiple copies require an explicit choice. */
+    suspend fun toggle(url: String, title: String): ToggleResult = database.withTransaction {
+        val copies = dao.forUrl(url)
+        when (copies.size) {
+            0 -> {
+                dao.insert(Bookmark(title = title.ifBlank { url }, url = url))
+                ToggleResult.Added
+            }
+            1 -> {
+                dao.delete(copies.single())
+                ToggleResult.Removed
+            }
+            else -> ToggleResult.Choose(copies)
+        }
     }
 
     fun save(bookmark: Bookmark) { scope.launch { if (bookmark.id == 0L) dao.insert(bookmark) else dao.update(bookmark) } }

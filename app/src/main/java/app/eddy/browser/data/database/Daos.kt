@@ -77,6 +77,9 @@ interface BookmarkDao {
     @Query("DELETE FROM bookmarks WHERE url = :url")
     suspend fun deleteByUrl(url: String)
 
+    @Query("SELECT * FROM bookmarks WHERE url = :url ORDER BY position, id")
+    suspend fun forUrl(url: String): List<Bookmark>
+
     @Query("SELECT * FROM bookmarks ORDER BY position, createdAt DESC, id DESC")
     fun all(): Flow<List<Bookmark>>
 

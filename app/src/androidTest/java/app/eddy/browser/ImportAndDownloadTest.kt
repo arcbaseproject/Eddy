@@ -12,6 +12,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ImportAndDownloadTest {
+    @Test fun duplicateBookmarkToggleWaitsForAChoice() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, EddyDatabase::class.java).build()
+        try {
+            val manager = BookmarkManager(database, this)
+            val url = "https://example.org/shared"
+            manager.importHtml("""
+                <DL><DT><H3>Work</H3><DL><DT><A HREF="$url">Work copy</A></DL>
+                <DT><H3>Home</H3><DL><DT><A HREF="$url">Home copy</A></DL></DL>
+            """.trimIndent())
+            val choice = manager.toggle(url, "Page title") as BookmarkManager.ToggleResult.Choose
+            assertEquals(2, choice.copies.size)
+            assertEquals(2, manager.bookmarks.first().size)
+            manager.delete(choice.copies.single { it.title == "Work copy" })
+            assertEquals("Home copy", manager.bookmarks.first { it.size == 1 }.single().title)
+        } finally {
+            database.close()
+        }
+    }
+
     @Test fun mixedRootEntriesSurviveReimportAndExport() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = Room.inMemoryDatabaseBuilder(context, EddyDatabase::class.java).build()

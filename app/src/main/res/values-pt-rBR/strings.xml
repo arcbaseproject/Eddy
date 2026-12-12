@@ -79,6 +79,7 @@
     <string name="copy_link">Copiar link</string>
     <string name="copied">Copiado</string>
     <string name="bookmark_removed">Favorito removido</string>
+    <string name="choose_bookmark_to_remove">Escolha um favorito para remover</string>
     <string name="actions_for_folder">Ações para a pasta %1$s</string>
     <string name="rename">Renomear</string>
     <string name="delete_folder">Excluir pasta</string>

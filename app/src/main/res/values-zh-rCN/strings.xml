@@ -77,6 +77,7 @@
     <string name="copy_link">复制链接</string>
     <string name="copied">已复制</string>
     <string name="bookmark_removed">书签已移除</string>
+    <string name="choose_bookmark_to_remove">选择要删除的书签</string>
     <string name="actions_for_folder">文件夹 %1$s 的操作</string>
     <string name="rename">重命名</string>
     <string name="delete_folder">删除文件夹</string>

@@ -78,6 +78,7 @@
     <string name="copy_link">Linki kopyala</string>
     <string name="copied">Kopyalandı</string>
     <string name="bookmark_removed">Əlfəcin silindi</string>
+    <string name="choose_bookmark_to_remove">Silmək istədiyiniz əlfəcini seçin</string>
     <string name="actions_for_folder">%1$s qovluğu üçün əməliyyatlar</string>
     <string name="rename">Adını dəyiş</string>
     <string name="delete_folder">Qovluğu sil</string>

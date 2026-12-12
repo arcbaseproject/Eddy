@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,6 +30,23 @@ fun PromptHost(vm: BrowserViewModel) {
     when (val p = vm.prompts.firstOrNull()) {
         is Prompt.Permission -> PermissionDialog(p, vm)
         is Prompt.HttpAuth -> AuthDialog(p, vm)
+        is Prompt.RemoveBookmark -> AlertDialog(
+            onDismissRequest = { vm.dismissPrompt(p) },
+            title = { Text(str(R.string.choose_bookmark_to_remove)) },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    items(p.copies, key = { it.first.id }) { (bookmark, folder) ->
+                        TextButton(onClick = { vm.removeBookmark(p, bookmark) }, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(bookmark.title)
+                                Text(str(R.string.folder_label, folder))
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { vm.dismissPrompt(p) }) { Text(str(R.string.cancel)) } },
+        )
         is Prompt.ExternalApp -> AlertDialog(
             onDismissRequest = { vm.answerExternal(p, false) },
             title = { Text(str(R.string.open_in_another_app_2)) },

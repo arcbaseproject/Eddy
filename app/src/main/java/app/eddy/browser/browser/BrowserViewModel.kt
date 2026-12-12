@@ -38,6 +38,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.eddy.browser.EddyApp
 import app.eddy.browser.data.database.LoginEntity
+import app.eddy.browser.data.database.Bookmark
+import app.eddy.browser.data.database.path
+import app.eddy.browser.bookmarks.BookmarkManager.ToggleResult
 import app.eddy.browser.data.database.SiteSettings
 import androidx.webkit.JavaScriptReplyProxy
 import org.json.JSONArray
@@ -67,6 +70,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -601,11 +605,27 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
 
     fun toggleBookmark() {
         val tab = tabs.selected ?: return
-        if (!UrlUtils.isWebUrl(tab.url)) return
+        val url = tab.url
+        val title = tab.title
+        if (!UrlUtils.isWebUrl(url)) return
         viewModelScope.launch {
-            val added = bookmarks.toggle(tab.url, tab.title)
-            if (added) snackbar(str(R.string.bookmark_saved), str(R.string.view)) { screen = Screen.BOOKMARKS } else snackbar(str(R.string.bookmark_removed))
+            when (val result = bookmarks.toggle(url, title)) {
+                ToggleResult.Added -> snackbar(str(R.string.bookmark_saved), str(R.string.view)) { screen = Screen.BOOKMARKS }
+                ToggleResult.Removed -> snackbar(str(R.string.bookmark_removed))
+                is ToggleResult.Choose -> {
+                    val folders = bookmarks.folders.first()
+                    prompts.add(Prompt.RemoveBookmark(result.copies.map { copy ->
+                        copy to if (copy.folderId == Bookmark.ROOT_FOLDER) str(R.string.bookmarks) else folders.path(copy.folderId)
+                    }))
+                }
+            }
         }
+    }
+
+    fun removeBookmark(prompt: Prompt.RemoveBookmark, bookmark: Bookmark) {
+        if (!prompts.remove(prompt)) return
+        bookmarks.delete(bookmark)
+        snackbar(str(R.string.bookmark_removed))
     }
 
     fun share(url: String? = null) {

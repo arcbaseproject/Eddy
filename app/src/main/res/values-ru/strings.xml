@@ -80,6 +80,7 @@
     <string name="copy_link">Копировать ссылку</string>
     <string name="copied">Скопировано</string>
     <string name="bookmark_removed">Закладка удалена</string>
+    <string name="choose_bookmark_to_remove">Выберите закладку для удаления</string>
     <string name="actions_for_folder">Действия для папки %1$s</string>
     <string name="rename">Переименовать</string>
     <string name="delete_folder">Удалить папку</string>

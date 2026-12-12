@@ -15,6 +15,7 @@ import android.webkit.WebChromeClient
 import androidx.core.content.ContextCompat
 import androidx.webkit.JavaScriptReplyProxy
 import app.eddy.browser.data.database.SiteSettings
+import app.eddy.browser.data.database.Bookmark
 import app.eddy.browser.privacy.get
 import app.eddy.browser.privacy.SiteFeature
 import app.eddy.browser.privacy.SitePermissions
@@ -37,6 +38,7 @@ sealed interface Prompt {
 
     class HttpAuth(val host: String, val realm: String, val handler: HttpAuthHandler) : Prompt
     class ExternalApp(val label: String?, val intent: Intent, val fallbackUrl: String?, val tabId: String) : Prompt
+    class RemoveBookmark(val copies: List<Pair<Bookmark, String>>) : Prompt
 
     /** The page asked to read the clipboard (a "paste" button); nothing is sent unless the user allows it. */
     class Paste(val host: String, val reply: JavaScriptReplyProxy) : Prompt
