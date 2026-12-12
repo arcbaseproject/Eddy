@@ -77,8 +77,8 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
     }
 
     /**
-     * Called on WebView's IO thread; only blocks until the very first rule load ends. Parsing large
-     * downloaded lists takes seconds on slow devices, and requests let through early go unfiltered.
+     * Page requests wait here, so only until the small bundled lists are in. Parsing the large downloaded
+     * lists takes seconds; requests made before that ends are filtered by the bundled lists alone.
      */
     private fun awaitFirstLoad() {
         if (firstLoad.count > 0L) firstLoad.await(FIRST_LOAD_TIMEOUT_S, TimeUnit.SECONDS)
@@ -89,7 +89,13 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
     }
 
     private suspend fun loadFromCache(lists: List<FilterList>) = mutex.withLock {
-        try { parseLists(lists) } finally { firstLoad.countDown() }
+        try {
+            if (firstLoad.count > 0L) {
+                parseLists(lists.filter { it.url.startsWith(ASSET_PREFIX) })
+                firstLoad.countDown()
+            }
+            parseLists(lists)
+        } finally { firstLoad.countDown() }
     }
 
     private fun parseLists(lists: List<FilterList>) {
@@ -182,8 +188,7 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
         private const val BLOCKED = "blocked"
         private const val STRIPPED = "stripped"
         private const val SINCE = "since"
-        private val domainRegex = Regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
-        private val ipRegex = Regex("^[0-9.]+$")
+        private val whitespace = Regex("\\s+")
         private val hostsSinks = setOf("0.0.0.0", "127.0.0.1", "::1", "::")
 
         /** Understands hosts files, plain domain lists and the simple `||domain^` Adblock form. */
@@ -201,7 +206,7 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
                     l.substring(2, if (end < 0) l.length else end)
                 }
                 else -> {
-                    val parts = l.split(Regex("\\s+"))
+                    val parts = l.split(whitespace)
                     when {
                         parts.size >= 2 && parts[0] in hostsSinks -> parts[1]
                         parts.size == 1 -> parts[0]
@@ -209,8 +214,15 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
                     }
                 }
             }.lowercase()
-            return candidate.takeIf { domainRegex.matches(it) && !ipRegex.matches(it) && it != "localhost.localdomain" }
+            return candidate.takeIf { isDomain(it) && it != "localhost.localdomain" }
         }
+
+        // Runs on every line of every list; a regex here costs seconds at startup on Android.
+        private fun isDomain(s: String): Boolean = '.' in s && s.any { it !in '0'..'9' && it != '.' } &&
+            s.split('.').all { label ->
+                label.isNotEmpty() && label.first() != '-' && label.last() != '-' &&
+                    label.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
+            }
 
         /** Same-site requests are never blocked so a blocked vendor's own website keeps working. */
         fun isThirdParty(requestHost: String, pageHost: String) =

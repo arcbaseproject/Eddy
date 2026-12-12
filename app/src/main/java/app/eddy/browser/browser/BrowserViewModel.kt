@@ -69,6 +69,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -234,7 +235,8 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
             }
         }
         viewModelScope.launch {
-            settingsState.map { it.filterLists }.distinctUntilChanged().collect { blocker.reload(it) }
+            // AppContainer.start already loads the current lists; only later changes need a reload.
+            settingsState.map { it.filterLists }.distinctUntilChanged().drop(1).collect { blocker.reload(it) }
         }
         viewModelScope.launch {
             snapshotFlow { tabs.selected?.url }.distinctUntilChanged().collect { chromeVisible = true; autofillOffer = null }

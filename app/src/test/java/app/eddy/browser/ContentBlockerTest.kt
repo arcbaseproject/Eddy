@@ -24,6 +24,11 @@ class ContentBlockerTest {
         assertNull(ContentBlocker.parseLine("example.com##.ad"))
         assertNull(ContentBlocker.parseLine("0.0.0.0 0.0.0.0"))
         assertNull(ContentBlocker.parseLine("localhost"))
+        assertNull(ContentBlocker.parseLine("10.0.0.1"))
+        for (bad in listOf("-ads.com", "ads-.com", "ads..com", ".ads.com", "ads.com.", "a_d.com")) {
+            assertNull(bad, ContentBlocker.parseLine("||$bad^"))
+        }
+        assertEquals("a-d.1x.com", ContentBlocker.parseLine("||a-d.1x.com^"))
     }
 
     @Test fun firstPartyRequestsAreNeverThirdParty() {
