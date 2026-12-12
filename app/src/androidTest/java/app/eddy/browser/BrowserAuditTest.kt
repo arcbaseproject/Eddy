@@ -7,6 +7,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import app.eddy.browser.browser.BrowserViewModel
 import app.eddy.browser.data.database.DownloadStatus
+import app.eddy.browser.downloads.DownloadEngine
 import app.eddy.browser.downloads.DownloadRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -327,6 +328,25 @@ class BrowserAuditTest {
             assertEquals(app.eddy.browser.data.database.DownloadStatus.FAILED, row.status)
             engine.delete(row.id, false)
         } finally { source.delete() }
+    }
+
+    @Test fun failedDataDownloadPropagatesPublishError() = runBlocking {
+        val context = object : android.content.ContextWrapper(instrumentation.targetContext) {
+            override fun getContentResolver(): android.content.ContentResolver = throw java.io.IOException("publish refused")
+        }
+        val dao = (context.applicationContext as EddyApp).container.database.downloads()
+        val engine = DownloadEngine(context, this, dao, { vm.settingsState.value })
+        val name = "failed-data-${System.nanoTime()}.txt"
+        val result = runCatching {
+            engine.enqueue(DownloadRequest("data:text/plain,test", "", "", "attachment; filename=$name", "text/plain", 4))
+        }
+        val row = dao.all().first().single { it.fileName == name }
+        try {
+            assertEquals("publish refused", result.exceptionOrNull()?.message)
+            assertEquals(DownloadStatus.FAILED, row.status)
+        } finally {
+            engine.delete(row.id, false)
+        }
     }
 
     @Test fun endedPrivateSessionCannotEnqueueDownload() = runBlocking {

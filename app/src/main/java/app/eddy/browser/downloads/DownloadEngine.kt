@@ -383,12 +383,14 @@ class DownloadEngine(
         val mime = header.removePrefix("data:").substringBefore(';').ifBlank { request.mimeType.ifBlank { "application/octet-stream" } }
         val name = sanitize(DownloadNames.forResponse(request.contentDisposition, mime))
         val id = dao.insert(DownloadEntity(url = "data-uri", fileName = name, mimeType = mime, totalBytes = bytes.size.toLong(), downloadedBytes = bytes.size.toLong(), incognito = request.incognito))
-        File(partDir, "$id.part").writeBytes(bytes)
+        val part = File(partDir, "$id.part")
         val d = dao.get(id)!!
         try {
-            publish(d, File(partDir, "$id.part"))
+            part.writeBytes(bytes)
+            publish(d, part)
         } catch (e: Exception) {
             dao.update(d.copy(status = DownloadStatus.FAILED, error = e.message.orEmpty()))
+            throw e
         }
         id
     }
