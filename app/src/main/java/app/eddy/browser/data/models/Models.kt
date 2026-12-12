@@ -5,6 +5,9 @@ enum class ToolbarPosition { BOTTOM, TOP }
 enum class CookieMode { ALLOW_ALL, BLOCK_THIRD_PARTY, BLOCK_ALL }
 enum class DataType { HISTORY, COOKIES, CACHE, DOWNLOADS, SITE_SETTINGS, PASSWORDS }
 
+/** Default types preselected for one-off manual clearing. */
+val DefaultManualClearTypes: Set<DataType> = setOf(DataType.HISTORY, DataType.CACHE)
+
 /** Default types cleared when "Clear when I leave" is enabled (and for the [ProtectionLevel.STRICT] preset). */
 val DefaultClearOnExitTypes: Set<DataType> = setOf(DataType.HISTORY, DataType.COOKIES, DataType.CACHE)
 

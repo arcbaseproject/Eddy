@@ -468,11 +468,11 @@
     <string name="history_cookies_cache_and_more">История, cookie, кеш и другое</string>
     <string name="clear_when_i_leave">Очищать при выходе</string>
     <string name="deletes_history_open_tabs_cookies_site_d">Удаляет выбранные данные, когда вы смахиваете Eddy или он закрывается</string>
-    <string name="clear_data_selection_footnote">Изменения сразу сохраняются для функции «Очищать при выходе». Сохранённые пароли удаляются только при нажатии «Очистить».</string>
+    <string name="clear_now">Очистить сейчас</string>
+    <string name="clear_browsing_data_confirm">Eddy навсегда удалит выбранные данные браузера.</string>
     <string name="time_range_manual_history_footnote">Период применяется только к истории просмотров при нажатии «Очистить».</string>
     <string name="incognito_tabs_use_a_separate_storage_pr">Вкладки инкогнито используют отдельный профиль хранения. Eddy удаляет его, когда закрывается последняя вкладка инкогнито.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">WebView на этом устройстве не может изолировать хранилище инкогнито. Вкладки инкогнито не сохраняют историю и кеш, но делят cookie с обычными вкладками.</string>
-    <string name="browsing_history_range">Период истории: %1$s</string>
     <string name="browsing_history">История просмотров</string>
     <string name="cookies_and_site_data">Cookie и данные сайтов</string>
     <string name="cached_images_and_files">Кешированные изображения и файлы</string>

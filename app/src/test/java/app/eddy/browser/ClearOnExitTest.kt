@@ -10,6 +10,7 @@ import app.eddy.browser.data.database.SiteSettingsDao
 import app.eddy.browser.data.database.SiteVisit
 import app.eddy.browser.data.models.DataType
 import app.eddy.browser.data.models.DefaultClearOnExitTypes
+import app.eddy.browser.data.models.DefaultManualClearTypes
 import app.eddy.browser.data.models.ProtectionLevel
 import app.eddy.browser.data.models.Settings
 import app.eddy.browser.data.preferences.SettingsStore
@@ -43,7 +44,29 @@ class ClearOnExitTest {
         val defaults = Settings()
         assertFalse(defaults.clearOnExit)
         assertEquals(DefaultClearOnExitTypes, defaults.clearOnExitTypes)
+        assertEquals(setOf(DataType.HISTORY, DataType.COOKIES, DataType.CACHE), DefaultClearOnExitTypes)
         assertFalse(DataType.PASSWORDS in defaults.clearOnExitTypes)
+    }
+
+    @Test fun defaultManualClearTypesPreserveOriginalHistoryAndCacheOnly() {
+        assertEquals(setOf(DataType.HISTORY, DataType.CACHE), DefaultManualClearTypes)
+        assertFalse(DataType.COOKIES in DefaultManualClearTypes)
+        assertFalse(DataType.PASSWORDS in DefaultManualClearTypes)
+        assertFalse(DefaultManualClearTypes == DefaultClearOnExitTypes)
+    }
+
+    @Test fun defaultManualClearLeavesCookiesDownloadsSiteSettingsAndPasswordsUntouched() = runBlocking {
+        val cleared = mutableSetOf<DataType>()
+        clearSelectedData(
+            types = DefaultManualClearTypes,
+            clearHistory = { cleared += DataType.HISTORY },
+            clearCookies = { cleared += DataType.COOKIES },
+            clearCache = { cleared += DataType.CACHE },
+            clearDownloads = { cleared += DataType.DOWNLOADS },
+            clearSiteSettings = { cleared += DataType.SITE_SETTINGS },
+            clearPasswords = { cleared += DataType.PASSWORDS },
+        )
+        assertEquals(setOf(DataType.HISTORY, DataType.CACHE), cleared)
     }
 
     @Test fun dataTypesEncodeAndDecodeRoundTripAndExcludePasswords() {

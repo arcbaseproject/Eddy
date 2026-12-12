@@ -467,11 +467,11 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="history_cookies_cache_and_more">Histórico, cookies, cache e mais</string>
     <string name="clear_when_i_leave">Limpar ao sair</string>
     <string name="deletes_history_open_tabs_cookies_site_d">Exclui os dados selecionados quando você descarta o Eddy ou ele é fechado</string>
-    <string name="clear_data_selection_footnote">As alterações são salvas imediatamente para Limpar ao sair. As senhas salvas só são excluídas quando você toca em Limpar.</string>
+    <string name="clear_now">Limpar agora</string>
+    <string name="clear_browsing_data_confirm">O Eddy excluirá permanentemente os dados de navegação selecionados.</string>
     <string name="time_range_manual_history_footnote">O período se aplica apenas ao histórico de navegação quando você toca em Limpar.</string>
     <string name="incognito_tabs_use_a_separate_storage_pr">Guias anônimas usam um perfil de armazenamento separado. O Eddy o exclui quando a última guia anônima é fechada.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">O WebView deste dispositivo não consegue isolar o armazenamento anônimo. Guias anônimas ignoram histórico e cache, mas compartilham cookies com as guias normais.</string>
-    <string name="browsing_history_range">Período do histórico de navegação: %1$s</string>
     <string name="browsing_history">Histórico de navegação</string>
     <string name="cookies_and_site_data">Cookies e dados de sites</string>
     <string name="cached_images_and_files">Imagens e arquivos em cache</string>

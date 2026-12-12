@@ -467,11 +467,11 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
     <string name="history_cookies_cache_and_more">Historique, cookies, cache et plus</string>
     <string name="clear_when_i_leave">Effacer en quittant</string>
     <string name="deletes_history_open_tabs_cookies_site_d">Supprime les données sélectionnées quand vous balayez Eddy ou qu’il se ferme</string>
-    <string name="clear_data_selection_footnote">Les modifications sont enregistrées immédiatement pour Effacer en quittant. Les mots de passe enregistrés ne sont effacés que lorsque vous appuyez sur Effacer.</string>
+    <string name="clear_now">Effacer maintenant</string>
+    <string name="clear_browsing_data_confirm">Eddy supprimera définitivement les données de navigation sélectionnées.</string>
     <string name="time_range_manual_history_footnote">La période s’applique uniquement à l’historique de navigation lorsque vous appuyez sur Effacer.</string>
     <string name="incognito_tabs_use_a_separate_storage_pr">Les onglets privés utilisent un profil de stockage séparé. Eddy le supprime à la fermeture du dernier onglet privé.</string>
     <string name="this_device_s_webview_cannot_isolate_inc">La WebView de cet appareil ne peut pas isoler le stockage privé. Les onglets privés évitent l’historique et le cache mais partagent les cookies avec les onglets normaux.</string>
-    <string name="browsing_history_range">Période de l’historique : %1$s</string>
     <string name="browsing_history">Historique de navigation</string>
     <string name="cookies_and_site_data">Cookies et données de site</string>
     <string name="cached_images_and_files">Images et fichiers en cache</string>
