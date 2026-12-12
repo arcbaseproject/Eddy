@@ -31,7 +31,7 @@ class BlobDownloader(
     private val engine: DownloadEngine,
     private val onResult: (String, Long?) -> Unit,
 ) {
-    private class Job(val tabId: String, val origin: String, val name: String, val mime: String, val file: File, val incognito: Boolean) {
+    private class Job(val tabId: String, val origin: String, val name: String, val mime: String, val file: File, val incognito: Boolean, val sessionOpen: () -> Boolean) {
         var size = 0L
         @Volatile var failed = false
         val pending = AtomicBoolean(false)
@@ -45,7 +45,7 @@ class BlobDownloader(
     /** One thread keeps chunk writes in the order they arrived. */
     private val io = Dispatchers.IO.limitedParallelism(1)
 
-    fun start(tab: BrowserTab, blobUrl: String, disposition: String, mime: String) {
+    fun start(tab: BrowserTab, blobUrl: String, disposition: String, mime: String, sessionOpen: () -> Boolean = { true }) {
         val view = tab.webView ?: return
         val origin = Regex("^(https?://[^/?#]+)", RegexOption.IGNORE_CASE).find(tab.url)?.value?.lowercase() ?: return
         val type = mime.ifBlank { "application/octet-stream" }
@@ -54,7 +54,7 @@ class BlobDownloader(
         val id = ids.incrementAndGet()
         // A fresh, empty, uniquely named buffer: nothing from another run can end up in this file.
         val file = runCatching { File.createTempFile("blob-", ".tmp", dir) }.getOrElse { return onResult(str(R.string.could_not_download, name), null) }
-        val job = Job(tab.id, origin, name, type, file, tab.incognito)
+        val job = Job(tab.id, origin, name, type, file, tab.incognito, sessionOpen)
         jobs[id] = job
         view.evaluateJavascript(script(id, blobUrl), null)
         // A page that navigates away or stops sending never posts "end"; give up after a quiet minute.
@@ -112,7 +112,9 @@ class BlobDownloader(
                 // The page may rename the file after the download started, but not into an installer nobody was asked about.
                 val name = json.optString("name").takeUnless { it.isBlank() || DownloadNames.isExecutable(it) && !DownloadNames.isExecutable(job.name) } ?: job.name
                 val mime = json.optString("mime").ifBlank { job.mime }
-                val downloadId = runCatching { engine.importFile(job.file, name, mime, job.incognito) }.getOrNull()
+                val downloadId = runCatching { engine.importFile(job.file, name, mime, job.incognito, job.sessionOpen) }.getOrNull()
+                job.file.delete()
+                if (job.incognito && !job.sessionOpen()) return@launch
                 onResult(if (downloadId != null) str(R.string.saved, name) else str(R.string.could_not_save, name), downloadId)
             }
             "error" -> fail(id, job)

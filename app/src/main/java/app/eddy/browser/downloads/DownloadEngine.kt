@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -66,6 +68,7 @@ class DownloadEngine(
     private val partDir = File(context.filesDir, "downloads").apply { mkdirs() }
     private val jobs = ConcurrentHashMap<Long, Job>()
     private val intents = ConcurrentHashMap<Long, DownloadStatus>()
+    private val privateDownloads = Mutex()
     /** id -> (host the cookie was read for, Cookie header). Never sent to a different host. */
     private val cookies = ConcurrentHashMap<Long, Pair<String, String>>()
     private val slots = Semaphore(MAX_PARALLEL)
@@ -84,20 +87,27 @@ class DownloadEngine(
         scope.launch { dao.pauseInterrupted() }
     }
 
-    suspend fun enqueue(request: DownloadRequest): Long {
-        if (request.url.startsWith("data:", ignoreCase = true)) return saveDataUri(request)
-        val name = sanitize(DownloadNames.forDownload(request.url, request.contentDisposition, request.mimeType))
-        val id = dao.insert(
-            DownloadEntity(
-                url = request.url, fileName = name, mimeType = DownloadNames.typeFor(name, request.mimeType),
-                totalBytes = request.contentLength, userAgent = request.userAgent, referer = request.referer,
-                incognito = request.incognito,
-            ),
-        )
-        if (request.cookie.isNotEmpty()) cookies[id] = hostOf(request.url) to request.cookie
-        start(id)
-        return id
-    }
+    suspend fun enqueue(request: DownloadRequest, sessionOpen: () -> Boolean = { true }): Long =
+        withPrivateSession(request.incognito, sessionOpen) {
+            if (request.url.startsWith("data:", ignoreCase = true)) return@withPrivateSession saveDataUri(request)
+            val name = sanitize(DownloadNames.forDownload(request.url, request.contentDisposition, request.mimeType))
+            val id = dao.insert(
+                DownloadEntity(
+                    url = request.url, fileName = name, mimeType = DownloadNames.typeFor(name, request.mimeType),
+                    totalBytes = request.contentLength, userAgent = request.userAgent, referer = request.referer,
+                    incognito = request.incognito,
+                ),
+            )
+            if (request.cookie.isNotEmpty()) cookies[id] = hostOf(request.url) to request.cookie
+            start(id)
+            id
+        }
+
+    private suspend fun <T> withPrivateSession(incognito: Boolean, sessionOpen: () -> Boolean, block: suspend () -> T): T =
+        if (incognito) privateDownloads.withLock {
+            if (!sessionOpen()) throw CancellationException("Private session ended")
+            block()
+        } else block()
 
     fun pause(id: Long) {
         intents[id] = DownloadStatus.PAUSED
@@ -120,7 +130,9 @@ class DownloadEngine(
     fun delete(id: Long, deleteFile: Boolean) { scope.launch { deleteNow(id, deleteFile) } }
 
     /** An incognito session that ends takes its downloads with it; the saved files themselves stay. */
-    suspend fun clearIncognito() { dao.incognitoIds().forEach { deleteNow(it, deleteFile = false) } }
+    suspend fun clearIncognito() = privateDownloads.withLock {
+        dao.incognitoIds().forEach { deleteNow(it, deleteFile = false) }
+    }
 
     private suspend fun deleteNow(id: Long, deleteFile: Boolean) {
         jobs[id]?.let { intents[id] = DownloadStatus.CANCELED; it.cancelAndJoin() }
@@ -324,22 +336,25 @@ class DownloadEngine(
     }
 
     /** Adds an already complete local file (a blob the page handed over) to Downloads and the list. */
-    suspend fun importFile(source: File, name: String, mime: String, incognito: Boolean = false): Long = withContext(Dispatchers.IO) {
-        val id = dao.insert(
-            DownloadEntity(url = "blob", fileName = sanitize(name), mimeType = DownloadNames.typeFor(name, mime), totalBytes = source.length(), downloadedBytes = source.length(), incognito = incognito),
-        )
-        val part = File(partDir, "$id.part")
-        source.copyTo(part, overwrite = true)
-        source.delete()
-        val d = dao.get(id)!!
-        try {
-            publish(d, part)
-        } catch (e: Exception) {
-            dao.update(d.copy(status = DownloadStatus.FAILED, error = e.message.orEmpty()))
-            throw e
+    suspend fun importFile(source: File, name: String, mime: String, incognito: Boolean = false, sessionOpen: () -> Boolean = { true }): Long =
+        withPrivateSession(incognito, sessionOpen) {
+            withContext(Dispatchers.IO) {
+                val id = dao.insert(
+                    DownloadEntity(url = "blob", fileName = sanitize(name), mimeType = DownloadNames.typeFor(name, mime), totalBytes = source.length(), downloadedBytes = source.length(), incognito = incognito),
+                )
+                val part = File(partDir, "$id.part")
+                source.copyTo(part, overwrite = true)
+                source.delete()
+                val d = dao.get(id)!!
+                try {
+                    publish(d, part)
+                } catch (e: Exception) {
+                    dao.update(d.copy(status = DownloadStatus.FAILED, error = e.message.orEmpty()))
+                    throw e
+                }
+                id
+            }
         }
-        id
-    }
 
     private suspend fun saveDataUri(request: DownloadRequest): Long = withContext(Dispatchers.IO) {
         val header = request.url.substringBefore(',')

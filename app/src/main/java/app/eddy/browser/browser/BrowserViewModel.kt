@@ -56,6 +56,8 @@ import app.eddy.browser.privacy.SiteFeature
 import app.eddy.browser.settings.SettingsPage
 import app.eddy.browser.util.UrlUtils
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -132,9 +134,16 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     val blockerUpdating = container.blocker.updating
 
     private val factory = WebViewFactory(app, this)
-    val tabs = TabManager(app, viewModelScope, thumbnails, { factory }, { settings }, onPrivateSessionEnd = { sites.clearPrivate() }, onClosed = { blobDownloader.cancelTab(it.id) })
+    @Volatile private var privateSessionEpoch = 0L
+    val tabs = TabManager(app, viewModelScope, thumbnails, { factory }, { settings }, onPrivateSessionEnd = ::endPrivateSession, onClosed = { blobDownloader.cancelTab(it.id) })
     val incognitoIsolated: Boolean get() = factory.incognitoIsolated
     val pageBridgeSupported: Boolean get() = factory.pageBridgeSupported
+
+    private fun endPrivateSession() {
+        privateSessionEpoch++
+        sites.clearPrivate()
+        container.scope.launch(start = CoroutineStart.UNDISPATCHED) { downloads.clearIncognito() }
+    }
 
     // ---- UI state -------------------------------------------------------------------------
     var screen by mutableStateOf(Screen.BROWSER)
@@ -208,6 +217,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         viewModelScope.launch {
             // The last session ended without the swipe cleanup running (the system had stopped its service).
             if (settings.clearOnExit && ExitCleanup.pending(app)) runCatching { ExitCleanup.run(app, container) }
+            downloads.clearIncognito()
             val restored = settings.restoreTabs && tabs.restore()
             if (!restored || settings.alwaysIncognito) openHomeTab(settings.alwaysIncognito)
             // Leftovers from a session that could not be deleted while the app was running.
@@ -230,10 +240,6 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
                 if (e.success && e.contentUri.isNotEmpty()) snackbar(str(R.string.file_downloaded, e.fileName), str(R.string.open)) { openFile(e.contentUri, e.mimeType, e.fileName) }
                 else if (!e.success) snackbar(str(R.string.file_failed_to_download, e.fileName), str(R.string.view)) { screen = Screen.DOWNLOADS }
             }
-        }
-        viewModelScope.launch {
-            snapshotFlow { tabs.tabs.any { it.incognito } }.distinctUntilChanged()
-                .collect { any -> if (!any) downloads.clearIncognito() }
         }
     }
 
@@ -1178,9 +1184,12 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     }
 
     private fun startDownloadNow(tab: BrowserTab, url: String, userAgent: String, contentDisposition: String, mime: String, length: Long) {
+        if (tab.incognito && tab !in tabs.tabs) return
+        val epoch = privateSessionEpoch
+        val sessionOpen = { epoch == privateSessionEpoch }
         if (url.startsWith("blob:")) {
             if (!pageBridgeSupported) return snackbar(str(R.string.this_webview_is_too_old_to_save_this_dow))
-            return blobDownloader.start(tab, url, contentDisposition, mime)
+            return blobDownloader.start(tab, url, contentDisposition, mime, sessionOpen)
         }
         releaseDownloadTab(tab, url)
         // The other app gets only the URL (no cookies), and incognito downloads must not leave the private session.
@@ -1191,7 +1200,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
             effects.trySend(UiEffect.Launch(chooser))
             return
         }
-        enqueueDownload(tab, url, userAgent, contentDisposition, mime, length)
+        enqueueDownload(tab, url, userAgent, contentDisposition, mime, length, sessionOpen)
     }
 
     /**
@@ -1210,19 +1219,20 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         }
     }
 
-    private fun enqueueDownload(tab: BrowserTab, url: String, userAgent: String, contentDisposition: String, mime: String, length: Long) {
+    private fun enqueueDownload(tab: BrowserTab, url: String, userAgent: String, contentDisposition: String, mime: String, length: Long, sessionOpen: () -> Boolean) {
         viewModelScope.launch {
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) requestRuntimePermissions(listOf(Manifest.permission.POST_NOTIFICATIONS))
+            if (tab.incognito && !sessionOpen()) return@launch
             val cookie = runCatching { factory.cookieManager(tab.incognito).getCookie(url) }.getOrNull().orEmpty()
             runCatching {
-                downloads.enqueue(DownloadRequest(url, userAgent, tab.url, contentDisposition, mime, length, tab.incognito, cookie))
+                downloads.enqueue(DownloadRequest(url, userAgent, tab.url, contentDisposition, mime, length, tab.incognito, cookie), sessionOpen)
             }
                 .onSuccess {
                     snackbar(str(R.string.download_started), str(R.string.view)) { screen = Screen.DOWNLOADS }
                 }
-                .onFailure { snackbar(str(R.string.could_not_start_download)) }
+                .onFailure { if (it is CancellationException) throw it else snackbar(str(R.string.could_not_start_download)) }
         }
     }
 
@@ -1241,6 +1251,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         MediaService.pauseAll = null
         readAloud.release()
         runCatching { app.getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networkCallback) }
+        if (tabs.tabs.any { it.incognito }) endPrivateSession()
         tabs.destroyAll()
         super.onCleared()
     }

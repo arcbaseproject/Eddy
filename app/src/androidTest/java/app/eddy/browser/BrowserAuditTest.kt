@@ -328,6 +328,16 @@ class BrowserAuditTest {
         } finally { source.delete() }
     }
 
+    @Test fun endedPrivateSessionCannotEnqueueDownload() = runBlocking {
+        val dao = (instrumentation.targetContext.applicationContext as EddyApp).container.database.downloads()
+        val before = dao.incognitoIds()
+        val result = runCatching {
+            vm.downloads.enqueue(DownloadRequest("data:text/plain,test", "", "", "", "text/plain", 4, incognito = true)) { false }
+        }
+        assertTrue(result.exceptionOrNull() is kotlinx.coroutines.CancellationException)
+        assertEquals(before, dao.incognitoIds())
+    }
+
     @Test fun settingsExportImportRoundTripsAndRejectsBadValues() = runBlocking {
         val store = (instrumentation.targetContext.applicationContext as EddyApp).container.settingsStore
         val original = store.settings.first()
