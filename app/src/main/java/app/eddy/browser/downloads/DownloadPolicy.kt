@@ -1,6 +1,8 @@
 package app.eddy.browser.downloads
 
+import kotlinx.coroutines.delay
 import java.io.ByteArrayOutputStream
+import java.net.SocketException
 import java.net.URI
 
 /** Pure rules the downloader applies per request, kept apart so they stay unit-testable. */
@@ -21,6 +23,18 @@ object DownloadPolicy {
     }
 
     private fun port(u: URI) = if (u.port >= 0) u.port else if (u.scheme.equals("https", true)) 443 else 80
+
+    /** Runs [block] up to three times while the connection is reset or refused; any other failure is final. */
+    suspend fun <T> retryDropped(waitMs: Long = 1_000, block: suspend () -> T): T {
+        repeat(2) { attempt ->
+            try {
+                return block()
+            } catch (_: SocketException) {
+                delay(waitMs * (attempt + 1))
+            }
+        }
+        return block()
+    }
 
     /** Decodes %XX escapes straight to bytes; other characters are taken as UTF-8. Binary data survives unchanged. */
     fun percentDecode(s: String): ByteArray {

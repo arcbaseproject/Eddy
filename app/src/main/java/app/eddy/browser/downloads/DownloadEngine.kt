@@ -204,7 +204,8 @@ class DownloadEngine(
         dao.update(d)
         val part = File(partDir, "$id.part")
         try {
-            d = transfer(d, part)
+            // Reloaded each time: a dropped transfer has stored what the next attempt needs to resume.
+            d = DownloadPolicy.retryDropped { transfer(dao.get(id) ?: d, part) }
             publish(d, part)
         } catch (e: CancellationException) {
             throw e
