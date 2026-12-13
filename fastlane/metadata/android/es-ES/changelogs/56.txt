@@ -1,0 +1,4 @@
+* Elige qué borra la limpieza al salir: historial y pestañas abiertas, cookies, caché, lista de descargas o permisos de sitios.
+* Borrar datos ahora y borrarlos al salir tienen opciones separadas.
+* Al borrar el historial al salir también se eliminan las vistas previas de las páginas.
+* Las descargas se reintentan solas si se corta la conexión.

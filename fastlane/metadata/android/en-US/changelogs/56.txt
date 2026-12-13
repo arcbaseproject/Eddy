@@ -1,0 +1,4 @@
+* Choose what Clear when I leave deletes: history and open tabs, cookies, cache, download list or site permissions.
+* Clearing data now and clearing it when you leave have separate choices.
+* Clearing history when you leave also deletes page previews.
+* Downloads try again on their own when the connection is reset.
