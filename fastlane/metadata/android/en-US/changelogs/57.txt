@@ -1,0 +1,5 @@
+* PDF links open in the built-in reader, with a button to save the file.
+* Open PDFs from your file manager and other apps in Eddy.
+* Swipe left or right on a full-screen video to seek.
+* Pinch a full-screen video to zoom in and crop.
+* Full-screen videos turn with your phone, even when auto-rotate is off.

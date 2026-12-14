@@ -1,0 +1,5 @@
+* Los enlaces a PDF se abren en el lector integrado, con un botón para guardar el archivo.
+* Abre en Eddy los PDF de tu gestor de archivos y de otras apps.
+* Desliza a izquierda o derecha en un vídeo a pantalla completa para avanzar o retroceder.
+* Pellizca un vídeo a pantalla completa para ampliarlo y recortarlo.
+* Los vídeos a pantalla completa giran con el teléfono, aunque el giro automático esté desactivado.
