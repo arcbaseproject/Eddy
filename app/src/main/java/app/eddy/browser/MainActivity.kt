@@ -5,6 +5,7 @@ import android.Manifest
 import android.app.PictureInPictureParams
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
@@ -292,6 +293,8 @@ class MainActivity : ComponentActivity() {
         layout.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         customView = layout
         customViewCallback = callback
+        // Turning the phone rotates the video even when the system's auto-rotate is off.
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
         (window.decorView as FrameLayout).addView(layout, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -309,6 +312,7 @@ class MainActivity : ComponentActivity() {
         customView = null
         customViewCallback?.onCustomViewHidden()
         customViewCallback = null
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Leaving a full-screen video keeps the bars hidden if Eddy itself is in full screen.
         applySystemBars()
