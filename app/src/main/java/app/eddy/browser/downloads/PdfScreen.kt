@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Reads a downloaded PDF in the app instead of handing it to another one. Pages are rendered on
+ * Reads a PDF in the app instead of handing it to another one. Pages are rendered on
  * demand with the framework's [PdfRenderer] (no dependency, no network) and cached while the screen
  * is open; the renderer itself is single-threaded, so every call runs on one background dispatcher.
  */
@@ -62,7 +63,8 @@ fun PdfScreen(vm: BrowserViewModel) {
     val open = vm.openPdf ?: return
     // Opening and closing can block on a slow provider or a page mid-render, so neither runs on the main thread.
     val document by produceState<PdfDocument?>(null, open.uri) {
-        val d = withContext(Dispatchers.IO) { PdfDocument(context, Uri.parse(open.uri)) }
+        val uri = open.uri ?: return@produceState // still being fetched
+        val d = withContext(Dispatchers.IO) { PdfDocument(context, Uri.parse(uri)) }
         value = d
         awaitDispose {
             @OptIn(DelicateCoroutinesApi::class)
@@ -74,8 +76,11 @@ fun PdfScreen(vm: BrowserViewModel) {
         title = open.name.ifBlank { "PDF" },
         onBack = { vm.closePdf() },
         actions = {
-            EddyIconButton(Icons.Rounded.Share, str(R.string.share, open.name), { vm.sharePdf() })
-            EddyIconButton(Icons.AutoMirrored.Rounded.OpenInNew, str(R.string.open_in_another_app), { vm.openPdfExternally() })
+            if (open.uri != null) {
+                if (!open.downloaded) EddyIconButton(Icons.Rounded.Download, str(R.string.download), { vm.savePdf() })
+                EddyIconButton(Icons.Rounded.Share, str(R.string.share, open.name), { vm.sharePdf() })
+                EddyIconButton(Icons.AutoMirrored.Rounded.OpenInNew, str(R.string.open_in_another_app), { vm.openPdfExternally() })
+            }
         },
     ) { padding ->
         val doc = document

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import app.eddy.browser.browser.BrowserViewModel
+import app.eddy.browser.browser.Screen
 import app.eddy.browser.data.database.DownloadStatus
 import app.eddy.browser.data.models.CloseTabBehavior
 import app.eddy.browser.downloads.DownloadEngine
@@ -500,6 +501,70 @@ class BrowserAuditTest {
             assertEquals(listOf(b, c, a), vm.tabs.tabs.toList())
             vm.tabs.move(a, b)
             assertEquals(listOf(a, b, c), vm.tabs.tabs.toList())
+        }
+    }
+
+    @Test fun signedInPdfOpensInReaderAndBackReturnsToPage() = HttpFixture().use { server ->
+        val dao = (instrumentation.targetContext.applicationContext as EddyApp).container.database.downloads()
+        main {
+            android.webkit.CookieManager.getInstance().setCookie(server.origin, "pdfAuth=yes")
+            vm.navigate(server.origin + "/a")
+        }
+        await { vm.tabs.selected?.title == "A" }
+        val before = runBlocking { dao.all().first().size }
+        main { vm.tabs.selected!!.webView!!.evaluateJavascript("location.href='/report.pdf'", null) }
+        await { vm.openPdf?.file != null }
+        val file = vm.openPdf!!.file!!
+        main { assertEquals(Screen.PDF, vm.screen) }
+        assertEquals("report.pdf", file.name)
+        assertEquals("%PDF", file.readText(Charsets.ISO_8859_1).take(4))
+        assertEquals(before, runBlocking { dao.all().first().size })
+
+        main { vm.savePdf() }
+        val saved = runBlocking {
+            kotlinx.coroutines.withTimeout(15000) { dao.all().first { rows -> rows.size > before && rows.any { it.fileName == "report.pdf" && it.status == DownloadStatus.COMPLETED } } }
+        }.first { it.fileName == "report.pdf" }
+        vm.downloads.delete(saved.id, true)
+
+        main { assertTrue(vm.onBack()) }
+        main {
+            assertEquals(Screen.BROWSER, vm.screen)
+            assertEquals(server.origin + "/a", vm.tabs.selected!!.url)
+        }
+        assertFalse(file.exists())
+    }
+
+    @Test fun attachedPdfIsDownloaded() = HttpFixture().use { server ->
+        // A download started by a page first asks for notifications; the dialog would hold it up.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            instrumentation.uiAutomation.grantRuntimePermission(instrumentation.targetContext.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val dao = (instrumentation.targetContext.applicationContext as EddyApp).container.database.downloads()
+        main {
+            android.webkit.CookieManager.getInstance().setCookie(server.origin, "pdfAuth=yes")
+            vm.navigate(server.origin + "/attached.pdf")
+        }
+        val saved = runBlocking {
+            kotlinx.coroutines.withTimeout(15000) { dao.all().first { rows -> rows.any { it.url == server.origin + "/attached.pdf" && it.status == DownloadStatus.COMPLETED } } }
+        }.first { it.url == server.origin + "/attached.pdf" }
+        main { assertNull(vm.openPdf) }
+        vm.downloads.delete(saved.id, true)
+    }
+
+    @Test fun localPdfIntentOpensReaderButNotPrivateFiles() {
+        val context = instrumentation.targetContext
+        fun view(file: File) = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.fromFile(file), "application/pdf")
+        val shared = File(context.externalCacheDir, "local.pdf").apply { writeText("%PDF-1.4") }
+        val private = File(context.filesDir, "private.pdf").apply { writeText("%PDF-1.4") }
+        try {
+            main { vm.handleIntent(view(shared)) }
+            await { vm.openPdf?.file?.name == "local.pdf" }
+            main { vm.closePdf(); vm.handleIntent(view(private)) }
+            Thread.sleep(1000)
+            main { assertNull(vm.openPdf); assertEquals(Screen.BROWSER, vm.screen) }
+        } finally {
+            shared.delete()
+            private.delete()
         }
     }
 

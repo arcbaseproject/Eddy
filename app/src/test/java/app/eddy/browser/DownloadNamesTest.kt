@@ -29,6 +29,22 @@ class DownloadNamesTest {
         assertEquals("a+b.txt", DownloadNames.forResponse("attachment; filename=\"a+b.txt\"", ""))
     }
 
+    @Test fun onlyInlineWebPdfsOpenInTheReader() {
+        val url = "https://example.org/a"
+        assertTrue(DownloadNames.opensInReader(url, "", "application/pdf"))
+        assertTrue(DownloadNames.opensInReader(url, "inline; filename=\"attachment.pdf\"", "Application/PDF; charset=binary"))
+        assertFalse(DownloadNames.opensInReader(url, "Attachment; filename=a.pdf", "application/pdf"))
+        assertFalse(DownloadNames.opensInReader(url, "", "application/octet-stream"))
+        assertFalse(DownloadNames.opensInReader("blob:https://example.org/1", "", "application/pdf"))
+    }
+
+    @Test fun pdfNameHasOneExtensionAndFits() {
+        assertEquals("a.pdf", DownloadNames.forPdf("a.PDF"))
+        assertEquals("setup.apk.pdf", DownloadNames.forPdf("setup.apk"))
+        assertEquals("document.pdf", DownloadNames.forPdf(" "))
+        assertEquals(84, DownloadNames.forPdf("x".repeat(300)).length)
+    }
+
     @Test fun extendedFilenameIsDecoded() {
         assertEquals("€ rates.pdf", DownloadNames.forResponse("attachment; filename*=UTF-8''%E2%82%AC%20rates.pdf", ""))
     }

@@ -198,6 +198,26 @@ class DownloadEngine(
         }
     }
 
+    /**
+     * Fetches [request] into [target] without a list entry, notification or saved file, and returns the file name.
+     * The negative id matches no database row, so the progress writes in [transfer] change nothing.
+     */
+    suspend fun fetch(request: DownloadRequest, target: File): String = withContext(Dispatchers.IO) {
+        val id = -System.nanoTime()
+        val d = DownloadEntity(
+            id = id, url = request.url, mimeType = request.mimeType, userAgent = request.userAgent, referer = request.referer,
+            fileName = sanitize(DownloadNames.forDownload(request.url, request.contentDisposition, request.mimeType)),
+            incognito = request.incognito,
+        )
+        if (request.cookie.isNotEmpty()) cookies[id] = hostOf(request.url) to request.cookie
+        try {
+            DownloadPolicy.retryDropped { transfer(d, target) }.fileName
+        } finally {
+            cookies.remove(id)
+            _live.update { it - id }
+        }
+    }
+
     private suspend fun run(id: Long) {
         val entity = dao.get(id) ?: return
         var d = entity.copy(status = DownloadStatus.RUNNING, error = "")

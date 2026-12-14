@@ -60,6 +60,19 @@ object DownloadNames {
         if (mime.isNotBlank() && !isGeneric(mime)) mime
         else MimeTypeMap.getSingleton().getMimeTypeFromExtension(fileName.substringAfterLast('.', "").lowercase()) ?: mime
 
+    /** True when a response is a PDF to read in the app: served as one over the web, and not marked as an attachment. */
+    fun opensInReader(url: String, disposition: String, mime: String): Boolean =
+        (url.startsWith("http://", true) || url.startsWith("https://", true)) &&
+            mime.substringBefore(';').trim().equals("application/pdf", true) &&
+            !disposition.substringBefore(';').trim().equals("attachment", true)
+
+    /** [name] with exactly one .pdf ending, short enough for any file system. */
+    fun forPdf(name: String): String {
+        val trimmed = name.trim()
+        val base = if (trimmed.endsWith(".pdf", true)) trimmed.dropLast(4) else trimmed
+        return base.take(80).ifBlank { "document" } + ".pdf"
+    }
+
     private fun isGeneric(mime: String) = mime.substringBefore(';').trim().equals("application/octet-stream", ignoreCase = true)
 
     fun forResponse(disposition: String, mime: String): String {

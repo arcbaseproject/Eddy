@@ -6,6 +6,7 @@ import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
+import android.content.ContentResolver
 import android.os.PersistableBundle
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -20,6 +21,7 @@ import android.webkit.HttpAuthHandler
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.provider.OpenableColumns
 import android.webkit.URLUtil
 import android.webkit.WebView
 import androidx.compose.runtime.getValue
@@ -30,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -82,12 +85,22 @@ import app.eddy.browser.MainActivity
 import app.eddy.browser.R
 import app.eddy.browser.home.Wallpaper
 import app.eddy.browser.widget.SearchWidget
+import java.io.File
+import java.io.IOException
 import java.util.UUID
 
 enum class Screen { BROWSER, TABS, BOOKMARKS, HISTORY, DOWNLOADS, PASSWORDS, SETTINGS, PDF, SOURCE }
 
-/** A downloaded PDF opened in the built-in reader. */
-class OpenPdf(val uri: String, val name: String)
+/**
+ * A PDF in the built-in reader; [uri] is null while it is being fetched. Back returns to [from].
+ * [file] is the temporary copy of a PDF that was not downloaded, deleted on close unless another app was [handedOut] it.
+ */
+class OpenPdf(
+    val uri: String?, val name: String, val from: Screen,
+    val downloaded: Boolean = false, val file: File? = null, val incognito: Boolean = false,
+) {
+    var handedOut = false
+}
 
 /** Text shown in the source viewer: a page's markup, a downloaded text file or the app's log. Back returns to [from]. */
 class OpenSource(val name: String, val text: String, val from: Screen, val isLog: Boolean = false)
@@ -143,9 +156,14 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     val incognitoIsolated: Boolean get() = factory.incognitoIsolated
     val pageBridgeSupported: Boolean get() = factory.pageBridgeSupported
 
+    /** Temporary PDFs. Anything left from the last run is no longer needed. */
+    private val pdfDir = File(app.cacheDir, "pdf").apply { deleteRecursively() }
+    private var pdfJob: Job? = null
+
     private fun endPrivateSession() {
         privateSessionEpoch++
         sites.clearPrivate()
+        File(pdfDir, "private").deleteRecursively()
         container.scope.launch(start = CoroutineStart.UNDISPATCHED) { downloads.clearIncognito() }
     }
 
@@ -342,6 +360,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
             )) onboardingSuppressed = true
         viewModelScope.launch {
             ready.await()
+            if (intent.action == Intent.ACTION_VIEW && openLocalPdf(intent)) return@launch
             val text = when (intent.action) {
                 Intent.ACTION_VIEW -> intent.dataString
                 Intent.ACTION_WEB_SEARCH -> intent.getStringExtra("query")
@@ -818,8 +837,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     fun openFile(uri: String, mime: String, name: String = "") {
         // PDFs stay in the app; the reader offers "open in another app" for anyone who wants one.
         if (mime.substringBefore(';').trim().equals("application/pdf", true) || name.endsWith(".pdf", true)) {
-            openPdf = OpenPdf(uri, name)
-            screen = Screen.PDF
+            showPdf(OpenPdf(uri, name, if (screen == Screen.PDF) openPdf?.from ?: Screen.BROWSER else screen, downloaded = true))
             return
         }
         if (TEXT_MIME.matches(mime.substringBefore(';').trim().lowercase()) || name.substringAfterLast('.', "").lowercase() in TEXT_EXTENSIONS) {
@@ -893,18 +911,116 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
             .onSuccess { snackbar(str(R.string.source_copied)) }.onFailure { snackbar(str(R.string.too_large_to_copy)) }
     }
 
+    private fun showPdf(pdf: OpenPdf) {
+        closePdf()
+        openPdf = pdf
+        screen = Screen.PDF
+    }
+
+    /** Opens the reader at once and fills it when [fetch] has written the file and returned its name. */
+    private fun openTempPdf(name: String, incognito: Boolean, fetch: suspend (File) -> String) {
+        val loading = OpenPdf(null, name, Screen.BROWSER)
+        showPdf(loading)
+        val dir = File(pdfDir, (if (incognito) "private/" else "normal/") + UUID.randomUUID())
+        pdfJob = viewModelScope.launch {
+            var opened = false
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    dir.mkdirs()
+                    val part = File(dir, "part")
+                    File(dir, DownloadNames.forPdf(fetch(part))).also { if (!part.renameTo(it)) throw IOException("Cannot rename") }
+                }
+                val uri = FileProvider.getUriForFile(app, "${app.packageName}.files", file)
+                openPdf = OpenPdf(uri.toString(), file.name, Screen.BROWSER, file = file, incognito = incognito)
+                opened = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (openPdf === loading) closePdf()
+                snackbar(str(R.string.could_not_open_this))
+            } finally {
+                if (!opened) dir.deleteRecursively()
+            }
+        }
+    }
+
+    /** A PDF another app asked Eddy to open. Returns false when [intent] is something else. */
+    private suspend fun openLocalPdf(intent: Intent): Boolean {
+        val uri = intent.data ?: return false
+        val content = uri.scheme == ContentResolver.SCHEME_CONTENT
+        if (!content && uri.scheme != ContentResolver.SCHEME_FILE) return false
+        val type = intent.type ?: if (content) withContext(Dispatchers.IO) { runCatching { app.contentResolver.getType(uri) }.getOrNull() } else null
+        if (!type.equals("application/pdf", true) && !(type == null && uri.path.orEmpty().endsWith(".pdf", true))) return false
+        if (!content) {
+            // Copied, because Android refuses to pass a file:// address on when the PDF is shared.
+            openTempPdf(uri.lastPathSegment.orEmpty(), incognito = false) { target ->
+                val source = File(uri.path.orEmpty()).canonicalFile
+                // Any app can send this intent; it must not reach Eddy's own files.
+                if (source.startsWith(app.dataDir.canonicalFile)) throw IOException("Private file")
+                source.copyTo(target)
+                source.name
+            }
+            return true
+        }
+        if (uri.authority.orEmpty().substringAfterLast('@').startsWith(app.packageName)) return true
+        val name = withContext(Dispatchers.IO) {
+            runCatching {
+                app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+            }.getOrNull()
+        }
+        showPdf(OpenPdf(uri.toString(), name.orEmpty(), Screen.BROWSER))
+        return true
+    }
+
     fun closePdf() {
+        pdfJob?.cancel()
+        val pdf = openPdf ?: return
+        if (!pdf.handedOut) pdf.file?.parentFile?.deleteRecursively()
         openPdf = null
-        screen = Screen.DOWNLOADS
+        if (screen == Screen.PDF) screen = pdf.from
+    }
+
+    /** Saves the open PDF from the copy on screen, so it needs no second request. */
+    fun savePdf() {
+        val pdf = openPdf ?: return
+        val uri = pdf.uri ?: return
+        val epoch = privateSessionEpoch
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val copy = File.createTempFile("save", null, app.cacheDir)
+                    try {
+                        (app.contentResolver.openInputStream(Uri.parse(uri)) ?: throw IOException("Cannot open")).use { input ->
+                            copy.outputStream().use { input.copyTo(it) }
+                        }
+                        downloads.importFile(copy, DownloadNames.forPdf(pdf.name), "application/pdf", pdf.incognito) { epoch == privateSessionEpoch }
+                    } finally {
+                        copy.delete()
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                snackbar(str(R.string.download_failed))
+            }
+        }
     }
 
     fun openPdfExternally() {
         val pdf = openPdf ?: return
-        effects.trySend(UiEffect.OpenFile(pdf.uri, "application/pdf"))
+        pdf.handedOut = true
+        val view = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(pdf.uri ?: return), "application/pdf")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Eddy opens PDFs too, so leave it out of the list.
+        val chooser = Intent.createChooser(view, null)
+            .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(app, MainActivity::class.java)))
+        effects.trySend(UiEffect.Launch(chooser))
     }
 
     fun sharePdf() {
         val pdf = openPdf ?: return
+        if (pdf.uri == null) return
+        pdf.handedOut = true
         val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
             .putExtra(Intent.EXTRA_STREAM, Uri.parse(pdf.uri))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -1145,16 +1261,30 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         blobDownloader.onMessage(tab, origin, data) { reply.postMessage(it) }
 
     override fun startDownload(tab: BrowserTab, url: String, userAgent: String, contentDisposition: String, mime: String, length: Long) {
-        if (!contentDisposition.contains("filename", ignoreCase = true) && tab.webView != null) {
+        val named = contentDisposition.contains("filename", ignoreCase = true)
+        val readable = DownloadNames.opensInReader(url, contentDisposition, mime)
+        if ((!named || readable) && tab.webView != null) {
             // Ask the page which name the link requested (a[download]); WebView never passes it on. Read once, so it
             // cannot name a later download.
             tab.webView?.evaluateJavascript("(function(){var n=window.__eddyDownloadName||'';window.__eddyDownloadName='';return n})()") { raw ->
                 val name = runCatching { JSONArray("[$raw]").getString(0) }.getOrNull().orEmpty().replace("\"", "")
-                confirmDownload(tab, url, userAgent, if (name.isNotEmpty()) "attachment; filename=\"$name\"" else contentDisposition.ifBlank { "attachment" }, mime, length)
+                // A link marked as a download stays one. So does a PDF in a background tab, which must not cover the page on screen.
+                if (readable && name.isEmpty() && tab.id == tabs.selectedId && screen == Screen.BROWSER) {
+                    return@evaluateJavascript openWebPdf(tab, url, userAgent, contentDisposition, mime)
+                }
+                confirmDownload(tab, url, userAgent, if (name.isNotEmpty() && !named) "attachment; filename=\"$name\"" else contentDisposition.ifBlank { "attachment" }, mime, length)
             }
             return
         }
         confirmDownload(tab, url, userAgent, contentDisposition, mime, length)
+    }
+
+    private fun openWebPdf(tab: BrowserTab, url: String, userAgent: String, contentDisposition: String, mime: String) {
+        // Leaves the tab on the page the link was on, which is where Back returns.
+        releaseDownloadTab(tab, url)
+        val cookie = runCatching { factory.cookieManager(tab.incognito).getCookie(url) }.getOrNull().orEmpty()
+        val request = DownloadRequest(url, userAgent, tab.url, contentDisposition, mime, -1, tab.incognito, cookie)
+        openTempPdf(UrlUtils.displayHost(url), tab.incognito) { downloads.fetch(request, it) }
     }
 
     private fun confirmDownload(tab: BrowserTab, url: String, userAgent: String, contentDisposition: String, mime: String, length: Long) {

@@ -372,6 +372,7 @@
 • The start page wallpaper, if you choose one. Eddy keeps a resized copy without the photo\'s location or other details.
 • Site icons, and the cookies, site data and cache that web pages create through the browser engine.
 • A list of your downloads. The files themselves go to your Downloads folder.
+• A temporary copy of a PDF you open from a page or a file. Eddy deletes it when you close the PDF. If you passed it to another app, Eddy deletes it the next time it starts, or when the last incognito tab closes.
 • Saved logins. Eddy stores the site address and username, and encrypts each password with a key that stays in the Android Keystore.
 • Counts of blocked ads, trackers and tracking parameters for the privacy report. Eddy does not record which sites or requests they came from.
 

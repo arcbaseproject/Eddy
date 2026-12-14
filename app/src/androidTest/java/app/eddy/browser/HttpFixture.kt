@@ -78,6 +78,14 @@ class HttpFixture(tls: Boolean = false) : AutoCloseable {
                             if (path == "/auth-target" && headers["cookie"].orEmpty().contains("redirectAuth=yes")) it.getOutputStream().write("ok".toByteArray())
                             return@use
                         }
+                        if (path == "/report.pdf" || path == "/attached.pdf") {
+                            val signedIn = headers["cookie"].orEmpty().contains("pdfAuth=yes")
+                            val pdf = if (signedIn) onePagePdf() else ByteArray(0)
+                            val disposition = if (path == "/attached.pdf") "Content-Disposition: attachment; filename=attached.pdf\r\n" else ""
+                            it.getOutputStream().write(("HTTP/1.1 ${if (signedIn) "200 OK" else "401 Unauthorized"}\r\nContent-Type: application/pdf\r\n" +
+                                "${disposition}Content-Length: ${pdf.size}\r\nConnection: close\r\n\r\n").toByteArray() + pdf)
+                            return@use
+                        }
                         val body = when (path.substringBefore('?')) {
                             "/a" -> "<title>A</title><a id='next' href='/b'>Next</a><input id='text'><input id='upload' type='file'><button id='popup' onclick=\"window.open('/b')\">Popup</button>"
                             "/b" -> "<title>B</title><a href='/a'>First</a>"
@@ -102,5 +110,11 @@ class HttpFixture(tls: Boolean = false) : AutoCloseable {
             }
         }
     }
+    private fun onePagePdf(): ByteArray {
+        val document = android.graphics.pdf.PdfDocument()
+        document.finishPage(document.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(100, 100, 1).create()))
+        return java.io.ByteArrayOutputStream().also { document.writeTo(it); document.close() }.toByteArray()
+    }
+
     override fun close() { socket.close(); workers.shutdownNow() }
 }
