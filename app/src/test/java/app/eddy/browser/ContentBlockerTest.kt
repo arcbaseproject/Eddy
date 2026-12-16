@@ -21,7 +21,9 @@ class ContentBlockerTest {
         assertNull(ContentBlocker.parseLine("! adblock comment"))
         assertNull(ContentBlocker.parseLine("@@||allowed.com^"))
         assertNull(ContentBlocker.parseLine("||example.com/banner/*"))
-        assertNull(ContentBlocker.parseLine("example.com##.ad"))
+        for (cosmetic in listOf("example.com##.ad", "example.com#@#.ad", "example.com#?#.ad", "example.com#$#.ad")) {
+            assertNull(cosmetic, ContentBlocker.parseLine(cosmetic))
+        }
         assertNull(ContentBlocker.parseLine("0.0.0.0 0.0.0.0"))
         assertNull(ContentBlocker.parseLine("localhost"))
         assertNull(ContentBlocker.parseLine("10.0.0.1"))

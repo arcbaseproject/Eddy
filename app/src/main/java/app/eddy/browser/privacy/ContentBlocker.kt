@@ -196,6 +196,8 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
             var l = raw.trim()
             if (l.isEmpty() || l[0] == '#' || l[0] == '!' || l[0] == '[' || l.startsWith("@@") || l.contains("##")) return null
             val hash = l.indexOf('#')
+            // A hosts comment follows a space; "site.com#@#.ad" is a cosmetic rule, not a site to block.
+            if (hash > 0 && !l[hash - 1].isWhitespace()) return null
             if (hash > 0) l = l.substring(0, hash).trim()
             val candidate = when {
                 l.startsWith("||") -> {
