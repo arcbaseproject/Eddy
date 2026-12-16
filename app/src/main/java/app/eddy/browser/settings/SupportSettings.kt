@@ -27,6 +27,10 @@ import androidx.compose.ui.unit.dp
 import app.eddy.browser.BuildConfig
 import app.eddy.browser.ui.theme.Dimens
 import kotlinx.coroutines.Dispatchers
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Screenshot
+import app.eddy.browser.browser.BrowserViewModel
+import app.eddy.browser.browser.DiscordInvite
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -39,7 +43,7 @@ private const val COOLDOWN_MS = 10 * 60 * 1000L
 private const val MAX_MESSAGE = 4000
 
 @Composable
-fun SupportSettings() {
+fun SupportSettings(vm: BrowserViewModel) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("support", Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
@@ -88,6 +92,10 @@ fun SupportSettings() {
             Text(if (sending) "Sending…" else str(R.string.send))
         }
         status?.let { Text(it, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+    // Web3Forms only takes attachments on its paid plan.
+    SettingsGroup {
+        NavRow(str(R.string.share_screenshots_on_discord), { vm.openInNewTab(DiscordInvite) }, icon = Icons.Rounded.Screenshot)
     }
     SettingsFootnote(
         str(R.string.your_message_your_email_if_you_add_one_a) +

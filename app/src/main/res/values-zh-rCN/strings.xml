@@ -778,4 +778,8 @@
     <string name="choose_image">选择图片</string>
     <string name="remove_wallpaper">移除壁纸</string>
     <string name="could_not_use_that_image">无法使用该图片</string>
+    <string name="exit">退出</string>
+    <string name="secure_dns">安全 DNS</string>
+    <string name="secure_dns_summary">使用 Android 设置中“网络和互联网”下的私人 DNS</string>
+    <string name="share_screenshots_on_discord">在 Discord 上分享截图</string>
 </resources>

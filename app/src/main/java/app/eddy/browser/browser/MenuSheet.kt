@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.rounded.ChromeReaderMode
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.DesktopWindows
 import androidx.compose.material.icons.rounded.Download
@@ -147,6 +148,7 @@ fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidde
         item(MenuItem.Bookmarks, Icons.Rounded.Bookmarks, click = act { vm.screen = Screen.BOOKMARKS })
         item(MenuItem.Passwords, Icons.Rounded.Key, click = act { vm.screen = Screen.PASSWORDS })
         item(MenuItem.Settings, Icons.Rounded.Settings, click = act { vm.screen = Screen.SETTINGS })
+        item(MenuItem.Exit, Icons.AutoMirrored.Rounded.Logout, click = act { vm.effects.trySend(UiEffect.Exit) })
     }.sortedBy { reorder.rank(it.action) }
 
     ModalBottomSheet(
@@ -301,7 +303,8 @@ private enum class MenuItem(val label: Int, val section: Section) {
     History(R.string.history, Section.Library),
     Bookmarks(R.string.bookmarks, Section.Library),
     Passwords(R.string.passwords, Section.Library),
-    Settings(R.string.settings, Section.Settings)
+    Settings(R.string.settings, Section.Settings),
+    Exit(R.string.exit, Section.Settings),
 }
 
 private class MenuAction(

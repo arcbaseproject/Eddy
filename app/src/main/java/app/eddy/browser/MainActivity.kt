@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withStarted
 import app.eddy.browser.browser.BrowserRoot
+import app.eddy.browser.data.models.DataType
 import app.eddy.browser.privacy.ExitCleanup
 import app.eddy.browser.privacy.ExitCleanupService
 import app.eddy.browser.settings.AppIcon
@@ -151,7 +152,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        vm.onStop()
+        // Exit can run the cleanup before this point, and saving the tabs now would bring them back.
+        val s = vm.settings
+        vm.onStop(saveTabs = !(isFinishing && s.clearOnExit && DataType.HISTORY in s.clearOnExitTypes))
         // pauseTimers is process-wide: reopening on a home or dormant tab cannot resume it.
         // Pause only this view, and keep background playback running.
         if (!MediaService.isPlaying(this)) vm.tabs.selected?.webView?.onPause()
@@ -166,7 +169,7 @@ class MainActivity : ComponentActivity() {
     // Started while still in the foreground: Android refuses a foreground-service start once the app is backgrounded.
     override fun onPause() {
         super.onPause()
-        if (MediaService.isPlaying(this)) MediaService.start(this)
+        if (!isFinishing && MediaService.isPlaying(this)) MediaService.start(this)
     }
 
     override fun onDestroy() {
@@ -204,6 +207,7 @@ class MainActivity : ComponentActivity() {
             }
             is UiEffect.ShowCustomView -> showCustomView(effect.view, effect.callback)
             UiEffect.HideCustomView -> hideCustomView()
+            UiEffect.Exit -> finishAndRemoveTask()
             is UiEffect.Launch -> try {
                 startActivity(effect.intent)
                 effect.onSuccess?.invoke()

@@ -787,4 +787,8 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="choose_image">Şəkil seçin</string>
     <string name="remove_wallpaper">Divar kağızını silin</string>
     <string name="could_not_use_that_image">Bu şəkildən istifadə etmək mümkün olmadı</string>
+    <string name="exit">Çıxış</string>
+    <string name="secure_dns">Təhlükəsiz DNS</string>
+    <string name="secure_dns_summary">Android ayarlarında Şəbəkə və internet bölməsindəki Şəxsi DNS-dən istifadə edir</string>
+    <string name="share_screenshots_on_discord">Skrinşotları Discord-da paylaşın</string>
 </resources>

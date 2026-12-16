@@ -1389,9 +1389,9 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
 
     // ---- lifecycle ------------------------------------------------------------------------
 
-    fun onStop() {
+    fun onStop(saveTabs: Boolean) {
         passwordsUnlocked = false
-        tabs.persistNow()
+        if (saveTabs) tabs.persistNow()
     }
 
     override fun onCleared() {

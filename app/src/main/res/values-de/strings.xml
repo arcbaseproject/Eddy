@@ -787,4 +787,8 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="choose_image">Bild auswählen</string>
     <string name="remove_wallpaper">Hintergrundbild entfernen</string>
     <string name="could_not_use_that_image">Dieses Bild kann nicht verwendet werden</string>
+    <string name="exit">Beenden</string>
+    <string name="secure_dns">Sicheres DNS</string>
+    <string name="secure_dns_summary">Nutzt „Privates DNS“ aus den Android-Einstellungen unter „Netzwerk und Internet“</string>
+    <string name="share_screenshots_on_discord">Screenshots auf Discord teilen</string>
 </resources>

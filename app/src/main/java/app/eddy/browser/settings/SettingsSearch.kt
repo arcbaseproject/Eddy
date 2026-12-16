@@ -74,6 +74,7 @@ internal val settingsIndex = listOf(
     SettingEntry(R.string.web_debugging, listOf(ADVANCED), "developer inspect devtools usb"),
     SettingEntry(R.string.allow_incognito_screenshots, listOf(PRIVACY), "screenshot screen capture recording black dark secure private"),
     SettingEntry(R.string.https_only_mode, listOf(PRIVACY), "https secure encryption upgrade insecure http"),
+    SettingEntry(R.string.secure_dns, listOf(PRIVACY), "doh dot private dns over https encrypted"),
     SettingEntry(R.string.clear_when_i_leave, listOf(PRIVACY, CLEAR_BROWSING_DATA), "clear on exit quit delete data swipe recents"),
     SettingEntry(R.string.app_logs, listOf(ADVANCED), "logcat debug crash bug report"),
     SettingEntry(R.string.reset_all_settings, listOf(ADVANCED), "defaults restore"),

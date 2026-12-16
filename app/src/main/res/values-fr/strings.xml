@@ -794,4 +794,8 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
     <string name="choose_image">Choisir une image</string>
     <string name="remove_wallpaper">Retirer le fond d’écran</string>
     <string name="could_not_use_that_image">Impossible d’utiliser cette image</string>
+    <string name="exit">Quitter</string>
+    <string name="secure_dns">DNS sécurisé</string>
+    <string name="secure_dns_summary">Utilise le DNS privé des paramètres Android, sous Réseau et Internet</string>
+    <string name="share_screenshots_on_discord">Partager des captures sur Discord</string>
 </resources>

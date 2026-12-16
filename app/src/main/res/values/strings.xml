@@ -791,4 +791,8 @@ Each site, search engine and list host you contact can see your IP address and t
     <string name="choose_image">Choose image</string>
     <string name="remove_wallpaper">Remove wallpaper</string>
     <string name="could_not_use_that_image">Could not use that image</string>
+    <string name="exit">Exit</string>
+    <string name="secure_dns">Secure DNS</string>
+    <string name="secure_dns_summary">Uses Private DNS from Android settings, under Network &amp; internet</string>
+    <string name="share_screenshots_on_discord">Share screenshots on Discord</string>
 </resources>

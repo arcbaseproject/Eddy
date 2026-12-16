@@ -139,7 +139,7 @@ fun SettingsScreen(vm: BrowserViewModel, settings: Settings) {
                     SettingsPage.CLEAR_BROWSING_DATA -> ClearBrowsingDataSettings(vm, settings)
                     SettingsPage.SEARCH_ENGINES -> SearchSettings(vm, settings)
                     SettingsPage.ABOUT -> AboutSettings(vm)
-                    SettingsPage.SUPPORT -> SupportSettings()
+                    SettingsPage.SUPPORT -> SupportSettings(vm)
                     SettingsPage.PRIVACY_POLICY -> PrivacyPolicyPage()
                     SettingsPage.TERMS -> TermsPage()
                 }

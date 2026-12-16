@@ -292,7 +292,7 @@ fun BrowserRoot(vm: BrowserViewModel) {
     }
 }
 
-private const val DiscordInvite = "https://discord.gg/Q5NXwwwDph"
+internal const val DiscordInvite = "https://discord.gg/Q5NXwwwDph"
 
 /**
  * The same per-versionCode notes F-Droid shows, read from the repo so they need no extra release step. Tries the

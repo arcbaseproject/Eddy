@@ -805,4 +805,8 @@
     <string name="choose_image">Выбрать изображение</string>
     <string name="remove_wallpaper">Убрать обои</string>
     <string name="could_not_use_that_image">Не удалось использовать это изображение</string>
+    <string name="exit">Выход</string>
+    <string name="secure_dns">Безопасный DNS</string>
+    <string name="secure_dns_summary">Использует персональный DNS-сервер из настроек Android, раздел «Сеть и интернет»</string>
+    <string name="share_screenshots_on_discord">Отправить скриншоты в Discord</string>
 </resources>

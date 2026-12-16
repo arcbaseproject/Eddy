@@ -794,4 +794,8 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="choose_image">Escolher imagem</string>
     <string name="remove_wallpaper">Remover papel de parede</string>
     <string name="could_not_use_that_image">Não foi possível usar essa imagem</string>
+    <string name="exit">Sair</string>
+    <string name="secure_dns">DNS seguro</string>
+    <string name="secure_dns_summary">Usa o DNS particular das configurações do Android, em Rede e Internet</string>
+    <string name="share_screenshots_on_discord">Compartilhar capturas no Discord</string>
 </resources>

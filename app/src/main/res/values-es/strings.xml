@@ -794,4 +794,8 @@ Cada sitio, buscador y servidor de listas con el que contactas puede ver tu dire
     <string name="choose_image">Elegir imagen</string>
     <string name="remove_wallpaper">Quitar fondo de pantalla</string>
     <string name="could_not_use_that_image">No se pudo usar esa imagen</string>
+    <string name="exit">Salir</string>
+    <string name="secure_dns">DNS seguro</string>
+    <string name="secure_dns_summary">Usa el DNS privado de los ajustes de Android, en Redes e Internet</string>
+    <string name="share_screenshots_on_discord">Comparte capturas en Discord</string>
 </resources>
