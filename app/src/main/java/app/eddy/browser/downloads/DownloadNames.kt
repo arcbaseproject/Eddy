@@ -2,6 +2,7 @@ package app.eddy.browser.downloads
 
 import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
+import java.nio.ByteBuffer
 
 /** File names for downloads that have no usable URL (data: and blob:), taken from Content-Disposition or the type. */
 object DownloadNames {
@@ -32,15 +33,20 @@ object DownloadNames {
                 key.equals("filename*", true) -> {
                     val parts = value.split('\'', limit = 3)
                     if (parts.size == 3 && parts[0].equals("UTF-8", true)) {
-                        // Only the RFC 5987 filename* form is percent-encoded; a plain name like "50% off.pdf" is taken as written.
+                        // The RFC 5987 filename* form is always percent-encoded.
                         val decoded = runCatching { java.net.URLDecoder.decode(parts[2].replace("+", "%2B"), "UTF-8") }.getOrNull()
                         if (!decoded.isNullOrBlank()) return decoded
                     }
                 }
             }
         }
-        return plain
+        return plain?.let(::decodeEscapes)
     }
+
+    /** Some servers percent-encode a plain filename too. Like Chrome, decode it only when the result is valid UTF-8, so "50% off.pdf" stays. */
+    private fun decodeEscapes(name: String): String =
+        if ('%' !in name) name
+        else runCatching { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(DownloadPolicy.percentDecode(name))).toString() }.getOrDefault(name)
 
     /**
      * URLUtil.guessFileName, except a Content-Disposition name is kept as written and a generic type is not

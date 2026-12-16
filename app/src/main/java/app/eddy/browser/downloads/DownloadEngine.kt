@@ -5,9 +5,13 @@ import app.eddy.browser.util.str
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.net.http.HttpEngine
+import android.os.Build
 import android.os.Environment
+import android.os.ext.SdkExtensions
 import android.provider.MediaStore
 import android.util.Base64
+import androidx.annotation.RequiresExtension
 import app.eddy.browser.data.database.DownloadDao
 import app.eddy.browser.data.database.DownloadEntity
 import app.eddy.browser.data.database.DownloadStatus
@@ -74,6 +78,8 @@ class DownloadEngine(
     /** id -> (host the cookie was read for, Cookie header). Never sent to a different host. */
     private val cookies = ConcurrentHashMap<Long, Pair<String, String>>()
     private val slots = Semaphore(MAX_PARALLEL)
+    @get:RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
+    private val httpEngine by lazy @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7) { HttpEngine.Builder(context).build() }
 
     private val _live = MutableStateFlow<Map<Long, LiveProgress>>(emptyMap())
     val live: StateFlow<Map<Long, LiveProgress>> = _live
@@ -335,7 +341,10 @@ class DownloadEngine(
     }
 
     private fun open(d: DownloadEntity, url: String, offset: Long, rangeValidator: String): HttpURLConnection {
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val target = URL(url)
+        // Some file hosts answer 403 to anything older than HTTP/2, which URL.openConnection cannot speak.
+        // shortcut: Android 11 and older, and 12-13 without Play system updates, stay on HTTP/1.1; bundle an HTTP/2 client if users there report 403s.
+        val conn = (if (target.protocol == "https" && Build.VERSION.SDK_INT >= 31 && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7) httpEngine.openConnection(target) else target.openConnection()) as HttpURLConnection
         conn.connectTimeout = 20_000
         conn.readTimeout = 30_000
         conn.instanceFollowRedirects = false

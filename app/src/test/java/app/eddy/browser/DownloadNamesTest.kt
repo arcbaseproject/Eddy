@@ -29,6 +29,14 @@ class DownloadNamesTest {
         assertEquals("a+b.txt", DownloadNames.forResponse("attachment; filename=\"a+b.txt\"", ""))
     }
 
+    @Test fun percentEncodedPlainFilenameIsDecoded() {
+        val encoded = "%D0%9E%D1%82%D1%87%D1%91%D1%82%202026.pdf"
+        assertEquals("Отчёт 2026.pdf", DownloadNames.forResponse("attachment; filename=\"$encoded\"", ""))
+        assertEquals("Отчёт 2026.pdf", DownloadNames.forResponse("attachment; filename=$encoded", ""))
+        // Windows-1251 bytes are not UTF-8, so the name is left alone instead of turning into replacement characters.
+        assertEquals("%CE%F2.pdf", DownloadNames.forResponse("attachment; filename=%CE%F2.pdf", ""))
+    }
+
     @Test fun onlyInlineWebPdfsOpenInTheReader() {
         val url = "https://example.org/a"
         assertTrue(DownloadNames.opensInReader(url, "", "application/pdf"))

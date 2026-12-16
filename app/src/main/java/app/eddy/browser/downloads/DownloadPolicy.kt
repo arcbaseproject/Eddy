@@ -1,7 +1,11 @@
 package app.eddy.browser.downloads
 
+import android.net.http.NetworkException
+import android.os.Build
+import android.os.ext.SdkExtensions
 import kotlinx.coroutines.delay
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.net.SocketException
 import java.net.URI
 
@@ -29,12 +33,17 @@ object DownloadPolicy {
         repeat(2) { attempt ->
             try {
                 return block()
-            } catch (_: SocketException) {
+            } catch (e: IOException) {
+                if (!isDropped(e)) throw e
                 delay(waitMs * (attempt + 1))
             }
         }
         return block()
     }
+
+    private fun isDropped(e: IOException) = e is SocketException ||
+        Build.VERSION.SDK_INT >= 31 && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 && e is NetworkException &&
+        (e.isImmediatelyRetryable || e.errorCode == NetworkException.ERROR_CONNECTION_REFUSED)
 
     /** Decodes %XX escapes straight to bytes; other characters are taken as UTF-8. Binary data survives unchanged. */
     fun percentDecode(s: String): ByteArray {
