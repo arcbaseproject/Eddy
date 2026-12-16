@@ -39,8 +39,8 @@ class MediaService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_PAUSE) {
-            pauseAll?.invoke()
+        if (intent?.action == ACTION_PAUSE || intent?.action == ACTION_STOP) {
+            if (intent.action == ACTION_PAUSE) pauseAll?.invoke()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -76,6 +76,7 @@ class MediaService : Service() {
         private const val CHANNEL = "media"
         private const val NOTIFICATION_ID = 7002
         private const val ACTION_PAUSE = "app.eddy.browser.PAUSE_MEDIA"
+        private const val ACTION_STOP = "app.eddy.browser.STOP_MEDIA"
         private const val IDLE_STOP_MS = 15_000L
 
         /** Set by the view model, which owns the tabs. */
@@ -92,8 +93,21 @@ class MediaService : Service() {
         fun isPlaying(context: Context) = context.getSystemService(AudioManager::class.java)
             .let { it.activePlaybackConfigurations.isNotEmpty() && it.isMusicActive }
 
-        fun start(context: Context) = ContextCompat.startForegroundService(context, Intent(context, MediaService::class.java))
+        private var started = false
 
-        fun stop(context: Context) = context.stopService(Intent(context, MediaService::class.java))
+        fun start(context: Context) {
+            ContextCompat.startForegroundService(context, Intent(context, MediaService::class.java))
+            started = true
+        }
+
+        /**
+         * Queued behind the start instead of calling stopService: Android kills the app when a foreground service
+         * is stopped before it has called startForeground, as on a quick pause and resume.
+         */
+        fun stop(context: Context) {
+            if (!started) return
+            started = false
+            runCatching { context.startService(Intent(context, MediaService::class.java).setAction(ACTION_STOP)) }
+        }
     }
 }
