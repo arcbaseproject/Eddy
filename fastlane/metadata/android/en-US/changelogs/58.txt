@@ -1,0 +1,7 @@
+* Downloads that failed with "HTTP 403" on some sites now work on most phones.
+* File names in Cyrillic and other alphabets are saved correctly.
+* Some sites are no longer blocked by mistake.
+* Fixed a crash when a link opens in Eddy while audio is playing.
+* New Exit button at the bottom of the menu.
+* Secure DNS shortcut in Settings > Privacy opens Android's network settings, where you can set Private DNS.
+* Support page links to Discord for sharing screenshots.

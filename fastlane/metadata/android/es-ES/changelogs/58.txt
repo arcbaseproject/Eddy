@@ -1,0 +1,7 @@
+* Las descargas que fallaban con "HTTP 403" en algunos sitios ya funcionan en la mayoría de los teléfonos.
+* Los nombres de archivo en cirílico y otros alfabetos se guardan correctamente.
+* Algunos sitios ya no se bloquean por error.
+* Corregido un cierre inesperado al abrir un enlace en Eddy mientras suena audio.
+* Nuevo botón Salir al final del menú.
+* El acceso a DNS seguro en Ajustes > Privacidad abre los ajustes de red de Android, donde puedes configurar el DNS privado.
+* La página de soporte enlaza a Discord para compartir capturas.
