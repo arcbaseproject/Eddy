@@ -1,0 +1,1 @@
+* DNS seguro ahora funciona solo dentro de Eddy y ya no abre los ajustes de Android. Elige Cloudflare, Google o AdGuard en Ajustes > Privacidad y seguridad. Está desactivado de forma predeterminada.

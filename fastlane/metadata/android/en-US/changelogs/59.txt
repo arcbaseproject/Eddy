@@ -1,0 +1,1 @@
+* Secure DNS now works inside Eddy only and no longer opens Android's settings. Choose Cloudflare, Google or AdGuard in Settings > Privacy and security. It is off by default.
