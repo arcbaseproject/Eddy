@@ -31,6 +31,14 @@ enum class TabLayout { GRID, LIST, COMPACT }
 enum class MotionPref { FULL, REDUCED }
 enum class HomeDensity { COMFORTABLE, COMPACT }
 enum class ShortcutStyle { MIXED, SQUIRCLE, CIRCLE, FLOWER }
+
+/** DNS over HTTPS servers with a JSON API, addressed by IP so finding them needs no DNS. A null [url] means Android's DNS. */
+enum class DnsServer(val label: String, val url: String?) {
+    SYSTEM("", null),
+    CLOUDFLARE("Cloudflare (1.1.1.1)", "https://1.1.1.1/dns-query"),
+    GOOGLE("Google (8.8.8.8)", "https://8.8.8.8/resolve"),
+    ADGUARD("AdGuard (94.140.14.14)", "https://94.140.14.14/resolve"),
+}
 enum class DownloadLocation { DOWNLOADS, EDDY_FOLDER }
 enum class CloseTabBehavior { ADJACENT, RECENT }
 enum class UserAgentMode { DEFAULT, DESKTOP, CUSTOM }
@@ -109,6 +117,7 @@ data class Settings(
     val doNotTrack: Boolean = true,
     /** Upgrades http:// pages to https:// and shows a warning when the secure version does not load. */
     val httpsOnly: Boolean = true,
+    val dnsServer: DnsServer = DnsServer.SYSTEM,
     /** Clears the selected [clearOnExitTypes] when the app is swiped away or its process ends. */
     val clearOnExit: Boolean = false,
     val clearOnExitTypes: Set<DataType> = DefaultClearOnExitTypes,

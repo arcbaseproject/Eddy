@@ -386,6 +386,7 @@ Se você exportar suas configurações (Configurações &gt; Avançado &gt; Expo
 • Downloads que você inicia.
 • Atualizações: quando você toca em Verificar atualizações em Configurações &gt; Sobre, o Eddy pede ao GitHub a versão mais recente. Depois de uma atualização, o Eddy baixa uma vez do GitHub as notas da nova versão.
 • Tradução: quando você escolhe Traduzir no menu, o Eddy abre a página pelo Google Tradutor, então o Google recebe o endereço da página.
+• DNS seguro: se você escolher um provedor, o Eddy envia a ele os nomes dos sites aos quais se conecta. Desativado por padrão.
 • Mensagens de suporte: veja abaixo.
 
 Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu endereço IP e as informações comuns que um navegador envia, e aplica a própria política de privacidade.</string>
@@ -796,6 +797,6 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="could_not_use_that_image">Não foi possível usar essa imagem</string>
     <string name="exit">Sair</string>
     <string name="secure_dns">DNS seguro</string>
-    <string name="secure_dns_summary">Usa o DNS particular das configurações do Android, em Rede e Internet</string>
+    <string name="secure_dns_off">Desativado (DNS do Android)</string>
     <string name="share_screenshots_on_discord">Compartilhar capturas no Discord</string>
 </resources>

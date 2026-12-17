@@ -386,6 +386,7 @@ Si exportas tus ajustes (Ajustes &gt; Avanzado &gt; Exportar ajustes), Eddy los 
 • Las descargas que inicies.
 • Actualizaciones: cuando tocas Buscar actualizaciones en Ajustes &gt; Acerca de, Eddy pide a GitHub la versión más reciente. Después de una actualización, Eddy descarga una vez desde GitHub las notas de la nueva versión.
 • Traducción: cuando eliges Traducir en el menú, Eddy abre la página a través de Google Translate, así que Google recibe la dirección de la página.
+• DNS seguro: si eliges un proveedor, Eddy le envía los nombres de los sitios a los que se conecta. Desactivado de forma predeterminada.
 • Mensajes de soporte: ver más abajo.
 
 Cada sitio, buscador y servidor de listas con el que contactas puede ver tu dirección IP y la información habitual que envía un navegador, y aplica su propia política de privacidad.</string>
@@ -796,6 +797,6 @@ Cada sitio, buscador y servidor de listas con el que contactas puede ver tu dire
     <string name="could_not_use_that_image">No se pudo usar esa imagen</string>
     <string name="exit">Salir</string>
     <string name="secure_dns">DNS seguro</string>
-    <string name="secure_dns_summary">Usa el DNS privado de los ajustes de Android, en Redes e Internet</string>
+    <string name="secure_dns_off">Desactivado (DNS de Android)</string>
     <string name="share_screenshots_on_discord">Comparte capturas en Discord</string>
 </resources>

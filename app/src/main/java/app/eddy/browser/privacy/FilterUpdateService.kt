@@ -8,7 +8,6 @@ import android.content.ComponentName
 import android.content.Context
 import app.eddy.browser.EddyApp
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
@@ -19,7 +18,7 @@ class FilterUpdateService : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val app = application as EddyApp
         job = app.container.scope.launch {
-            val settings = app.container.settingsStore.settings.first()
+            val settings = app.container.settings.value
             val failures = app.container.blocker.update(settings.filterLists)
             app.container.settingsStore.update { it.copy(filterListsUpdatedAt = System.currentTimeMillis()) }
             jobFinished(params, failures > 0)

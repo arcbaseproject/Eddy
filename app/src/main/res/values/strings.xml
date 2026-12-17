@@ -387,6 +387,7 @@ If you export your settings (Settings &gt; Advanced &gt; Export settings), Eddy 
 • Downloads you start.
 • Updates: when you tap Check for updates in Settings &gt; About, Eddy asks GitHub for the newest release. After an update, Eddy downloads the notes for the new version from GitHub once.
 • Translation: when you choose Translate in the menu, Eddy opens the page through Google Translate, so Google receives the page address.
+• Secure DNS: if you choose a provider, Eddy sends it the names of the sites it connects to. Off by default.
 • Support messages: see below.
 
 Each site, search engine and list host you contact can see your IP address and the usual information a browser sends, and applies its own privacy policy.</string>
@@ -793,6 +794,6 @@ Each site, search engine and list host you contact can see your IP address and t
     <string name="could_not_use_that_image">Could not use that image</string>
     <string name="exit">Exit</string>
     <string name="secure_dns">Secure DNS</string>
-    <string name="secure_dns_summary">Uses Private DNS from Android settings, under Network &amp; internet</string>
+    <string name="secure_dns_off">Off (use Android\'s DNS)</string>
     <string name="share_screenshots_on_discord">Share screenshots on Discord</string>
 </resources>

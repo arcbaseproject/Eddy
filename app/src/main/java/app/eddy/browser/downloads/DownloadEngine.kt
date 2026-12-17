@@ -17,6 +17,7 @@ import app.eddy.browser.data.database.DownloadEntity
 import app.eddy.browser.data.database.DownloadStatus
 import app.eddy.browser.data.models.DownloadLocation
 import app.eddy.browser.data.models.Settings
+import app.eddy.browser.network.SecureDns
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -79,7 +80,16 @@ class DownloadEngine(
     private val cookies = ConcurrentHashMap<Long, Pair<String, String>>()
     private val slots = Semaphore(MAX_PARALLEL)
     @get:RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
-    private val httpEngine by lazy @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7) { HttpEngine.Builder(context).build() }
+    private var httpEngine: HttpEngine? = null
+        // HttpEngine reads the proxy only when built, so one from before Secure DNS was turned on would bypass it.
+        @Synchronized get() {
+            if (field == null || SecureDns.active && !engineUsesRelay) {
+                engineUsesRelay = SecureDns.active
+                field = HttpEngine.Builder(context).build()
+            }
+            return field
+        }
+    private var engineUsesRelay = false
 
     private val _live = MutableStateFlow<Map<Long, LiveProgress>>(emptyMap())
     val live: StateFlow<Map<Long, LiveProgress>> = _live
@@ -344,7 +354,7 @@ class DownloadEngine(
         val target = URL(url)
         // Some file hosts answer 403 to anything older than HTTP/2, which URL.openConnection cannot speak.
         // shortcut: Android 11 and older, and 12-13 without Play system updates, stay on HTTP/1.1; bundle an HTTP/2 client if users there report 403s.
-        val conn = (if (target.protocol == "https" && Build.VERSION.SDK_INT >= 31 && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7) httpEngine.openConnection(target) else target.openConnection()) as HttpURLConnection
+        val conn = (if (target.protocol == "https" && Build.VERSION.SDK_INT >= 31 && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7) httpEngine!!.openConnection(target) else target.openConnection()) as HttpURLConnection
         conn.connectTimeout = 20_000
         conn.readTimeout = 30_000
         conn.instanceFollowRedirects = false

@@ -113,6 +113,7 @@ class SettingsStore(private val context: Context) {
         val js = booleanPreferencesKey("javascript")
         val dnt = booleanPreferencesKey("dnt")
         val httpsOnly = booleanPreferencesKey("https_only")
+        val dnsServer = stringPreferencesKey("dns_server")
         val clearOnExit = booleanPreferencesKey("clear_on_exit")
         val clearOnExitTypes = stringPreferencesKey("clear_on_exit_types")
         val onboardingDone = booleanPreferencesKey("onboarding_done")
@@ -180,6 +181,7 @@ class SettingsStore(private val context: Context) {
             javascript = this[K.js] ?: d.javascript,
             doNotTrack = this[K.dnt] ?: d.doNotTrack,
             httpsOnly = this[K.httpsOnly] ?: d.httpsOnly,
+            dnsServer = this[K.dnsServer].toEnum(d.dnsServer),
             clearOnExit = this[K.clearOnExit] ?: d.clearOnExit,
             clearOnExitTypes = this[K.clearOnExitTypes]?.let(::decodeDataTypes) ?: d.clearOnExitTypes,
             onboardingCompleted = this[K.onboardingDone] ?: d.onboardingCompleted,
@@ -243,6 +245,7 @@ class SettingsStore(private val context: Context) {
         this[K.js] = s.javascript
         this[K.dnt] = s.doNotTrack
         this[K.httpsOnly] = s.httpsOnly
+        this[K.dnsServer] = s.dnsServer.name
         this[K.clearOnExit] = s.clearOnExit
         this[K.clearOnExitTypes] = encodeDataTypes(s.clearOnExitTypes)
         this[K.onboardingDone] = s.onboardingCompleted

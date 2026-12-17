@@ -385,6 +385,7 @@ Wenn du deine Einstellungen exportierst (Einstellungen &gt; Erweitert &gt; Einst
 • Downloads, die du startest.
 • Updates: Wenn du in Einstellungen &gt; Über auf „Nach Updates suchen“ tippst, fragt Eddy GitHub nach der neuesten Version. Nach einem Update lädt Eddy einmalig die Hinweise zur neuen Version von GitHub.
 • Übersetzung: Wenn du im Menü „Übersetzen“ wählst, öffnet Eddy die Seite über Google Übersetzer, sodass Google die Seitenadresse erhält.
+• Sicheres DNS: Wenn du einen Anbieter wählst, sendet Eddy ihm die Namen der Websites, mit denen es sich verbindet. Standardmäßig aus.
 • Support-Nachrichten: siehe unten.
 
 Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann deine IP-Adresse und die üblichen Informationen sehen, die ein Browser sendet, und wendet eine eigene Datenschutzerklärung an.</string>
@@ -789,6 +790,6 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="could_not_use_that_image">Dieses Bild kann nicht verwendet werden</string>
     <string name="exit">Beenden</string>
     <string name="secure_dns">Sicheres DNS</string>
-    <string name="secure_dns_summary">Nutzt „Privates DNS“ aus den Android-Einstellungen unter „Netzwerk und Internet“</string>
+    <string name="secure_dns_off">Aus (DNS von Android)</string>
     <string name="share_screenshots_on_discord">Screenshots auf Discord teilen</string>
 </resources>

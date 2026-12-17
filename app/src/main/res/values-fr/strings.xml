@@ -386,6 +386,7 @@ Si vous exportez vos paramètres (Paramètres &gt; Avancé &gt; Exporter les par
 • Les téléchargements que vous lancez.
 • Mises à jour : quand vous touchez Rechercher des mises à jour dans Paramètres &gt; À propos, Eddy demande à GitHub la dernière version. Après une mise à jour, Eddy télécharge une fois depuis GitHub les notes de la nouvelle version.
 • Traduction : quand vous choisissez Traduire dans le menu, Eddy ouvre la page via Google Traduction, donc Google reçoit l’adresse de la page.
+• DNS sécurisé : si vous choisissez un fournisseur, Eddy lui envoie les noms des sites auxquels il se connecte. Désactivé par défaut.
 • Messages d’assistance : voir ci-dessous.
 
 Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut voir votre adresse IP et les informations habituelles envoyées par un navigateur, et applique sa propre politique de confidentialité.</string>
@@ -796,6 +797,6 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
     <string name="could_not_use_that_image">Impossible d’utiliser cette image</string>
     <string name="exit">Quitter</string>
     <string name="secure_dns">DNS sécurisé</string>
-    <string name="secure_dns_summary">Utilise le DNS privé des paramètres Android, sous Réseau et Internet</string>
+    <string name="secure_dns_off">Désactivé (DNS d’Android)</string>
     <string name="share_screenshots_on_discord">Partager des captures sur Discord</string>
 </resources>

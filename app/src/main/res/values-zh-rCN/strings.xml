@@ -384,6 +384,7 @@
 • 你发起的下载。
 • 更新：当你在“设置”&gt;“关于”中点按“检查更新”时，Eddy 会向 GitHub 查询最新版本。更新后，Eddy 会从 GitHub 下载一次新版本的说明。
 • 翻译：当你在菜单中选择“翻译”时，Eddy 会通过 Google 翻译打开页面，因此 Google 会收到页面地址。
+• 安全 DNS：如果你选择了提供商，Eddy 会将其连接的网站名称发送给该提供商。默认关闭。
 • 支持消息：见下文。
 
 你访问的每个网站、搜索引擎和列表托管方都可以看到你的 IP 地址以及浏览器通常发送的信息，并适用其各自的隐私政策。</string>
@@ -780,6 +781,6 @@
     <string name="could_not_use_that_image">无法使用该图片</string>
     <string name="exit">退出</string>
     <string name="secure_dns">安全 DNS</string>
-    <string name="secure_dns_summary">使用 Android 设置中“网络和互联网”下的私人 DNS</string>
+    <string name="secure_dns_off">关闭（使用 Android 的 DNS）</string>
     <string name="share_screenshots_on_discord">在 Discord 上分享截图</string>
 </resources>

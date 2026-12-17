@@ -3,8 +3,6 @@ package app.eddy.browser.settings
 import app.eddy.browser.R
 import app.eddy.browser.util.str
 import app.eddy.browser.util.plural
-import android.content.Intent
-import android.provider.Settings as AndroidSettings
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,14 +52,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.eddy.browser.browser.BrowserViewModel
 import app.eddy.browser.browser.Screen
-import app.eddy.browser.browser.UiEffect
 import app.eddy.browser.data.database.SiteSettings
 import app.eddy.browser.data.models.CookieMode
 import app.eddy.browser.data.models.DataType
 import app.eddy.browser.data.models.DefaultManualClearTypes
+import app.eddy.browser.data.models.DnsServer
 import app.eddy.browser.data.models.FilterList
 import app.eddy.browser.data.models.ProtectionLevel
 import app.eddy.browser.data.models.Settings
+import app.eddy.browser.network.SecureDns
 import app.eddy.browser.privacy.SiteFeature
 import app.eddy.browser.privacy.get
 import app.eddy.browser.ui.components.CheckRow
@@ -94,8 +93,7 @@ fun PrivacySettings(vm: BrowserViewModel, s: Settings) {
         GroupDivider()
         SwitchRow(str(R.string.https_only_mode), s.httpsOnly, { v -> vm.launchSettings { it.copy(httpsOnly = v) } }, str(R.string.loads_sites_over_https_and_warns_before), Icons.Rounded.Https)
         GroupDivider()
-        // WebView has no DNS setting of its own; it follows Android's Private DNS.
-        NavRow(str(R.string.secure_dns), { vm.effects.trySend(UiEffect.Launch(Intent(AndroidSettings.ACTION_WIRELESS_SETTINGS))) }, str(R.string.secure_dns_summary), Icons.Rounded.Dns)
+        ChoiceRow(str(R.string.secure_dns), DnsServer.entries, s.dnsServer, { if (it == DnsServer.SYSTEM) str(R.string.secure_dns_off) else it.label }, { v -> vm.launchSettings { it.copy(dnsServer = v) } }, Icons.Rounded.Dns, enabled = SecureDns.supported)
         GroupDivider()
         SwitchRow(str(R.string.always_open_incognito), s.alwaysIncognito, { v -> vm.launchSettings { it.copy(alwaysIncognito = v) } }, str(R.string.new_tabs_links_from_other_apps_and_widge), Icons.Rounded.VisibilityOff)
         GroupDivider()

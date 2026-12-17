@@ -18,6 +18,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import app.eddy.browser.data.models.ExternalLinks
+import app.eddy.browser.network.SecureDns
 import app.eddy.browser.privacy.ContentBlocker
 import app.eddy.browser.privacy.NetworkRule
 import app.eddy.browser.util.UrlUtils
@@ -198,7 +199,8 @@ class EddyWebViewClient(
             !factory.isOnline() -> ErrorKind.OFFLINE
             // The page exists over http and only the upgrade failed, so say that instead of "not available".
             upgradedFrom != null -> ErrorKind.INSECURE
-            error.errorCode == ERROR_HOST_LOOKUP -> ErrorKind.DNS
+            // With Secure DNS on, WebView only sees a generic proxy failure for an unknown host.
+            error.errorCode == ERROR_HOST_LOOKUP || SecureDns.isUnknown(UrlUtils.host(url)) -> ErrorKind.DNS
             error.errorCode == ERROR_TIMEOUT -> ErrorKind.TIMEOUT
             error.errorCode == ERROR_FAILED_SSL_HANDSHAKE -> ErrorKind.SSL
             else -> ErrorKind.UNAVAILABLE

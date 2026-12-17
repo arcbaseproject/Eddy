@@ -84,6 +84,7 @@ import kotlinx.coroutines.withContext
 import app.eddy.browser.MainActivity
 import app.eddy.browser.R
 import app.eddy.browser.home.Wallpaper
+import app.eddy.browser.network.SecureDns
 import app.eddy.browser.widget.SearchWidget
 import java.io.File
 import java.io.IOException
@@ -248,6 +249,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
                 }
             }
             downloads.clearIncognito()
+            SecureDns.apply(settings.dnsServer)
             val restored = settings.restoreTabs && tabs.restore()
             if (!restored || settings.alwaysIncognito) openHomeTab(settings.alwaysIncognito)
             // Leftovers from a session that could not be deleted while the app was running.
@@ -262,6 +264,9 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         viewModelScope.launch {
             // AppContainer.start already loads the current lists; only later changes need a reload.
             settingsState.map { it.filterLists }.distinctUntilChanged().drop(1).collect { blocker.reload(it) }
+        }
+        viewModelScope.launch {
+            settingsState.map { it.dnsServer }.distinctUntilChanged().drop(1).collect { SecureDns.apply(it) }
         }
         viewModelScope.launch {
             snapshotFlow { tabs.selected?.url }.distinctUntilChanged().collect { chromeVisible = true; autofillOffer = null }

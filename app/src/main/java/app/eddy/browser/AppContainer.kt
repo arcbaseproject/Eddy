@@ -22,6 +22,7 @@ import app.eddy.browser.downloads.DownloadEngine
 import app.eddy.browser.browser.MediaService
 import app.eddy.browser.downloads.DownloadService
 import app.eddy.browser.history.HistoryManager
+import app.eddy.browser.network.SecureDns
 import app.eddy.browser.passwords.PasswordManager
 import app.eddy.browser.privacy.ContentBlocker
 import app.eddy.browser.privacy.FilterUpdateService
@@ -53,6 +54,8 @@ class AppContainer(private val app: Application) {
             settingsStore.migrateOnboardingFlag(isUpdatedInstall())
             settingsStore.settings.first()
         }
+        // Before anyone can read the settings and start a request.
+        SecureDns.use(initial.dnsServer)
         settingsStore.settings.stateIn(scope, SharingStarted.Eagerly, initial)
     }
 

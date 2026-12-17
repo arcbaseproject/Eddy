@@ -32,6 +32,7 @@ Besides loading the pages you ask for, Eddy makes these requests:
 - Downloads you start.
 - Updates: when you tap Check for updates in Settings > About, Eddy asks GitHub for the newest release. After an update, Eddy downloads the notes for the new version from GitHub once.
 - Translation: when you choose Translate in the menu, Eddy opens the page through Google Translate, so Google receives the page address.
+- Secure DNS: if you choose a provider, Eddy sends it the names of the sites it connects to. Off by default.
 - Support messages: see below.
 
 Each site, search engine and list host you contact can see your IP address and the usual information a browser sends, and applies its own privacy policy.
