@@ -45,7 +45,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -325,13 +325,18 @@ private fun Overlay(visible: Boolean, modifier: Modifier, content: @Composable (
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun BrowserPage(vm: BrowserViewModel, settings: Settings, tab: BrowserTab?) {
     val atTop = settings.toolbarPosition == ToolbarPosition.TOP
     val suggestions by vm.suggestions.collectAsStateWithLifecycle()
     val browsing = vm.screen == Screen.BROWSER
 
-    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    // The keyboard's final height, not its animated one: hiding the toolbar and making room for the keyboard then
+    // happen in the same frame, so the page only ever shrinks. If the page grows while a field has focus, Google's AI
+    // Overview box reads that as the keyboard closing and drops focus.
+    val imeTarget = WindowInsets.imeAnimationTarget
+    val imeVisible = imeTarget.getBottom(LocalDensity.current) > 0
     // Firefox-style tab swipe: dragging the bar slides the page and bar sideways and pulls the neighbouring tab in.
     val swipe = remember { Animatable(0f) }
     var pageWidth by remember { mutableIntStateOf(0) }
@@ -381,7 +386,7 @@ private fun BrowserPage(vm: BrowserViewModel, settings: Settings, tab: BrowserTa
 
     Box(Modifier.fillMaxSize().onSizeChanged { pageWidth = it.width }) {
         // While typing into a page the keyboard, not the toolbar, gets the space. The editor manages its own insets.
-        Column(Modifier.fillMaxSize().then(if (vm.editing) Modifier else Modifier.imePadding())) {
+        Column(Modifier.fillMaxSize().then(if (vm.editing) Modifier else Modifier.windowInsetsPadding(imeTarget))) {
             if (atTop) Chrome(vm, tab, settings, atTop = true, hidden = imeVisible && !vm.editing, swipe = tabSwipe)
             Box(Modifier.weight(1f).fillMaxWidth().then(if (atTop) Modifier.navigationBarsPadding() else Modifier)) {
                 // Sits in the page area so the screenshot lines up with the page it replaces.
