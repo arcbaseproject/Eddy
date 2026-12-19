@@ -120,13 +120,12 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
             WebSettingsCompat.setWebAuthenticationSupport(view.settings, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER)
         }
-        // Instant back/forward (the page keeps running instead of reloading) and prerendering support.
+        // Instant back/forward (the page keeps running instead of reloading).
         if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
             WebSettingsCompat.setBackForwardCacheEnabled(view.settings, true)
         }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.SPECULATIVE_LOADING)) {
-            WebSettingsCompat.setSpeculativeLoadingStatus(view.settings, WebSettingsCompat.SPECULATIVE_LOADING_PRERENDER_ENABLED)
-        }
+        // Page speculation rules stay off: on mobile they prerender links as they scroll into view, all in the one
+        // WebView renderer, and long listings (WooCommerce search) run it out of memory until it is killed.
 
         val client = EddyWebViewClient(tab, host, this)
         view.webViewClient = client
