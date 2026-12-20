@@ -29,6 +29,7 @@ internal val settingsIndex = listOf(
     SettingEntry(R.string.amoled_black, listOf(APPEARANCE), "true black dark oled"),
     SettingEntry(R.string.app_icon, listOf(APPEARANCE), "launcher logo home screen pixel"),
     SettingEntry(R.string.dynamic_colors, listOf(APPEARANCE), "wallpaper material you"),
+    SettingEntry(R.string.keep_toolbar_while_scrolling, listOf(APPEARANCE), "address bar toolbar hide collapse shrink scroll"),
     SettingEntry(R.string.show_back_button, listOf(APPEARANCE), "address bar toolbar"),
     SettingEntry(R.string.show_new_tab_button, listOf(APPEARANCE), "address bar toolbar"),
     SettingEntry(R.string.show_blocking_badge, listOf(APPEARANCE), "address bar toolbar"),

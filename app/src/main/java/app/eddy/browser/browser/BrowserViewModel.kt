@@ -547,6 +547,8 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     override fun onScrolled(tab: BrowserTab, dy: Int, scrollY: Int) {
         if (tab.id != tabs.selectedId || editing || find != null) return
         if (System.currentTimeMillis() < ignoreScrollUntil) return
+        // Full screen still hides the toolbar on scroll; the setting only covers normal browsing.
+        if (settings.keepToolbar && !fullscreen) { setChrome(true); return }
         if (scrollY <= 8) { setChrome(true); scrollAccum = 0; return }
         if (dy == 0) return
         // Restart the accumulator when the direction flips so small jitters never toggle the chrome.

@@ -89,6 +89,8 @@ fun AppearanceSettings(vm: BrowserViewModel, s: Settings) {
         GroupDivider()
         ChoiceRow(str(R.string.toolbar_position), ToolbarPosition.entries, s.toolbarPosition, { if (it == ToolbarPosition.BOTTOM) str(R.string.bottom) else str(R.string.top) }, { v -> vm.launchSettings { it.copy(toolbarPosition = v) } })
         GroupDivider()
+        SwitchRow(str(R.string.keep_toolbar_while_scrolling), s.keepToolbar, { v -> vm.launchSettings { it.copy(keepToolbar = v) } })
+        GroupDivider()
         SwitchRow(str(R.string.show_back_button), s.showBackButton, { v -> vm.launchSettings { it.copy(showBackButton = v) } })
         GroupDivider()
         SwitchRow(str(R.string.show_new_tab_button), s.showNewTabButton, { v -> vm.launchSettings { it.copy(showNewTabButton = v) } })
