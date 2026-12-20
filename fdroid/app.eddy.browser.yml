@@ -432,9 +432,17 @@ Builds:
       - yes
     prebuild: rm -f src/main/assets/eruda.min.js
 
+  - versionName: 0.6.50-beta
+    versionCode: 60
+    commit: v0.6.50-beta
+    subdir: app
+    gradle:
+      - yes
+    prebuild: rm -f src/main/assets/eruda.min.js
+
 AllowedAPKSigningKeys: cfd01a3f0c58d1064f173c45926c982d58eb52b967c8133a0e8befb4cebe9c8e
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+(-beta)?$
-CurrentVersion: 0.6.49-beta
-CurrentVersionCode: 59
+CurrentVersion: 0.6.50-beta
+CurrentVersionCode: 60

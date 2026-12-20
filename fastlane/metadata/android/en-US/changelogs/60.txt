@@ -1,0 +1,3 @@
+* New setting: Keep toolbar while scrolling, in Settings > Appearance. It keeps the back, new tab and menu buttons on screen while you scroll. It is off by default.
+* Fixed the chat box in Google's AI Overview losing focus when tapped.
+* Fixed long pages crashing.

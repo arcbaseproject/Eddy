@@ -1,0 +1,3 @@
+* Nuevo ajuste: Mantener la barra al desplazarse, en Ajustes > Apariencia. Mantiene en pantalla los botones Atrás, Nueva pestaña y Menú mientras te desplazas. Está desactivado de forma predeterminada.
+* Corregido que el cuadro de chat de AI Overview de Google perdiera el foco al tocarlo.
+* Corregido el cierre inesperado en páginas largas.
