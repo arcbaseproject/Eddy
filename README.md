@@ -4,6 +4,11 @@
 
 <p align="center"><a href="https://discord.gg/Q5NXwwwDph"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Join the Eddy Discord"></a></p>
 
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=app.eddy.browser"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80" alt="Get it on Google Play"></a>
+  <a href="https://github.com/arcbaseproject/Eddy/releases"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" height="80" alt="Get it on GitHub"></a>
+</p>
+
 > **Beta.** Eddy is in active development. Expect rough edges.
 
 A fast, lightweight, privacy-focused Android browser built on the system WebView, with a Material 3
