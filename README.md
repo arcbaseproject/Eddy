@@ -58,7 +58,7 @@ Requirements: JDK 21+ (tested on 26), Android SDK with platform 37 and build-too
 
 ```
 ./gradlew :app:assembleDebug        # debug APK
-./gradlew :app:assembleRelease      # R8-shrunk release APK (~3.5 MB, unsigned)
+./gradlew :app:assembleRelease      # R8-shrunk release APK (~6 MB, unsigned)
 ./gradlew :app:testDebugUnitTest    # unit tests
 ./gradlew :app:lintDebug            # lint
 ```

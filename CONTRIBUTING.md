@@ -37,7 +37,7 @@ pull request, run the same checks CI runs:
   If a change affects what data Eddy stores or sends, update [PRIVACY.md](PRIVACY.md) and the
   in-app text under Settings > Legal.
 - **Stay lightweight.** Avoid new dependencies. If one is truly needed, explain why in the PR.
-  The release APK is about 3.5 MB; keep it small.
+  The release APK is about 6 MB; keep it small.
 - **Keep browsing logic out of Compose.** Tab, WebView, blocking and download logic stays
   independent of the UI. Anything that needs an Activity goes through a `UiEffect`.
 - **Database changes.** If you change a Room entity, bump the database version in
