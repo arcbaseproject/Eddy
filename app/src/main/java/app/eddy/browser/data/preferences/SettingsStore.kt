@@ -118,7 +118,6 @@ class SettingsStore(private val context: Context) {
         val clearOnExit = booleanPreferencesKey("clear_on_exit")
         val clearOnExitTypes = stringPreferencesKey("clear_on_exit_types")
         val onboardingDone = booleanPreferencesKey("onboarding_done")
-        val discordAnnounced = booleanPreferencesKey("discord_announced")
         val changelogSeen = intPreferencesKey("changelog_seen")
         val savePasswords = booleanPreferencesKey("save_passwords")
         val autofillPasswords = booleanPreferencesKey("autofill_passwords")
@@ -187,7 +186,6 @@ class SettingsStore(private val context: Context) {
             clearOnExit = this[K.clearOnExit] ?: d.clearOnExit,
             clearOnExitTypes = this[K.clearOnExitTypes]?.let(::decodeDataTypes) ?: d.clearOnExitTypes,
             onboardingCompleted = this[K.onboardingDone] ?: d.onboardingCompleted,
-            discordAnnounced = this[K.discordAnnounced] ?: d.discordAnnounced,
             changelogSeen = this[K.changelogSeen] ?: d.changelogSeen,
             savePasswords = this[K.savePasswords] ?: d.savePasswords,
             autofillPasswords = this[K.autofillPasswords] ?: d.autofillPasswords,
@@ -252,7 +250,6 @@ class SettingsStore(private val context: Context) {
         this[K.clearOnExit] = s.clearOnExit
         this[K.clearOnExitTypes] = encodeDataTypes(s.clearOnExitTypes)
         this[K.onboardingDone] = s.onboardingCompleted
-        this[K.discordAnnounced] = s.discordAnnounced
         this[K.changelogSeen] = s.changelogSeen
         this[K.savePasswords] = s.savePasswords
         this[K.autofillPasswords] = s.autofillPasswords
@@ -274,6 +271,7 @@ class SettingsStore(private val context: Context) {
         private const val FORMAT_KEY = "eddySettingsFormat"
         private const val FORMAT = 1
         /** Describes this install rather than the user's choices, so it is neither exported nor imported. */
+        // discord_announced is no longer read, but older installs still store it.
         private val InstallState = setOf("onboarding_done", "discord_announced", "changelog_seen", "filter_updated", "filter_defaults_seen")
 
         val DefaultShortcuts = emptyList<Shortcut>()

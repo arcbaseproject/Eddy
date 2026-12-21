@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PrivacyTip
@@ -53,6 +54,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,6 +81,7 @@ import androidx.compose.ui.text.style.TextAlign
 import app.eddy.browser.R
 import app.eddy.browser.BuildConfig
 import app.eddy.browser.browser.BrowserViewModel
+import app.eddy.browser.browser.DiscordInvite
 import app.eddy.browser.browser.Screen
 import app.eddy.browser.data.models.CloseTabBehavior
 import app.eddy.browser.data.models.DownloadLocation
@@ -302,7 +306,7 @@ private fun AdvancedSettings(vm: BrowserViewModel, s: Settings) {
     if (confirmReset) {
         ConfirmDialog(str(R.string.reset_all_settings_2), str(R.string.eddy_restores_every_setting_to_its_defau), str(R.string.reset_2), { confirmReset = false }) {
             confirmReset = false
-            vm.launchSettings { Settings(shortcuts = it.shortcuts, onboardingCompleted = it.onboardingCompleted, discordAnnounced = it.discordAnnounced, changelogSeen = it.changelogSeen) }
+            vm.launchSettings { Settings(shortcuts = it.shortcuts, onboardingCompleted = it.onboardingCompleted, changelogSeen = it.changelogSeen) }
         }
     }
 }
@@ -373,7 +377,8 @@ private fun AboutSettings(vm: BrowserViewModel) {
 private const val REPO_URL = "https://github.com/arcbaseproject/Eddy"
 private const val SITE_URL = "https://eddybrowser.xyz"
 
-/** App icon, name and version, with links to the website and the source code. */
+/** App icon, name and version, with links to the website, the source code and the Discord. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AboutHeader(open: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Dimens.gutter, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -394,7 +399,11 @@ private fun AboutHeader(open: (String) -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
-        Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            Modifier.padding(top = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             FilledTonalButton({ open(SITE_URL) }) {
                 Icon(Icons.Rounded.Language, null, Modifier.size(18.dp))
                 Text(str(R.string.website), Modifier.padding(start = 8.dp))
@@ -402,6 +411,10 @@ private fun AboutHeader(open: (String) -> Unit) {
             FilledTonalButton({ open(REPO_URL) }) {
                 Icon(painterResource(R.drawable.ic_github), null, Modifier.size(18.dp))
                 Text(str(R.string.github), Modifier.padding(start = 8.dp))
+            }
+            FilledTonalButton({ open(DiscordInvite) }) {
+                Icon(Icons.Rounded.Forum, null, Modifier.size(18.dp))
+                Text(str(R.string.discord), Modifier.padding(start = 8.dp))
             }
         }
     }

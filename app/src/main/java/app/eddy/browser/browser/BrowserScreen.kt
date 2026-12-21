@@ -228,22 +228,8 @@ fun BrowserRoot(vm: BrowserViewModel) {
                     OnboardingScreen(vm, settings)
                 }
 
-                // One-time announcement, held back until the welcome tour is out of the way.
-                if (settings.onboardingCompleted && !settings.discordAnnounced) {
-                    val dismiss = { vm.launchSettings { it.copy(discordAnnounced = true) } }
-                    AlertDialog(
-                        onDismissRequest = dismiss,
-                        title = { Text(str(R.string.discord_title)) },
-                        text = { Text(str(R.string.discord_message)) },
-                        confirmButton = {
-                            TextButton(onClick = { dismiss(); vm.openInNewTab(DiscordInvite) }) { Text(str(R.string.discord_join)) }
-                        },
-                        dismissButton = { TextButton(onClick = dismiss) { Text(str(R.string.not_now)) } },
-                    )
-                }
-
-                // Once per update, after the tour and the Discord announcement. Fresh installs are marked seen when the tour ends.
-                if (settings.onboardingCompleted && settings.discordAnnounced && settings.changelogSeen < BuildConfig.VERSION_CODE) {
+                // Once per update, after the tour. Fresh installs are marked seen when the tour ends.
+                if (settings.onboardingCompleted && settings.changelogSeen < BuildConfig.VERSION_CODE) {
                     // Stays null offline or when GitHub has no changelog for this build; the next launch tries again.
                     val notes by produceState<String?>(null) { value = fetchChangelog() }
                     notes?.let { text ->
