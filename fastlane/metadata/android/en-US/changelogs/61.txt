@@ -1,0 +1,3 @@
+* New setting: Clipboard suggestions, in Settings > General. Turn it off to stop Eddy offering copied links and text in the address bar. It is on by default.
+* The Discord popup is gone. You can find a Discord button in Settings > About instead.
+* Support messages now include your WebView version, which helps us find bugs.

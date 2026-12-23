@@ -1,0 +1,3 @@
+* Nuevo ajuste: Sugerencias del portapapeles, en Ajustes > General. Desactívalo para que Eddy no ofrezca enlaces y textos copiados en la barra de direcciones. Está activado de forma predeterminada.
+* Se ha quitado el aviso emergente de Discord. Ahora hay un botón de Discord en Ajustes > Acerca de.
+* Los mensajes de soporte ahora incluyen tu versión de WebView, lo que nos ayuda a encontrar errores.
