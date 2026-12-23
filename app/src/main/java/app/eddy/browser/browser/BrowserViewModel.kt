@@ -534,6 +534,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     }
 
     private fun loadClipboardSuggestion() {
+        if (!settings.clipboardSuggestions) return
         val cm = app.getSystemService(ClipboardManager::class.java)
         val desc = cm.primaryClipDescription ?: return
         if (!desc.hasMimeType("text/plain") && !desc.hasMimeType("text/uri-list")) return

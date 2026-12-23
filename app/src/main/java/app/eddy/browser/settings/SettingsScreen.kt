@@ -201,6 +201,8 @@ private fun GeneralSettings(vm: BrowserViewModel, s: Settings) {
         NavRow(str(R.string.default_search_engine), { vm.settingsStack.add(SettingsPage.SEARCH_ENGINES) }, s.searchEngine.name, Icons.Rounded.Search)
         GroupDivider()
         SwitchRow(str(R.string.search_suggestions), s.searchSuggestions, { v -> vm.launchSettings { it.copy(searchSuggestions = v) } }, str(R.string.sends_what_you_type_to, s.searchEngine.name))
+        GroupDivider()
+        SwitchRow(str(R.string.clipboard_suggestions), s.clipboardSuggestions, { v -> vm.launchSettings { it.copy(clipboardSuggestions = v) } }, str(R.string.offers_copied_text_in_address_bar))
     }
     SettingsGroup(str(R.string.browsing)) {
         ChoiceRow(str(R.string.new_tab_opens), HomepageMode.entries, s.homepageMode, { if (it == HomepageMode.HOME) str(R.string.start_page) else str(R.string.custom_page) }, { v -> vm.launchSettings { it.copy(homepageMode = v) } })

@@ -393,7 +393,7 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="eddy_shows_web_pages_with_android_system">Eddy veb səhifələri Chromium əsasında qurulmuş Google komponenti olan Android System WebView ilə göstərir. WebView-a Təhlükəsiz Baxış daxildir və o, sizi təhlükəli saytlar barədə xəbərdar etmək üçün Google-a ünvanların qismən, anonimləşdirilmiş izlərini göndərə bilər. Eddy bunu idarə etmir və özündən heç bir izləmə əlavə etmir. Bu funksiyaya Google-un məxfilik siyasəti şamil olunur.</string>
     <string name="android_may_show_a_notice_when_this_happ">• Kamera, mikrofon və məkan: Eddy onlardan yalnız sayt istədikdə və siz icazə verdikdə istifadə edir. Hər seçimi sayt üzrə dəyişə bilərsiniz.
 • Bildirişlər: endirmə gedişatını göstərir.
-• Mübadilə buferi: ünvan sətrini açdıqda Eddy “linki yapışdır” təklifi üçün buferi bir dəfə oxuyur. Eddy onu saxlamır və göndərmir. Bu zaman Android bildiriş göstərə bilər.
+• Mübadilə buferi: ünvan sətrini açdıqda Eddy “linki yapışdır” təklifi üçün buferi bir dəfə oxuyur. Eddy onu saxlamır və göndərmir. Bu zaman Android bildiriş göstərə bilər. Bunu Ayarlar &gt; Ümumi bölməsində deaktiv edin.
 • Şəbəkə vəziyyəti: Eddy-yə oflayn səhifələri göstərməyə və yenidən qoşulduqda təkrar cəhd etməyə imkan verir.</string>
     <string name="when_you_sign_in_or_sign_up_on_a_site_ed_2">"Saytda daxil olduqda və ya qeydiyyatdan keçdikdə Eddy giriş məlumatını saxlamağı və ya yeniləməyi soruşur. O, yalnız giriş uğurlu olduqdan sonra soruşur və gizli tablarda heç vaxt soruşmur. "</string>
     <string name="passwords_stay_on_your_device_eddy_does">"Parollar cihazınızda qalır: Eddy onları sinxronlaşdırmır, yükləmir və paylaşmır. Eddy yadda saxlanılmış girişi yalnız siz təklifə toxunduqdan sonra və yalnız onu saxladığınız dəqiq sayt ünvanında doldurur. "</string>
@@ -530,6 +530,8 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="search">Axtarış</string>
     <string name="search_suggestions">Axtarış təklifləri</string>
     <string name="sends_what_you_type_to">Yazdıqlarınızı %1$s xidmətinə göndərir</string>
+    <string name="clipboard_suggestions">Mübadilə buferi təklifləri</string>
+    <string name="offers_copied_text_in_address_bar">Kopyalanmış link və mətni ünvan sətrində təklif edir</string>
     <string name="browsing">Gəzmə</string>
     <string name="new_tab_opens">Yeni tab açır</string>
     <string name="custom_page">Fərdi səhifə</string>

@@ -45,7 +45,7 @@ Eddy shows web pages with Android System WebView, a Google component built on Ch
 
 - Camera, microphone and location: Eddy uses these only when a website asks and you allow it. You can change each choice per site.
 - Notifications: show download progress.
-- Clipboard: when you open the address bar, Eddy reads the clipboard once to offer a “paste link” suggestion. Eddy does not store or send it. Android may show a notice when this happens.
+- Clipboard: when you open the address bar, Eddy reads the clipboard once to offer a “paste link” suggestion. Eddy does not store or send it. Android may show a notice when this happens. Turn this off in Settings > General.
 - Network state: lets Eddy show offline pages and retry when you reconnect.
 - Install apps: lets you open an app (APK) you downloaded. Android still asks you to allow it and to confirm each install.
 

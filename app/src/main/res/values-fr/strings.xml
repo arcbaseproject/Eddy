@@ -394,7 +394,7 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
     <string name="eddy_shows_web_pages_with_android_system">Eddy affiche les pages web avec Android System WebView, un composant Google basé sur Chromium. WebView inclut la Navigation sécurisée, qui peut envoyer à Google des empreintes partielles et anonymisées d’adresses pour vous avertir des sites dangereux. Eddy ne contrôle pas cette fonction et n’ajoute aucun pistage. La politique de confidentialité de Google s’applique à cette fonction.</string>
     <string name="android_may_show_a_notice_when_this_happ">• Caméra, micro et position : Eddy ne les utilise que lorsqu’un site le demande et que vous l’autorisez. Vous pouvez modifier chaque choix par site.
 • Notifications : affichent la progression des téléchargements.
-• Presse-papiers : quand vous ouvrez la barre d’adresse, Eddy lit le presse-papiers une fois pour proposer une suggestion « coller le lien ». Eddy ne le stocke ni ne l’envoie. Android peut afficher une notification à ce moment-là.
+• Presse-papiers : quand vous ouvrez la barre d’adresse, Eddy lit le presse-papiers une fois pour proposer une suggestion « coller le lien ». Eddy ne le stocke ni ne l’envoie. Android peut afficher une notification à ce moment-là. Désactivez cette option dans Paramètres &gt; Général.
 • État du réseau : permet à Eddy d’afficher des pages hors ligne et de réessayer à la reconnexion.</string>
     <string name="when_you_sign_in_or_sign_up_on_a_site_ed_2">"Quand vous vous connectez ou vous inscrivez sur un site, Eddy demande s’il faut enregistrer ou mettre à jour les identifiants. Il ne le demande qu’une fois la connexion réussie, et jamais dans les onglets privés. "</string>
     <string name="passwords_stay_on_your_device_eddy_does">"Les mots de passe restent sur votre appareil : Eddy ne les synchronise pas, ne les envoie pas et ne les partage pas. Eddy ne remplit des identifiants qu’après que vous avez appuyé sur la suggestion, et seulement sur l’adresse exacte du site où vous les avez enregistrés. "</string>
@@ -531,6 +531,8 @@ Chaque site, moteur de recherche et hébergeur de liste que vous contactez peut 
     <string name="search">Recherche</string>
     <string name="search_suggestions">Suggestions de recherche</string>
     <string name="sends_what_you_type_to">Envoie votre saisie à %1$s</string>
+    <string name="clipboard_suggestions">Suggestions du presse-papiers</string>
+    <string name="offers_copied_text_in_address_bar">Propose les liens et textes copiés dans la barre d’adresse</string>
     <string name="browsing">Navigation</string>
     <string name="new_tab_opens">Le nouvel onglet ouvre</string>
     <string name="custom_page">Page personnalisée</string>

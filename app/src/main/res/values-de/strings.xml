@@ -393,7 +393,7 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="eddy_shows_web_pages_with_android_system">Eddy zeigt Webseiten mit Android System WebView an, einer Google-Komponente auf Basis von Chromium. WebView enthält Safe Browsing, das partielle, anonymisierte Fingerabdrücke von Adressen an Google senden kann, um dich vor gefährlichen Websites zu warnen. Eddy hat darauf keinen Einfluss und fügt kein eigenes Tracking hinzu. Für diese Funktion gilt die Datenschutzerklärung von Google.</string>
     <string name="android_may_show_a_notice_when_this_happ">• Kamera, Mikrofon und Standort: Eddy nutzt sie nur, wenn eine Website danach fragt und du es erlaubst. Du kannst jede Entscheidung pro Website ändern.
 • Benachrichtigungen: zeigen den Downloadfortschritt.
-• Zwischenablage: Wenn du die Adressleiste öffnest, liest Eddy die Zwischenablage einmal, um einen „Link einfügen“-Vorschlag anzubieten. Eddy speichert oder sendet sie nicht. Android zeigt dabei möglicherweise einen Hinweis an.
+• Zwischenablage: Wenn du die Adressleiste öffnest, liest Eddy die Zwischenablage einmal, um einen „Link einfügen“-Vorschlag anzubieten. Eddy speichert oder sendet sie nicht. Android zeigt dabei möglicherweise einen Hinweis an. Deaktiviere das unter Einstellungen &gt; Allgemein.
 • Netzwerkstatus: lässt Eddy Offline-Seiten anzeigen und es erneut versuchen, wenn du wieder verbunden bist.</string>
     <string name="when_you_sign_in_or_sign_up_on_a_site_ed_2">"Wenn du dich auf einer Website anmeldest oder registrierst, fragt Eddy, ob die Anmeldedaten gespeichert oder aktualisiert werden sollen. Es fragt erst, nachdem die Anmeldung funktioniert hat, und nie in Inkognito-Tabs. "</string>
     <string name="passwords_stay_on_your_device_eddy_does">"Passwörter bleiben auf deinem Gerät: Eddy synchronisiert, lädt oder teilt sie nicht. Eddy füllt gespeicherte Anmeldedaten erst aus, nachdem du auf den Vorschlag tippst, und nur auf genau der Websiteadresse, auf der du sie gespeichert hast. "</string>
@@ -530,6 +530,8 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="search">Suche</string>
     <string name="search_suggestions">Suchvorschläge</string>
     <string name="sends_what_you_type_to">Sendet deine Eingabe an %1$s</string>
+    <string name="clipboard_suggestions">Vorschläge aus der Zwischenablage</string>
+    <string name="offers_copied_text_in_address_bar">Bietet kopierte Links und Texte in der Adressleiste an</string>
     <string name="browsing">Surfen</string>
     <string name="new_tab_opens">Neuer Tab öffnet</string>
     <string name="custom_page">Eigene Seite</string>

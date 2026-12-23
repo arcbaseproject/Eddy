@@ -394,7 +394,7 @@ Cada sitio, buscador y servidor de listas con el que contactas puede ver tu dire
     <string name="eddy_shows_web_pages_with_android_system">Eddy muestra las páginas web con Android System WebView, un componente de Google basado en Chromium. WebView incluye Navegación segura, que puede enviar a Google huellas parciales y anonimizadas de direcciones para avisarte de sitios peligrosos. Eddy no controla esto y no añade ningún rastreo propio. La política de privacidad de Google cubre esa función.</string>
     <string name="android_may_show_a_notice_when_this_happ">• Cámara, micrófono y ubicación: Eddy los usa solo cuando un sitio web los pide y tú lo permites. Puedes cambiar cada elección por sitio.
 • Notificaciones: muestran el progreso de las descargas.
-• Portapapeles: cuando abres la barra de direcciones, Eddy lee el portapapeles una vez para ofrecer la sugerencia «pegar enlace». Eddy no lo guarda ni lo envía. Android puede mostrar un aviso cuando esto ocurre.
+• Portapapeles: cuando abres la barra de direcciones, Eddy lee el portapapeles una vez para ofrecer la sugerencia «pegar enlace». Eddy no lo guarda ni lo envía. Android puede mostrar un aviso cuando esto ocurre. Desactívalo en Ajustes &gt; General.
 • Estado de la red: permite a Eddy mostrar páginas sin conexión y reintentar cuando vuelves a conectarte.</string>
     <string name="when_you_sign_in_or_sign_up_on_a_site_ed_2">"Cuando inicias sesión o te registras en un sitio, Eddy pregunta si quieres guardar o actualizar el inicio de sesión. Solo pregunta después de que el inicio de sesión funcione, y nunca en pestañas de incógnito. "</string>
     <string name="passwords_stay_on_your_device_eddy_does">"Las contraseñas se quedan en tu dispositivo: Eddy no las sincroniza, sube ni comparte. Eddy rellena un inicio de sesión guardado solo después de que toques su sugerencia, y solo en la dirección exacta del sitio donde lo guardaste. "</string>
@@ -531,6 +531,8 @@ Cada sitio, buscador y servidor de listas con el que contactas puede ver tu dire
     <string name="search">Búsqueda</string>
     <string name="search_suggestions">Sugerencias de búsqueda</string>
     <string name="sends_what_you_type_to">Envía lo que escribes a %1$s</string>
+    <string name="clipboard_suggestions">Sugerencias del portapapeles</string>
+    <string name="offers_copied_text_in_address_bar">Ofrece enlaces y textos copiados en la barra de direcciones</string>
     <string name="browsing">Navegación</string>
     <string name="new_tab_opens">Al abrir una pestaña nueva</string>
     <string name="custom_page">Página personalizada</string>

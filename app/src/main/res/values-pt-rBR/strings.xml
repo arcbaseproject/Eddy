@@ -394,7 +394,7 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="eddy_shows_web_pages_with_android_system">O Eddy mostra páginas da web com o Android System WebView, um componente do Google baseado no Chromium. O WebView inclui a Navegação segura, que pode enviar ao Google impressões digitais parciais e anonimizadas de endereços para alertar você sobre sites perigosos. O Eddy não controla isso e não adiciona rastreamento próprio. A política de privacidade do Google se aplica a esse recurso.</string>
     <string name="android_may_show_a_notice_when_this_happ">• Câmera, microfone e localização: o Eddy só os usa quando um site pede e você permite. Você pode mudar cada escolha por site.
 • Notificações: mostram o progresso dos downloads.
-• Área de transferência: quando você abre a barra de endereço, o Eddy lê a área de transferência uma vez para oferecer uma sugestão de “colar link”. O Eddy não a armazena nem envia. O Android pode mostrar um aviso quando isso acontece.
+• Área de transferência: quando você abre a barra de endereço, o Eddy lê a área de transferência uma vez para oferecer uma sugestão de “colar link”. O Eddy não a armazena nem envia. O Android pode mostrar um aviso quando isso acontece. Desative isso em Configurações &gt; Geral.
 • Estado da rede: permite que o Eddy mostre páginas off-line e tente de novo quando você se reconectar.</string>
     <string name="when_you_sign_in_or_sign_up_on_a_site_ed_2">"Quando você faz login ou se cadastra em um site, o Eddy pergunta se deve salvar ou atualizar o login. Ele só pergunta depois que o login funciona, e nunca em guias anônimas. "</string>
     <string name="passwords_stay_on_your_device_eddy_does">"As senhas ficam no seu dispositivo: o Eddy não as sincroniza, envia nem compartilha. O Eddy só preenche um login salvo depois que você toca na sugestão, e apenas no endereço exato do site onde você o salvou. "</string>
@@ -531,6 +531,8 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="search">Pesquisa</string>
     <string name="search_suggestions">Sugestões de pesquisa</string>
     <string name="sends_what_you_type_to">Envia o que você digita para %1$s</string>
+    <string name="clipboard_suggestions">Sugestões da área de transferência</string>
+    <string name="offers_copied_text_in_address_bar">Oferece links e textos copiados na barra de endereço</string>
     <string name="browsing">Navegação</string>
     <string name="new_tab_opens">Nova guia abre</string>
     <string name="custom_page">Página personalizada</string>

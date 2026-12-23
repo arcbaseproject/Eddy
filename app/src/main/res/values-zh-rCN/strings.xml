@@ -392,7 +392,7 @@
     <string name="eddy_shows_web_pages_with_android_system">Eddy 使用 Android System WebView 显示网页，这是 Google 基于 Chromium 构建的组件。WebView 包含安全浏览功能，可能会向 Google 发送部分匿名化的网址指纹，以便提醒你注意危险网站。Eddy 无法控制此功能，也不会添加任何自己的跟踪。该功能适用 Google 的隐私政策。</string>
     <string name="android_may_show_a_notice_when_this_happ">• 相机、麦克风和位置：Eddy 仅在网站请求且你允许时使用。你可以按网站更改每项选择。
 • 通知：显示下载进度。
-• 剪贴板：打开地址栏时，Eddy 会读取一次剪贴板以提供“粘贴链接”建议。Eddy 不会存储或发送剪贴板内容。此时 Android 可能会显示提示。
+• 剪贴板：打开地址栏时，Eddy 会读取一次剪贴板以提供“粘贴链接”建议。Eddy 不会存储或发送剪贴板内容。此时 Android 可能会显示提示。可在“设置 &gt; 常规”中关闭。
 • 网络状态：让 Eddy 显示离线页面并在你重新连接时重试。</string>
     <string name="when_you_sign_in_or_sign_up_on_a_site_ed_2">当你在网站上登录或注册时，Eddy 会询问是否保存或更新登录信息。它只在登录成功后询问，并且从不在无痕标签页中询问。</string>
     <string name="passwords_stay_on_your_device_eddy_does">密码保留在你的设备上：Eddy 不会同步、上传或分享它们。只有在你点按建议后，Eddy 才会填充已保存的登录信息，并且仅限于你保存时的确切网站地址。</string>
@@ -529,6 +529,8 @@
     <string name="search">搜索</string>
     <string name="search_suggestions">搜索建议</string>
     <string name="sends_what_you_type_to">将你输入的内容发送到 %1$s</string>
+    <string name="clipboard_suggestions">剪贴板建议</string>
+    <string name="offers_copied_text_in_address_bar">在地址栏中提供已复制的链接和文本</string>
     <string name="browsing">浏览</string>
     <string name="new_tab_opens">新标签页打开</string>
     <string name="custom_page">自定义页面</string>

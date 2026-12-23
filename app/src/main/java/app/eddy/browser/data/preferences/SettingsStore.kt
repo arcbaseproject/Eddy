@@ -99,6 +99,7 @@ class SettingsStore(private val context: Context) {
         val customEngines = stringPreferencesKey("custom_engines")
         val searxng = stringPreferencesKey("searxng")
         val suggestions = booleanPreferencesKey("suggestions")
+        val clipboardSuggestions = booleanPreferencesKey("clipboard_suggestions")
         val homepageMode = stringPreferencesKey("homepage_mode")
         val homepageUrl = stringPreferencesKey("homepage_url")
         val external = stringPreferencesKey("external_links")
@@ -169,6 +170,7 @@ class SettingsStore(private val context: Context) {
             customEngines = this[K.customEngines]?.let(::decodeEngines) ?: emptyList(),
             searxngInstance = this[K.searxng] ?: d.searxngInstance,
             searchSuggestions = this[K.suggestions] ?: d.searchSuggestions,
+            clipboardSuggestions = this[K.clipboardSuggestions] ?: d.clipboardSuggestions,
             homepageMode = this[K.homepageMode].toEnum(d.homepageMode),
             homepageUrl = this[K.homepageUrl] ?: "",
             externalLinks = this[K.external].toEnum(d.externalLinks),
@@ -232,6 +234,7 @@ class SettingsStore(private val context: Context) {
         this[K.customEngines] = encodeEngines(s.customEngines)
         this[K.searxng] = s.searxngInstance
         this[K.suggestions] = s.searchSuggestions
+        this[K.clipboardSuggestions] = s.clipboardSuggestions
         this[K.homepageMode] = s.homepageMode.name
         this[K.homepageUrl] = s.homepageUrl
         this[K.external] = s.externalLinks.name

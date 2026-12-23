@@ -104,6 +104,7 @@ data class Settings(
     val customEngines: List<SearchEngine> = emptyList(),
     val searxngInstance: String = "https://searx.be",
     val searchSuggestions: Boolean = true,
+    val clipboardSuggestions: Boolean = true,
     val homepageMode: HomepageMode = HomepageMode.HOME,
     val homepageUrl: String = "",
     val externalLinks: ExternalLinks = ExternalLinks.ASK,
