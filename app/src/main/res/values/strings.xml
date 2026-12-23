@@ -403,7 +403,7 @@ Each site, search engine and list host you contact can see your IP address and t
     <string name="passwords_you_copy_leave_the_clipboard_a">Passwords you copy leave the clipboard after a minute. If you export passwords, Eddy writes a plain-text CSV file to the place you choose and cannot protect it afterwards. You can turn saving and autofill off in Settings &gt; Privacy and security, and delete saved logins at any time.</string>
     <string name="support_messages">Support messages</string>
     <string name="settings_support_lets_you_send_a_message">"Settings &gt; Support lets you send a message to the developer. Eddy sends it only when you tap Send. "</string>
-    <string name="it_includes_your_message_your_email_addr">"It includes your message, your email address if you enter one, and the Eddy and Android version numbers. "</string>
+    <string name="it_includes_your_message_your_email_addr">"It includes your message, your email address if you enter one, and the Eddy, Android and WebView version numbers. "</string>
     <string name="eddy_delivers_it_through_web3forms_web3f">"Eddy delivers it through Web3Forms (web3forms.com), which forwards it by email and applies its own privacy policy. "</string>
     <string name="the_developer_uses_it_only_to_answer_you">"The developer uses it only to answer you and improve Eddy, and does not share it. "</string>
     <string name="to_limit_abuse_eddy_stores_the_time_of_y">To limit abuse, Eddy stores the time of your last message on your device and allows one message every 10 minutes.</string>
@@ -593,7 +593,7 @@ Each site, search engine and list host you contact can see your IP address and t
     <string name="email_optional">Email (optional)</string>
     <string name="message">Message</string>
     <string name="send">Send</string>
-    <string name="your_message_your_email_if_you_add_one_a">"Your message, your email if you add one, and the Eddy and Android versions go to the developer through Web3Forms. "</string>
+    <string name="your_message_your_email_if_you_add_one_a">"Your message, your email if you add one, and the Eddy, Android and WebView versions go to the developer through Web3Forms. "</string>
     <string name="see_the_privacy_policy_for_details">See the privacy policy for details.</string>
     <string name="skip">Skip</string>
     <string name="welcome_to_eddy">Welcome to Eddy</string>

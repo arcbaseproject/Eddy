@@ -55,7 +55,7 @@ When you sign in or sign up on a site, Eddy asks whether to save or update the l
 
 ## Support messages
 
-Settings > Support lets you send a message to the developer. Eddy sends it only when you tap Send. It includes your message, your email address if you enter one, and the Eddy and Android version numbers. Eddy delivers it through Web3Forms (web3forms.com), which forwards it by email and applies its own privacy policy. The developer uses it only to answer you and improve Eddy, and does not share it. To limit abuse, Eddy stores the time of your last message on your device and allows one message every 10 minutes.
+Settings > Support lets you send a message to the developer. Eddy sends it only when you tap Send. It includes your message, your email address if you enter one, and the Eddy, Android and WebView version numbers. Eddy delivers it through Web3Forms (web3forms.com), which forwards it by email and applies its own privacy policy. The developer uses it only to answer you and improve Eddy, and does not share it. To limit abuse, Eddy stores the time of your last message on your device and allows one message every 10 minutes.
 
 ## Do Not Track and blocking
 

@@ -400,7 +400,7 @@
     <string name="passwords_you_copy_leave_the_clipboard_a">复制的密码会在一分钟后从剪贴板中清除。如果你导出密码，Eddy 会将纯文本 CSV 文件写入你选择的位置，之后无法再保护它。你可以在“设置 &gt; 隐私和安全”中关闭保存和自动填充，并随时删除已保存的登录信息。</string>
     <string name="support_messages">支持消息</string>
     <string name="settings_support_lets_you_send_a_message">你可以在“设置 &gt; 支持”中向开发者发送消息。只有在你点按“发送”后，Eddy 才会发送。</string>
-    <string name="it_includes_your_message_your_email_addr">消息包含你的留言、你填写的电子邮件地址（如有），以及 Eddy 和 Android 的版本号。</string>
+    <string name="it_includes_your_message_your_email_addr">消息包含你的留言、你填写的电子邮件地址（如有），以及 Eddy、Android 和 WebView 的版本号。</string>
     <string name="eddy_delivers_it_through_web3forms_web3f">Eddy 通过 Web3Forms (web3forms.com) 投递消息，该服务会通过电子邮件转发并适用其自身的隐私政策。</string>
     <string name="the_developer_uses_it_only_to_answer_you">开发者仅将其用于回复你和改进 Eddy，不会分享给他人。</string>
     <string name="to_limit_abuse_eddy_stores_the_time_of_y">为防止滥用，Eddy 会在你的设备上记录你上次发送消息的时间，每 10 分钟只允许发送一条消息。</string>
@@ -590,7 +590,7 @@
     <string name="email_optional">电子邮件（可选）</string>
     <string name="message">消息</string>
     <string name="send">发送</string>
-    <string name="your_message_your_email_if_you_add_one_a">你的消息、你填写的电子邮件（如有）以及 Eddy 和 Android 的版本会通过 Web3Forms 发送给开发者。</string>
+    <string name="your_message_your_email_if_you_add_one_a">你的消息、你填写的电子邮件（如有）以及 Eddy、Android 和 WebView 的版本会通过 Web3Forms 发送给开发者。</string>
     <string name="see_the_privacy_policy_for_details">详情请参阅隐私政策。</string>
     <string name="skip">跳过</string>
     <string name="welcome_to_eddy">欢迎使用 Eddy</string>

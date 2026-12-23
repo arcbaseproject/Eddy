@@ -5,6 +5,7 @@ import app.eddy.browser.util.str
 import android.content.Context
 import android.os.Build
 import android.util.Patterns
+import android.webkit.WebView
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -112,6 +113,7 @@ private suspend fun submit(email: String, message: String): Boolean = withContex
             .put("message", message)
             .put("app_version", BuildConfig.VERSION_NAME)
             .put("android_version", Build.VERSION.RELEASE)
+            .put("webview_version", WebView.getCurrentWebViewPackage()?.versionName ?: "none")
         if (email.isNotEmpty()) body.put("email", email)
         val conn = URL("https://api.web3forms.com/submit").openConnection() as HttpURLConnection
         try {

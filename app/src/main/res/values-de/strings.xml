@@ -401,7 +401,7 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="passwords_you_copy_leave_the_clipboard_a">Kopierte Passwörter verschwinden nach einer Minute aus der Zwischenablage. Wenn du Passwörter exportierst, schreibt Eddy eine unverschlüsselte CSV-Datei an den von dir gewählten Ort und kann sie danach nicht schützen. Du kannst Speichern und automatisches Ausfüllen unter Einstellungen &gt; Datenschutz und Sicherheit deaktivieren und gespeicherte Anmeldedaten jederzeit löschen.</string>
     <string name="support_messages">Support-Nachrichten</string>
     <string name="settings_support_lets_you_send_a_message">"Unter Einstellungen &gt; Support kannst du dem Entwickler eine Nachricht senden. Eddy sendet sie erst, wenn du auf „Senden“ tippst. "</string>
-    <string name="it_includes_your_message_your_email_addr">"Sie enthält deine Nachricht, deine E-Mail-Adresse, falls du eine angibst, sowie die Versionsnummern von Eddy und Android. "</string>
+    <string name="it_includes_your_message_your_email_addr">"Sie enthält deine Nachricht, deine E-Mail-Adresse, falls du eine angibst, sowie die Versionsnummern von Eddy, Android und WebView. "</string>
     <string name="eddy_delivers_it_through_web3forms_web3f">"Eddy stellt sie über Web3Forms (web3forms.com) zu, das sie per E-Mail weiterleitet und eine eigene Datenschutzerklärung anwendet. "</string>
     <string name="the_developer_uses_it_only_to_answer_you">"Der Entwickler verwendet sie nur, um dir zu antworten und Eddy zu verbessern, und gibt sie nicht weiter. "</string>
     <string name="to_limit_abuse_eddy_stores_the_time_of_y">Um Missbrauch zu begrenzen, speichert Eddy den Zeitpunkt deiner letzten Nachricht auf deinem Gerät und erlaubt eine Nachricht alle 10 Minuten.</string>
@@ -591,7 +591,7 @@ Jede Website, Suchmaschine und jeder Listenanbieter, den du kontaktierst, kann d
     <string name="email_optional">E-Mail (optional)</string>
     <string name="message">Nachricht</string>
     <string name="send">Senden</string>
-    <string name="your_message_your_email_if_you_add_one_a">"Deine Nachricht, deine E-Mail-Adresse, falls angegeben, und die Versionen von Eddy und Android gehen über Web3Forms an den Entwickler. "</string>
+    <string name="your_message_your_email_if_you_add_one_a">"Deine Nachricht, deine E-Mail-Adresse, falls angegeben, und die Versionen von Eddy, Android und WebView gehen über Web3Forms an den Entwickler. "</string>
     <string name="see_the_privacy_policy_for_details">Details findest du in der Datenschutzerklärung.</string>
     <string name="skip">Überspringen</string>
     <string name="welcome_to_eddy">Willkommen bei Eddy</string>

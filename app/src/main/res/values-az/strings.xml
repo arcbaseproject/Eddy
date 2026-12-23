@@ -401,7 +401,7 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="passwords_you_copy_leave_the_clipboard_a">Kopyaladığınız parollar bir dəqiqədən sonra mübadilə buferindən silinir. Parolları ixrac etsəniz, Eddy seçdiyiniz yerə adi mətnli CSV faylı yazır və sonra onu qoruya bilmir. Saxlamanı və avtomatik doldurmanı Ayarlar &gt; Məxfilik və təhlükəsizlik bölməsində deaktiv edə və yadda saxlanılmış girişləri istənilən vaxt silə bilərsiniz.</string>
     <string name="support_messages">Dəstək mesajları</string>
     <string name="settings_support_lets_you_send_a_message">"Ayarlar &gt; Dəstək bölməsi tərtibatçıya mesaj göndərməyə imkan verir. Eddy onu yalnız siz Göndərə toxunduqda göndərir. "</string>
-    <string name="it_includes_your_message_your_email_addr">"Ona mesajınız, daxil etsəniz e-poçt ünvanınız, həmçinin Eddy və Android versiya nömrələri daxildir. "</string>
+    <string name="it_includes_your_message_your_email_addr">"Ona mesajınız, daxil etsəniz e-poçt ünvanınız, həmçinin Eddy, Android və WebView versiya nömrələri daxildir. "</string>
     <string name="eddy_delivers_it_through_web3forms_web3f">"Eddy onu Web3Forms (web3forms.com) vasitəsilə çatdırır, o da mesajı e-poçtla yönləndirir və öz məxfilik siyasətini tətbiq edir. "</string>
     <string name="the_developer_uses_it_only_to_answer_you">"Tərtibatçı ondan yalnız sizə cavab vermək və Eddy-ni təkmilləşdirmək üçün istifadə edir və onu paylaşmır. "</string>
     <string name="to_limit_abuse_eddy_stores_the_time_of_y">Sui-istifadəni məhdudlaşdırmaq üçün Eddy son mesajınızın vaxtını cihazınızda saxlayır və hər 10 dəqiqədə bir mesaja icazə verir.</string>
@@ -591,7 +591,7 @@ Ayarlarınızı ixrac etsəniz (Ayarlar &gt; Əlavə &gt; Ayarları ixrac et), E
     <string name="email_optional">E-poçt (istəyə bağlı)</string>
     <string name="message">Mesaj</string>
     <string name="send">Göndər</string>
-    <string name="your_message_your_email_if_you_add_one_a">"Mesajınız, əlavə etsəniz e-poçtunuz, həmçinin Eddy və Android versiyaları Web3Forms vasitəsilə tərtibatçıya gedir. "</string>
+    <string name="your_message_your_email_if_you_add_one_a">"Mesajınız, əlavə etsəniz e-poçtunuz, həmçinin Eddy, Android və WebView versiyaları Web3Forms vasitəsilə tərtibatçıya gedir. "</string>
     <string name="see_the_privacy_policy_for_details">Ətraflı məlumat üçün məxfilik siyasətinə baxın.</string>
     <string name="skip">Ötür</string>
     <string name="welcome_to_eddy">Eddy-yə xoş gəlmisiniz</string>

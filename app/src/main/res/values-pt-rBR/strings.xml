@@ -402,7 +402,7 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="passwords_you_copy_leave_the_clipboard_a">As senhas copiadas saem da área de transferência após um minuto. Se você exportar senhas, o Eddy grava um arquivo CSV em texto simples no local escolhido e não pode protegê-lo depois. Você pode desativar o salvamento e o preenchimento automático em Configurações &gt; Privacidade e segurança, e excluir logins salvos a qualquer momento.</string>
     <string name="support_messages">Mensagens de suporte</string>
     <string name="settings_support_lets_you_send_a_message">"Configurações &gt; Suporte permite enviar uma mensagem ao desenvolvedor. O Eddy só a envia quando você toca em Enviar. "</string>
-    <string name="it_includes_your_message_your_email_addr">"Ela inclui sua mensagem, seu e-mail se você informar um, e os números de versão do Eddy e do Android. "</string>
+    <string name="it_includes_your_message_your_email_addr">"Ela inclui sua mensagem, seu e-mail se você informar um, e os números de versão do Eddy, do Android e do WebView. "</string>
     <string name="eddy_delivers_it_through_web3forms_web3f">"O Eddy a entrega pelo Web3Forms (web3forms.com), que a encaminha por e-mail e aplica a própria política de privacidade. "</string>
     <string name="the_developer_uses_it_only_to_answer_you">"O desenvolvedor a usa apenas para responder a você e melhorar o Eddy, e não a compartilha. "</string>
     <string name="to_limit_abuse_eddy_stores_the_time_of_y">Para limitar abusos, o Eddy armazena o horário da sua última mensagem no dispositivo e permite uma mensagem a cada 10 minutos.</string>
@@ -592,7 +592,7 @@ Cada site, mecanismo de pesquisa e host de lista que você contata pode ver seu 
     <string name="email_optional">E-mail (opcional)</string>
     <string name="message">Mensagem</string>
     <string name="send">Enviar</string>
-    <string name="your_message_your_email_if_you_add_one_a">"Sua mensagem, seu e-mail se você adicionar um e as versões do Eddy e do Android vão para o desenvolvedor pelo Web3Forms. "</string>
+    <string name="your_message_your_email_if_you_add_one_a">"Sua mensagem, seu e-mail se você adicionar um e as versões do Eddy, do Android e do WebView vão para o desenvolvedor pelo Web3Forms. "</string>
     <string name="see_the_privacy_policy_for_details">Veja a política de privacidade para mais detalhes.</string>
     <string name="skip">Pular</string>
     <string name="welcome_to_eddy">Boas-vindas ao Eddy</string>

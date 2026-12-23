@@ -403,7 +403,7 @@
     <string name="passwords_you_copy_leave_the_clipboard_a">Скопированные пароли удаляются из буфера обмена через минуту. Если вы экспортируете пароли, Eddy записывает CSV-файл с открытым текстом в выбранное место и потом не может его защитить. Сохранение и автозаполнение можно отключить в разделе Настройки &gt; Конфиденциальность и безопасность, а сохранённые данные для входа можно удалить в любой момент.</string>
     <string name="support_messages">Сообщения в поддержку</string>
     <string name="settings_support_lets_you_send_a_message">"В разделе Настройки &gt; Поддержка можно отправить сообщение разработчику. Eddy отправляет его, только когда вы нажмёте «Отправить». "</string>
-    <string name="it_includes_your_message_your_email_addr">"Оно содержит ваше сообщение, адрес эл. почты, если вы его укажете, и номера версий Eddy и Android. "</string>
+    <string name="it_includes_your_message_your_email_addr">"Оно содержит ваше сообщение, адрес эл. почты, если вы его укажете, и номера версий Eddy, Android и WebView. "</string>
     <string name="eddy_delivers_it_through_web3forms_web3f">"Eddy доставляет его через Web3Forms (web3forms.com), который пересылает его по эл. почте и применяет собственную политику конфиденциальности. "</string>
     <string name="the_developer_uses_it_only_to_answer_you">"Разработчик использует его только для ответа вам и улучшения Eddy и никому его не передаёт. "</string>
     <string name="to_limit_abuse_eddy_stores_the_time_of_y">Чтобы ограничить злоупотребления, Eddy хранит на устройстве время вашего последнего сообщения и разрешает одно сообщение раз в 10 минут.</string>
@@ -593,7 +593,7 @@
     <string name="email_optional">Эл. почта (необязательно)</string>
     <string name="message">Сообщение</string>
     <string name="send">Отправить</string>
-    <string name="your_message_your_email_if_you_add_one_a">"Ваше сообщение, адрес эл. почты, если вы его укажете, и версии Eddy и Android отправляются разработчику через Web3Forms. "</string>
+    <string name="your_message_your_email_if_you_add_one_a">"Ваше сообщение, адрес эл. почты, если вы его укажете, и версии Eddy, Android и WebView отправляются разработчику через Web3Forms. "</string>
     <string name="see_the_privacy_policy_for_details">Подробнее в политике конфиденциальности.</string>
     <string name="skip">Пропустить</string>
     <string name="welcome_to_eddy">Добро пожаловать в Eddy</string>
