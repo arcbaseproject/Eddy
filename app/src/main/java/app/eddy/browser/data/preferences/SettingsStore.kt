@@ -79,6 +79,7 @@ class SettingsStore(private val context: Context) {
         val hiddenMenuItems = stringPreferencesKey("hidden_menu_items")
         val menuOrder = stringPreferencesKey("menu_order")
         val keepToolbar = booleanPreferencesKey("keep_toolbar")
+        val hideToolbar = booleanPreferencesKey("hide_toolbar")
         val showBackButton = booleanPreferencesKey("show_back_button")
         val showNewTabButton = booleanPreferencesKey("show_new_tab_button")
         val showBlockingBadge = booleanPreferencesKey("show_blocking_badge")
@@ -150,6 +151,7 @@ class SettingsStore(private val context: Context) {
             hiddenMenuItems = this[K.hiddenMenuItems].orEmpty().split(',').filter { it.isNotEmpty() }.toSet(),
             menuOrder = this[K.menuOrder].orEmpty().split(',').filter { it.isNotEmpty() },
             keepToolbar = this[K.keepToolbar] ?: d.keepToolbar,
+            hideToolbar = this[K.hideToolbar] ?: d.hideToolbar,
             showBackButton = this[K.showBackButton] ?: d.showBackButton,
             showNewTabButton = this[K.showNewTabButton] ?: d.showNewTabButton,
             showBlockingBadge = this[K.showBlockingBadge] ?: d.showBlockingBadge,
@@ -214,6 +216,7 @@ class SettingsStore(private val context: Context) {
         this[K.hiddenMenuItems] = s.hiddenMenuItems.joinToString(",")
         this[K.menuOrder] = s.menuOrder.joinToString(",")
         this[K.keepToolbar] = s.keepToolbar
+        this[K.hideToolbar] = s.hideToolbar
         this[K.showBackButton] = s.showBackButton
         this[K.showNewTabButton] = s.showNewTabButton
         this[K.showBlockingBadge] = s.showBlockingBadge

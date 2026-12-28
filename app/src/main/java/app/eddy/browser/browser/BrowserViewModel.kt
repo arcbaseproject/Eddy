@@ -555,6 +555,9 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         // Restart the accumulator when the direction flips so small jitters never toggle the chrome.
         if (dy > 0 != scrollAccum > 0) scrollAccum = 0
         scrollAccum += dy
+        // Hiding the toolbar completely makes the page area taller. Wait until the page has scrolled further than the toolbar
+        // is tall, or a short page would fit the screen and leave nothing to scroll to bring the toolbar back.
+        if (settings.hideToolbar && !fullscreen && dy > 0 && scrollY < 96 * app.resources.displayMetrics.density) return
         if (scrollAccum > SCROLL_THRESHOLD) setChrome(false) else if (scrollAccum < -SCROLL_THRESHOLD) setChrome(true)
     }
 

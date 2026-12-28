@@ -450,6 +450,11 @@ private fun Chrome(vm: BrowserViewModel, tab: BrowserTab?, settings: Settings, a
     val expanded = vm.chromeVisible || home
     // Full screen leaves only the page; scrolling up brings the whole toolbar back.
     if (hidden || vm.fullscreen && !expanded) return
+    if (settings.hideToolbar && !expanded) {
+        // The system bars are still visible, so keep the page out from under them.
+        Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).then(if (atTop) Modifier.statusBarsPadding() else Modifier.navigationBarsPadding()))
+        return
+    }
     Column(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
             .then(if (atTop) Modifier.statusBarsPadding() else Modifier.navigationBarsPadding())

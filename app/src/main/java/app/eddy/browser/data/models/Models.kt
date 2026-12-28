@@ -82,6 +82,8 @@ data class Settings(
     val menuOrder: List<String> = emptyList(),
     /** Keep the full toolbar on screen while scrolling instead of shrinking it to the address pill. */
     val keepToolbar: Boolean = false,
+    /** Hide the toolbar entirely while scrolling, without leaving the address pill. [keepToolbar] wins over it. */
+    val hideToolbar: Boolean = false,
     val showBackButton: Boolean = true,
     val showNewTabButton: Boolean = true,
     val showBlockingBadge: Boolean = false,

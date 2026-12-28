@@ -91,6 +91,8 @@ fun AppearanceSettings(vm: BrowserViewModel, s: Settings) {
         GroupDivider()
         SwitchRow(str(R.string.keep_toolbar_while_scrolling), s.keepToolbar, { v -> vm.launchSettings { it.copy(keepToolbar = v) } })
         GroupDivider()
+        SwitchRow(str(R.string.hide_toolbar_while_scrolling), s.hideToolbar, { v -> vm.launchSettings { it.copy(hideToolbar = v) } }, enabled = !s.keepToolbar)
+        GroupDivider()
         SwitchRow(str(R.string.show_back_button), s.showBackButton, { v -> vm.launchSettings { it.copy(showBackButton = v) } })
         GroupDivider()
         SwitchRow(str(R.string.show_new_tab_button), s.showNewTabButton, { v -> vm.launchSettings { it.copy(showNewTabButton = v) } })
