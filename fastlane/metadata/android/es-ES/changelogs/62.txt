@@ -1,0 +1,4 @@
+* Nuevo ajuste: Ocultar la barra por completo al desplazarse, en Ajustes > Apariencia. Desplázate hacia arriba para volver a verla.
+* Borrar cookies y datos de sitios ahora también elimina los archivos sin conexión que quedaban, y libera más espacio.
+* Borrar al salir termina el borrado al volver a abrir Eddy si Android lo cerró antes.
+* La notificación multimedia muestra el título de la página. Los de incógnito no se muestran.

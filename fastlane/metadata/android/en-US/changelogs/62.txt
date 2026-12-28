@@ -1,0 +1,4 @@
+* New setting: Hide toolbar completely while scrolling, in Settings > Appearance. Scroll up to bring the toolbar back. It is off by default.
+* Clearing cookies and site data now also removes the offline files some sites left behind, which frees more storage.
+* Clear when I leave now finishes the job the next time you open Eddy if Android closed it too early.
+* The media notification shows the title of the page that is playing. Incognito titles stay hidden.
