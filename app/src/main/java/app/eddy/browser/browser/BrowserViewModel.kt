@@ -1190,7 +1190,11 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         tabs.requestPersist()
     }
 
+    /** Names the playing page in the media notification. Incognito titles stay out of it. */
+    fun updateMediaTitle() = MediaService.setTitle(app, tabs.selected?.takeIf { !it.incognito }?.title?.takeIf { it.isNotBlank() })
+
     override fun onTitleChanged(tab: BrowserTab) {
+        if (tab.id == tabs.selectedId) updateMediaTitle()
         if (!tab.incognito && tab.lastHistoryUrl == tab.url) history.updateTitle(tab.lastHistoryId, tab.title)
     }
 

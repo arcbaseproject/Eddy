@@ -169,7 +169,7 @@ class MainActivity : ComponentActivity() {
     // Started while still in the foreground: Android refuses a foreground-service start once the app is backgrounded.
     override fun onPause() {
         super.onPause()
-        if (!isFinishing && MediaService.isPlaying(this)) MediaService.start(this)
+        if (!isFinishing && MediaService.isPlaying(this)) { vm.updateMediaTitle(); MediaService.start(this) }
     }
 
     override fun onDestroy() {

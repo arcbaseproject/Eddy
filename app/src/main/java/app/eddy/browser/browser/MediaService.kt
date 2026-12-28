@@ -44,33 +44,19 @@ class MediaService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        startForeground(NOTIFICATION_ID, build(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        showing = true
         audio.registerAudioPlaybackCallback(callback, handler)
         scheduleStopIfIdle()
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        showing = false
         handler.removeCallbacks(stopRunnable)
         audio.unregisterAudioPlaybackCallback(callback)
         super.onDestroy()
     }
-
-    private fun build() = NotificationCompat.Builder(this, CHANNEL)
-        .setSmallIcon(android.R.drawable.ic_media_play)
-        .setContentTitle(getString(R.string.media_playing))
-        .setOngoing(true)
-        .setContentIntent(
-            PendingIntent.getActivity(
-                this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE,
-            ),
-        )
-        .addAction(
-            android.R.drawable.ic_media_pause, getString(R.string.media_pause),
-            PendingIntent.getService(this, 0, Intent(this, MediaService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE),
-        )
-        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-        .build()
 
     companion object {
         private const val CHANNEL = "media"
@@ -94,6 +80,31 @@ class MediaService : Service() {
             .let { it.activePlaybackConfigurations.isNotEmpty() && it.isMusicActive }
 
         private var started = false
+        private var showing = false
+        private var title: String? = null
+
+        /** What is playing, or null to show only that Eddy is. Updates a notification that is already up. */
+        fun setTitle(context: Context, title: String?) {
+            this.title = title
+            if (showing) context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, build(context))
+        }
+
+        private fun build(context: Context) = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setContentTitle(title ?: context.getString(R.string.media_playing))
+            .setContentText(title?.let { context.getString(R.string.media_playing) })
+            .setOngoing(true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+            .addAction(
+                android.R.drawable.ic_media_pause, context.getString(R.string.media_pause),
+                PendingIntent.getService(context, 0, Intent(context, MediaService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE),
+            )
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .build()
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, MediaService::class.java))
