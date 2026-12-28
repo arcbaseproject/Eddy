@@ -7,13 +7,17 @@ import android.os.IBinder
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
+import androidx.webkit.WebStorageCompat
+import androidx.webkit.WebViewFeature
 import app.eddy.browser.AppContainer
 import app.eddy.browser.EddyApp
 import app.eddy.browser.data.models.DataType
 import app.eddy.browser.data.models.Settings
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 /**
@@ -33,7 +37,7 @@ class ExitCleanupService : Service() {
         val settings = container.settings.value
         if (ExitCleanup.shouldRun(settings)) {
             // The process is about to go away, so this runs inline rather than on a scope that may never resume.
-            runCatching { runBlocking { ExitCleanup.run(this@ExitCleanupService, container, settings.clearOnExitTypes) } }
+            runCatching { runBlocking { ExitCleanup.run(this@ExitCleanupService, container, settings.clearOnExitTypes, await = false) } }
         } else {
             ExitCleanup.clearPending(this@ExitCleanupService)
         }
@@ -53,7 +57,8 @@ class ExitCleanupService : Service() {
 /**
  * Android stops idle background services about a minute after the app leaves the screen, so [ExitCleanupService]
  * often never hears about the swipe. A marker file records a session that has not been cleaned up yet; the next
- * cold start finishes the job before any tab is restored.
+ * cold start finishes the job before any tab is restored. The swipe cleanup leaves the marker in place, because Android
+ * may kill the process before WebView has deleted everything.
  */
 object ExitCleanup {
     private fun marker(context: Context) = File(context.filesDir, "session_open")
@@ -74,15 +79,16 @@ object ExitCleanup {
         context: Context,
         container: AppContainer,
         types: Set<DataType> = container.settings.value.clearOnExitTypes,
+        await: Boolean = true,
     ) {
-        clearBrowsingData(context, container, effectiveTypes(types), clearSessionFiles = true)
-        marker(context).delete()
+        clearBrowsingData(context, container, effectiveTypes(types), clearSessionFiles = true, await = await)
     }
 }
 
 /**
  * Clears the requested browsing data types. Must be called on the main thread when [DataType.COOKIES] or
- * [DataType.CACHE] is included because WebView storage APIs require it.
+ * [DataType.CACHE] is included because WebView storage APIs require it. Pass [await] = false when the caller blocks the
+ * main thread: WebView reports completion there, so waiting would only time out.
  */
 suspend fun clearBrowsingData(
     context: Context,
@@ -91,6 +97,7 @@ suspend fun clearBrowsingData(
     historyRangeMillis: Long? = null,
     webView: WebView? = null,
     clearSessionFiles: Boolean = false,
+    await: Boolean = true,
 ) {
     clearSelectedData(
         types = types,
@@ -104,6 +111,12 @@ suspend fun clearBrowsingData(
         clearCookies = {
             CookieManager.getInstance().apply { removeAllCookies(null); flush() }
             WebStorage.getInstance().deleteAllData()
+            // deleteAllData leaves service workers and their caches behind.
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
+                val done = CompletableDeferred<Unit>()
+                WebStorageCompat.deleteBrowsingData(WebStorage.getInstance()) { done.complete(Unit) }
+                if (await) withTimeoutOrNull(5_000) { done.await() }
+            }
         },
         clearCache = {
             if (webView != null) webView.clearCache(true) else WebView(context).apply { clearCache(true); destroy() }
@@ -119,7 +132,7 @@ suspend fun clearBrowsingData(
 internal suspend fun clearSelectedData(
     types: Set<DataType>,
     clearHistory: suspend () -> Unit,
-    clearCookies: () -> Unit,
+    clearCookies: suspend () -> Unit,
     clearCache: suspend () -> Unit,
     clearDownloads: suspend () -> Unit,
     clearSiteSettings: suspend () -> Unit,

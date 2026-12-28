@@ -242,8 +242,6 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
             if (ExitCleanup.pending(app)) {
                 if (ExitCleanup.shouldRun(settings)) {
                     runCatching { ExitCleanup.run(app, container, settings.clearOnExitTypes) }
-                    // Re-mark the newly started session in case MainActivity armed ExitCleanupService while cleanup was running.
-                    if (ExitCleanup.shouldRun(settings)) ExitCleanup.markOpen(app)
                 } else {
                     ExitCleanup.clearPending(app)
                 }
