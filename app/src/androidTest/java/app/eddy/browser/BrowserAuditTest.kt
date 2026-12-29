@@ -905,8 +905,9 @@ class BrowserAuditTest {
         val state = File(context.filesDir, "tabstate/audit.bin").apply { writeText("x") }
         app.eddy.browser.privacy.ExitCleanup.markOpen(context)
         assertTrue(app.eddy.browser.privacy.ExitCleanup.pending(context))
-        main { runBlocking { app.eddy.browser.privacy.ExitCleanup.run(context, eddy.container) } }
-        assertFalse(app.eddy.browser.privacy.ExitCleanup.pending(context))
+        main { runBlocking { app.eddy.browser.privacy.ExitCleanup.run(context, eddy.container, await = false) } }
+        assertTrue("The marker must survive so the next start can finish the job", app.eddy.browser.privacy.ExitCleanup.pending(context))
+        app.eddy.browser.privacy.ExitCleanup.clearPending(context)
         assertFalse(File(context.filesDir, "tabs.json").exists())
         assertFalse(state.exists())
         assertTrue("Tab state folder must survive for TabManager", state.parentFile!!.isDirectory)
