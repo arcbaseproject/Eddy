@@ -229,9 +229,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         if (active && view.cosmeticScript == null) {
             view.cosmeticScript = WebViewCompat.addDocumentStartJavaScript(view, COSMETIC_SCRIPT, setOf("*"))
             // The site's own sheet rides along with its script, so neither reaches any other origin.
-            view.youtubeScript = WebViewCompat.addDocumentStartJavaScript(
-                view, styleScript(YouTubeAds.CSS) + YouTubeAds.SCRIPT, YouTubeAds.ORIGINS,
-            )
+            view.youtubeScript = WebViewCompat.addDocumentStartJavaScript(view, YOUTUBE_SCRIPT, YouTubeAds.ORIGINS)
         } else if (!active) {
             view.cosmeticScript?.remove()
             view.cosmeticScript = null
@@ -404,6 +402,12 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
                 sheets.joinToString("") { "add('$it');" } + "})()"
         /** Injected before the document parses so slots never flash into view. */
         private val COSMETIC_SCRIPT = styleScript(COSMETIC_CSS)
+        /**
+         * Everything injected on YouTube's origins: the site's ad-slot sheet and its response filter.
+         * The sheet is a statement of its own, so the semicolon is required: without it the filter would
+         * be parsed as a call on the sheet's return value, throw, and never install its hooks.
+         */
+        internal val YOUTUBE_SCRIPT = styleScript(YouTubeAds.CSS) + ";" + YouTubeAds.SCRIPT
         /**
          * Sets this frame's media to the posted speed, or seeks its started videos by the posted seconds,
          * and passes the message on to its own child frames.

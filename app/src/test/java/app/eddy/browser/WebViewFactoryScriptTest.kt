@@ -43,6 +43,19 @@ class WebViewFactoryScriptTest {
         )
     }
 
+    @Test fun theRegisteredSourceRunsBothStatements() {
+        val registered = WebViewFactory.YOUTUBE_SCRIPT
+        assertTrue(
+            "the site sheet is not part of the registered source",
+            registered.contains("add('" + YouTubeAds.CSS + "')"),
+        )
+        assertTrue(
+            "two IIFEs without a separator are parsed as one call chain, so the filter would never run",
+            registered.contains("})();(function"),
+        )
+        assertTrue("the response filter is not part of the registered source", registered.endsWith(YouTubeAds.SCRIPT))
+    }
+
     @Test fun everyInjectedSheetGetsItsOwnMarkedNode() {
         val composed = WebViewFactory.styleScript(WebViewFactory.COSMETIC_CSS, YouTubeAds.CSS)
         assertTrue("the generic sheet is not injected", composed.contains("add('" + WebViewFactory.COSMETIC_CSS + "')"))
