@@ -220,7 +220,7 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
         }
 
         // Runs on every line of every list; a regex here costs seconds at startup on Android.
-        private fun isDomain(s: String): Boolean = '.' in s && s.any { it !in '0'..'9' && it != '.' } &&
+        internal fun isDomain(s: String): Boolean = '.' in s && s.any { it !in '0'..'9' && it != '.' } &&
             s.split('.').all { label ->
                 label.isNotEmpty() && label.first() != '-' && label.last() != '-' &&
                     label.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
