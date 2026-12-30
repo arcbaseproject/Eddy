@@ -394,7 +394,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
          * the ad fields from player responses before the player reads them. Ads that still get through are
          * muted and fast-forwarded: seeking past them would skip the video too when the ad is stitched into the stream.
          */
-        private const val YOUTUBE_SCRIPT =
+        internal const val YOUTUBE_SCRIPT =
             "(function(){var K=['adPlacements','adSlots','playerAds'];" +
                 "function p(o){if(o&&typeof o=='object'){K.forEach(function(k){delete o[k]});if(o.playerResponse)p(o.playerResponse)}return o}" +
                 "var jp=JSON.parse;JSON.parse=function(){return p(jp.apply(this,arguments))};" +
