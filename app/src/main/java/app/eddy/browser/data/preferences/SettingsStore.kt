@@ -290,6 +290,10 @@ class SettingsStore(private val context: Context) {
                 "builtin-trackers", "Eddy tracker list", "asset://filters/eddy-trackers.txt",
                 enabled = true, builtIn = true, tracker = true,
             ),
+            FilterList(
+                "builtin-empty-slots", "Eddy empty slots", "asset://filters/eddy-empty-slots.txt",
+                enabled = true, builtIn = true,
+            ),
             FilterList("easylist", "EasyList", "https://easylist.to/easylist/easylist.txt"),
             FilterList("easyprivacy", "EasyPrivacy", "https://easylist.to/easylist/easyprivacy.txt", tracker = true),
             FilterList(

@@ -113,11 +113,12 @@ class CosmeticInjectionTest {
         assertTrue("page did not finish", finished.await(20, TimeUnit.SECONDS))
     }
 
-    private fun display(id: String): String {
+    private fun display(id: String, inFrame: Boolean = false): String {
         val latch = CountDownLatch(1)
         var result = ""
         instrumentation.runOnMainSync {
-            view!!.evaluateJavascript("getComputedStyle(document.getElementById('$id')).display") { value ->
+            val doc = if (inFrame) "document.getElementById('frame').contentDocument" else "document"
+            view!!.evaluateJavascript("getComputedStyle($doc.getElementById('$id')).display") { value ->
                 result = value.trim('"')
                 latch.countDown()
             }

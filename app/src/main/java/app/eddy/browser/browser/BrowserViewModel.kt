@@ -264,6 +264,15 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
             settingsState.map { it.filterLists }.distinctUntilChanged().drop(1).collect { blocker.reload(it) }
         }
         viewModelScope.launch {
+            // A page prepared before the lists were parsed (cold start) has no element hiding, and the CSS
+            // only reaches the next navigation. Paint it into the page that is already showing.
+            // No drop(1): on a cold start the lists are already parsed before this collector subscribes, and
+            // the first page is the one that needs the repaint most.
+            blocker.generations.collect {
+                tabs.tabs.forEach { t -> t.webView?.let { w -> factory.repaintCosmetic(t, w) } }
+            }
+        }
+        viewModelScope.launch {
             settingsState.map { it.dnsServer }.distinctUntilChanged().drop(1).collect { SecureDns.apply(it) }
         }
         viewModelScope.launch {

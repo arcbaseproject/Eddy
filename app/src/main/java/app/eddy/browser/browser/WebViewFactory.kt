@@ -262,6 +262,23 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
     }
 
     /**
+     * Element hiding for a page that is already on screen.
+     *
+     * The lists are parsed in the background, so the first page after a cold start is prepared before its
+     * CSS exists - and until the next navigation the page keeps the empty slots the filters are meant to
+     * remove. [prepare] re-registers the scripts for the following loads; the two injections do the same
+     * for the document that is already displayed.
+     */
+    fun repaintCosmetic(tab: BrowserTab, view: EddyWebView) {
+        prepare(tab, view, tab.url)
+        if (!tab.blockingActive) return
+        val site = UrlUtils.host(tab.url)
+        if (site.isEmpty()) return
+        CosmeticScript.wrap(host.blocker.cosmeticCss(site), site)?.let { view.evaluateJavascript(it, null) }
+        CosmeticScript.wrap(host.blocker.cosmeticCssHas(site), site)?.let { view.evaluateJavascript(it, null) }
+    }
+
+    /**
      * The UA string alone is not enough: sites also read client hints, and responsive pages lay out at
      * device width through their viewport meta tag. Desktop mode overrides both, like Chrome's does.
      */

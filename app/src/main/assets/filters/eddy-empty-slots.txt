@@ -1,0 +1,9 @@
+[Adblock Plus 2.0]
+! Title: Eddy empty slots
+! Description: Slots, die Seiten als leere Kästen stehen lassen, wenn kein Werbemittel kommt.
+! Nur deklarativ (:has()), keine Skripte. Jede Regel ist auf eine Domain begrenzt.
+!
+! South China Morning Post: der Werbeplatz und ein Widget-Platzhalter bleiben als fester Kasten
+! im Layout stehen, wenn nichts geliefert wird. Beide sind im DOM benannt.
+scmp.com##div:has(> [data-qa^="AdSlot-Container"])
+scmp.com##div:has(> [data-qa^="AiWidgetPlaceholder"])
