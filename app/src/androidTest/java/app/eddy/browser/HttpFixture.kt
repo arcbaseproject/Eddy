@@ -4,8 +4,18 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.Executors
 
-/** Loopback-only pages; tests never depend on a public website. */
-class HttpFixture(tls: Boolean = false) : AutoCloseable {
+/**
+ * Loopback-only pages; tests never depend on a public website. A test that needs its own pages passes them in
+ * through [routes], so this class carries no site-specific knowledge.
+ */
+class HttpFixture(tls: Boolean = false, private val routes: Map<String, Page> = emptyMap()) : AutoCloseable {
+    /** An extra loopback page: the exact body plus the content type it is served with. */
+    class Page(val body: String, val contentType: String = "text/html") {
+        companion object {
+            /** A page the site would serve as JSON. */
+            fun json(body: String) = Page(body, "application/json")
+        }
+    }
     val downloadRedirects = java.util.concurrent.atomic.AtomicInteger()
     private val socket = if (tls) {
         val store = java.security.KeyStore.getInstance("PKCS12")
@@ -34,6 +44,13 @@ class HttpFixture(tls: Boolean = false) : AutoCloseable {
                             val line = reader.readLine() ?: break
                             if (line.isEmpty()) break
                             headers[line.substringBefore(':').lowercase()] = line.substringAfter(':').trim()
+                        }
+                        routes[path.substringBefore('?')]?.let { page ->
+                            val bytes = page.body.toByteArray()
+                            it.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: ${page.contentType}\r\n" +
+                                "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray())
+                            it.getOutputStream().write(bytes)
+                            return@use
                         }
                         if (path == "/temporary-download") {
                             val ticket = downloadRedirects.incrementAndGet()
