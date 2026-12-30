@@ -13,13 +13,6 @@ object DevTools {
     private const val ASSET = "eruda.min.js"
     private var source: String? = null
 
-    /**
-     * Builds that cannot ship a prebuilt JavaScript bundle (F-Droid, for one) drop the asset, and the
-     * panel is then simply not offered.
-     */
-    fun available(context: Context): Boolean =
-        runCatching { context.assets.list("")?.contains(ASSET) == true }.getOrDefault(false)
-
     private fun source(context: Context): String? =
         source ?: runCatching { context.assets.open(ASSET).bufferedReader().use { it.readText() } }.getOrNull()?.also { source = it }
 

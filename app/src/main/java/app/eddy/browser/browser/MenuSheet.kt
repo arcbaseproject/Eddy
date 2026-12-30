@@ -105,7 +105,6 @@ fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidde
     val perRow = if (LocalDensity.current.fontScale > 1.3f) 2 else 4
 
     var editing by rememberSaveable { mutableStateOf(false) }
-    val devToolsAvailable = DevTools.available(LocalContext.current)
     // shortcut: audio-based, so a muted or paused video hides it; track per-tab <video> state if users ask.
     val mediaPlaying = MediaService.isPlaying(LocalContext.current)
     val ready = tab?.webView != null
@@ -140,9 +139,7 @@ fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidde
         item(MenuItem.AddToStartPage, Icons.Rounded.Home, webPage, click = act { tab?.let(vm::addShortcut) })
         item(MenuItem.ViewSource, Icons.Rounded.Code, webPage && healthy, click = act { vm.viewPageSource() })
         item(MenuItem.AddToHomeScreen, Icons.AutoMirrored.Rounded.AddToHomeScreen, webPage && tab?.incognito == false, click = act { tab?.let(vm::addToLauncher) })
-        if (devToolsAvailable) {
-            item(MenuItem.DeveloperTools, Icons.Rounded.Code, webPage, ready, tab?.devToolsActive == true, click = act { vm.toggleDevTools() })
-        }
+        item(MenuItem.DeveloperTools, Icons.Rounded.Code, webPage, ready, tab?.devToolsActive == true, click = act { vm.toggleDevTools() })
         item(MenuItem.Downloads, Icons.Rounded.Download, click = act { vm.screen = Screen.DOWNLOADS })
         item(MenuItem.History, Icons.Rounded.History, click = act { vm.screen = Screen.HISTORY })
         item(MenuItem.Bookmarks, Icons.Rounded.Bookmarks, click = act { vm.screen = Screen.BOOKMARKS })

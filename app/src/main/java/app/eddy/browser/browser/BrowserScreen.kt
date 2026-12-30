@@ -281,7 +281,7 @@ fun BrowserRoot(vm: BrowserViewModel) {
 internal const val DiscordInvite = "https://discord.gg/Q5NXwwwDph"
 
 /**
- * The same per-versionCode notes F-Droid shows, read from the repo so they need no extra release step. Tries the
+ * The per-versionCode release notes, read from the repo so they need no extra release step. Tries the
  * fastlane folder for the app's language first, then falls back to English when that translation is missing.
  */
 private suspend fun fetchChangelog(): String? = withContext(Dispatchers.IO) {

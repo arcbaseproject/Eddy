@@ -48,8 +48,8 @@ fun isNewerVersion(latest: String, current: String): Boolean {
 }
 
 /**
- * Play and F-Droid installs update through their store. Play does not allow apps to point at other
- * update sources, and F-Droid signs with its own key, so a GitHub APK would not install over it.
+ * Play installs and installs from a repository client (IzzyOnDroid) update through their store.
+ * Play does not allow apps to point at other update sources.
  */
 fun updatedByStore(context: Context): Boolean {
     val pm = context.packageManager
