@@ -1,6 +1,7 @@
 package app.eddy.browser.browser
 
 import app.eddy.browser.R
+import app.eddy.browser.browser.sites.YouTubeAds
 import app.eddy.browser.util.str
 import android.annotation.SuppressLint
 import android.content.Context
@@ -227,7 +228,10 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         if (active && view.cosmeticScript == null) {
             view.cosmeticScript = WebViewCompat.addDocumentStartJavaScript(view, COSMETIC_SCRIPT, setOf("*"))
-            view.youtubeScript = WebViewCompat.addDocumentStartJavaScript(view, YOUTUBE_SCRIPT, YOUTUBE_ORIGINS)
+            // The site's own sheet rides along with its script, so neither reaches any other origin.
+            view.youtubeScript = WebViewCompat.addDocumentStartJavaScript(
+                view, styleScript(YouTubeAds.CSS) + YouTubeAds.SCRIPT, YouTubeAds.ORIGINS,
+            )
         } else if (!active) {
             view.cosmeticScript?.remove()
             view.cosmeticScript = null
@@ -384,26 +388,22 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
                 "iframe[src*=\"amazon-adsystem.com\"],.ad-slot,.ad-banner,.ad-container,.ad-wrapper,.ad-placeholder," +
                 ".adsbox,.advertisement,.advert-container,.sponsored-ad,.banner-ads,[data-ad-slot],[data-ad-client]," +
                 "[aria-label=\"advertisement\" i]{display:none!important}"
-        /** Injected before the document parses so slots never flash into view. */
-        private const val COSMETIC_SCRIPT =
-            "(function(){var s=document.createElement('style');s.textContent='" + COSMETIC_CSS + "';" +
-                "(document.head||document.documentElement).appendChild(s)})()"
-        private val YOUTUBE_ORIGINS = setOf("https://*.youtube.com", "https://www.youtube-nocookie.com")
+        /** Marks the style nodes [styleScript] adds, so the page-source view can tell them from the site's. */
+        internal const val AD_STYLE_ATTRIBUTE = "data-eddy"
+        /** Matches one marked style node whatever the WebView did to its serialisation. */
+        internal val AD_STYLE_NODE = Regex("<style $AD_STYLE_ATTRIBUTE=\"ad\">.*?</style>", RegexOption.DOT_MATCHES_ALL)
         /**
-         * YouTube streams ads from the same hosts as videos, so request blocking cannot catch them. This strips
-         * the ad fields from player responses before the player reads them. Ads that still get through are
-         * muted and fast-forwarded: seeking past them would skip the video too when the ad is stitched into the stream.
+         * Adds one style node per sheet, marked so the page-source view can strip Eddy's styles again.
+         * Each sheet gets its own node: a selector the WebView does not understand invalidates its whole
+         * selector list, and that must not take the other sheets with it.
          */
-        internal const val YOUTUBE_SCRIPT =
-            "(function(){var K=['adPlacements','adSlots','playerAds'];" +
-                "function p(o){if(o&&typeof o=='object'){K.forEach(function(k){delete o[k]});if(o.playerResponse)p(o.playerResponse)}return o}" +
-                "var jp=JSON.parse;JSON.parse=function(){return p(jp.apply(this,arguments))};" +
-                "var rj=Response.prototype.json;Response.prototype.json=function(){return rj.apply(this,arguments).then(p)};" +
-                "var r;try{Object.defineProperty(window,'ytInitialPlayerResponse',{configurable:true,get:function(){return r},set:function(v){r=p(v)}})}catch(e){}" +
-                "var s=null;setInterval(function(){var v=document.querySelector('.ad-showing video');" +
-                "if(v){if(!s)s={v:v,m:v.muted,r:v.playbackRate};v.muted=true;v.playbackRate=16;" +
-                "var b=document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');if(b)b.click()}" +
-                "else if(s){s.v.muted=s.m;s.v.playbackRate=s.r;s=null}},300)})()"
+        internal fun styleScript(vararg sheets: String): String =
+            "(function(){var h=document.head||document.documentElement;" +
+                "function add(c){var s=document.createElement('style');s.setAttribute('" + AD_STYLE_ATTRIBUTE + "','ad');" +
+                "s.textContent=c;h.appendChild(s)}" +
+                sheets.joinToString("") { "add('$it');" } + "})()"
+        /** Injected before the document parses so slots never flash into view. */
+        private val COSMETIC_SCRIPT = styleScript(COSMETIC_CSS)
         /**
          * Sets this frame's media to the posted speed, or seeks its started videos by the posted seconds,
          * and passes the message on to its own child frames.

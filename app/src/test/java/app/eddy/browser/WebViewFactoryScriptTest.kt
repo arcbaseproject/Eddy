@@ -1,6 +1,7 @@
 package app.eddy.browser
 
 import app.eddy.browser.browser.WebViewFactory
+import app.eddy.browser.browser.sites.YouTubeAds
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,7 +11,7 @@ import org.junit.Test
  * still there; the real proof is the instrumented [YouTubeShortsAdTest].
  */
 class WebViewFactoryScriptTest {
-    private val script = WebViewFactory.YOUTUBE_SCRIPT
+    private val script = YouTubeAds.SCRIPT
 
     @Test fun pruneCoversTheReelSequenceAndThePreRollFields() {
         assertTrue("the reel feed prune is missing", script.contains("reelWatchEndpoint"))
@@ -32,4 +33,28 @@ class WebViewFactoryScriptTest {
         assertFalse("an observer belongs to the timer plan, not here", script.contains("MutationObserver"))
     }
 
+    @Test fun hasSelectorLivesOutsideTheBaseStylesheet() {
+        val hasCss = YouTubeAds.CSS
+        assertTrue("the Shorts ad slot rule is missing", hasCss.contains(":has("))
+        assertTrue("the rule no longer targets the Shorts ad slot", hasCss.startsWith("#shorts-inner-container"))
+        assertFalse(
+            "a :has() selector in the base sheet would switch off all ad hiding on WebViews without :has()",
+            WebViewFactory.COSMETIC_CSS.contains(":has("),
+        )
+    }
+
+    @Test fun everyInjectedSheetGetsItsOwnMarkedNode() {
+        val composed = WebViewFactory.styleScript(WebViewFactory.COSMETIC_CSS, YouTubeAds.CSS)
+        assertTrue("the generic sheet is not injected", composed.contains("add('" + WebViewFactory.COSMETIC_CSS + "')"))
+        assertTrue("the site sheet is not injected", composed.contains("add('" + YouTubeAds.CSS + "')"))
+        assertTrue("the injected nodes are not marked", composed.contains(WebViewFactory.AD_STYLE_ATTRIBUTE))
+    }
+
+    @Test fun theStyleMarkerStripsTheInjectedNodeOnly() {
+        val site = "<style>body{color:red}</style>"
+        val ours = "<style ${WebViewFactory.AD_STYLE_ATTRIBUTE}=\"ad\">.ad{display:none}</style>"
+        val stripped = (site + ours).replace(WebViewFactory.AD_STYLE_NODE, "")
+        assertFalse("the injected styles survived the strip", stripped.contains("display:none"))
+        assertTrue("the site's own styles were removed too", stripped.contains("body{color:red}"))
+    }
 }

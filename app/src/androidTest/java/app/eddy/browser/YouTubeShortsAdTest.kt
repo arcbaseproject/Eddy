@@ -4,7 +4,7 @@ import android.webkit.WebView
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import app.eddy.browser.browser.WebViewFactory
+import app.eddy.browser.browser.sites.YouTubeAds
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -29,6 +29,11 @@ class YouTubeShortsAdTest {
     private lateinit var fixture: HttpFixture
     private var view: WebView? = null
 
+    private val shortsPath = "/shorts.html"
+    private val sequencePath = "/youtubei/v1/reel/reel_watch_sequence"
+    private val rootPath = "/reel/root-entries"
+    private val playerPath = "/player"
+
     /** The reel sequence as the site sends it: one promoted entry, then a real one. */
     private val entries = """{"command":{"reelWatchEndpoint":{"videoId":"v1","adClientParams":{"isAd":true}}}},""" +
         """{"command":{"reelWatchEndpoint":{"videoId":"v2"}}}"""
@@ -48,9 +53,9 @@ class YouTubeShortsAdTest {
         window.__done = false;
         (async function() {
           var out = {};
-          var sequence = await fetch('/youtubei/v1/reel/reel_watch_sequence'); out.sequence = await sequence.json();
-          var root = await fetch('/reel/root-entries'); out.rootEntries = await root.json();
-          var player = await fetch('/player'); out.player = await player.json();
+          var sequence = await fetch('$sequencePath'); out.sequence = await sequence.json();
+          var root = await fetch('$rootPath'); out.rootEntries = await root.json();
+          var player = await fetch('$playerPath'); out.player = await player.json();
           out.parsed = JSON.parse('{"entries":[$entries]}');
           window.__result = JSON.stringify(out);
           window.__done = true;
@@ -58,10 +63,10 @@ class YouTubeShortsAdTest {
         </script>
     """.trimIndent()
     private val pages = mapOf(
-        "/shorts.html" to HttpFixture.Page(shortsPage),
-        "/youtubei/v1/reel/reel_watch_sequence" to HttpFixture.Page(reelSequence, "application/json"),
-        "/reel/root-entries" to HttpFixture.Page(rootEntries, "application/json"),
-        "/player" to HttpFixture.Page(playerResponse, "application/json"),
+        shortsPath to HttpFixture.Page(shortsPage),
+        sequencePath to HttpFixture.Page.json(reelSequence),
+        rootPath to HttpFixture.Page.json(rootEntries),
+        playerPath to HttpFixture.Page.json(playerResponse),
     )
 
     @Before fun start() {
@@ -115,7 +120,7 @@ class YouTubeShortsAdTest {
             web = WebView(instrumentation.targetContext)
             web.settings.javaScriptEnabled = true
             // A loopback origin carries a port, which is not an accepted match pattern; "*" keeps the fixture simple.
-            WebViewCompat.addDocumentStartJavaScript(web, WebViewFactory.YOUTUBE_SCRIPT, setOf("*"))
+            WebViewCompat.addDocumentStartJavaScript(web, YouTubeAds.SCRIPT, setOf("*"))
             web.loadUrl(fixture.origin + "/shorts.html")
         }
         view = web

@@ -10,7 +10,12 @@ import java.util.concurrent.Executors
  */
 class HttpFixture(tls: Boolean = false, private val routes: Map<String, Page> = emptyMap()) : AutoCloseable {
     /** An extra loopback page: the exact body plus the content type it is served with. */
-    class Page(val body: String, val contentType: String = "text/html")
+    class Page(val body: String, val contentType: String = "text/html") {
+        companion object {
+            /** A page the site would serve as JSON. */
+            fun json(body: String) = Page(body, "application/json")
+        }
+    }
     val downloadRedirects = java.util.concurrent.atomic.AtomicInteger()
     private val socket = if (tls) {
         val store = java.security.KeyStore.getInstance("PKCS12")
