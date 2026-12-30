@@ -17,6 +17,8 @@ class HttpFixture(tls: Boolean = false, private val routes: Map<String, Page> = 
         }
     }
     val downloadRedirects = java.util.concurrent.atomic.AtomicInteger()
+    /** Extra HTML pages by path, for tests that need their own markup; the fixed paths below stay unchanged. */
+    val routes = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val socket = if (tls) {
         val store = java.security.KeyStore.getInstance("PKCS12")
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets.open("audit-test-only.p12").use {
@@ -103,14 +105,14 @@ class HttpFixture(tls: Boolean = false, private val routes: Map<String, Page> = 
                                 "${disposition}Content-Length: ${pdf.size}\r\nConnection: close\r\n\r\n").toByteArray() + pdf)
                             return@use
                         }
-                        val body = when (path.substringBefore('?')) {
+                        val body = (routes[path.substringBefore('?')] ?: when (path.substringBefore('?')) {
                             "/a" -> "<title>A</title><a id='next' href='/b'>Next</a><input id='text'><input id='upload' type='file'><button id='popup' onclick=\"window.open('/b')\">Popup</button>"
                             "/b" -> "<title>B</title><a href='/a'>First</a>"
                             "/post" -> "<title>${request.first()}</title>"
                             "/form" -> "<title>Form</title><form method='post' action='/post'><input name='q' value='hello'><button>Send</button></form>"
                             "/download" -> "audit-download"
                             else -> "<title>Fixture</title>ok"
-                        }.toByteArray()
+                        }).toByteArray()
                         val response = when (path) {
                             "/download.php" -> "HTTP/1.1 302 Found\r\nLocation: /report.txt\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                             "/report.txt" -> "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n"

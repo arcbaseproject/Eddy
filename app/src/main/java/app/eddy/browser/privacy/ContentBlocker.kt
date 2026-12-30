@@ -34,6 +34,8 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
         val cosmetic: CosmeticIndex = CosmeticIndex.Empty)
 
     @Volatile private var rules = Rules(emptySet(), emptySet())
+    /** Bumped whenever [rules] is replaced; see [cosmeticGeneration]. */
+    @Volatile private var generation = 0
     private val firstLoad = CountDownLatch(1)
     private val mutex = Mutex()
     private val cacheDir = File(context.filesDir, "filters").apply { mkdirs() }
@@ -137,6 +139,7 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
             }
         }
         rules = Rules(ads, trackers, NetworkRules(adUrls), NetworkRules(trackerUrls), CosmeticIndex.build(cosmetic))
+        generation++
         _ruleCount.value = ads.size + trackers.size
     }
 
@@ -170,17 +173,18 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
     /**
      * Element-hiding CSS for [host], or null when no rule applies. Injected before the page renders, so it
      * never waits for the network-blocking decision of a single request.
+     *
+     * Deliberately does not wait for the first load: this is read on the main thread while a navigation
+     * starts, where the multi-second parse of the downloaded lists would freeze the UI. [cosmeticGeneration]
+     * tells the caller when an earlier answer has gone stale.
      */
-    fun cosmeticCss(host: String): String? {
-        awaitFirstLoad()
-        return rules.cosmetic.css(host)
-    }
+    fun cosmeticCss(host: String): String? = rules.cosmetic.css(host)
 
     /** The `:has()` part of the same rules, for its own style node. */
-    fun cosmeticCssHas(host: String): String? {
-        awaitFirstLoad()
-        return rules.cosmetic.cssHas(host)
-    }
+    fun cosmeticCssHas(host: String): String? = rules.cosmetic.cssHas(host)
+
+    /** Changes with every new rule set, so a tab can re-register its site CSS after a list update. */
+    fun cosmeticGeneration(): Int = generation
 
     private fun fileId(list: FilterList) = list.id.filter { it.isLetterOrDigit() || it == '-' }
 

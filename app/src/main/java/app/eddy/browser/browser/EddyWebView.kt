@@ -20,8 +20,18 @@ class EddyWebView(private val ctx: MutableContextWrapper) : WebView(ctx) {
     var onPullRelease: ((triggered: Boolean) -> Unit)? = null
     var dntScript: ScriptHandler? = null
     var desktopScript: ScriptHandler? = null
+    /** The built-in stylesheet and the YouTube script; both are host-independent and registered once. */
     var cosmeticScript: ScriptHandler? = null
     var youtubeScript: ScriptHandler? = null
+    /** Element hiding from the filter lists for [cosmeticKey]. */
+    var cosmeticSiteScript: ScriptHandler? = null
+    /**
+     * Only the `:has()` rules, in a node of their own, so a selector this WebView cannot parse never shares
+     * a style element with the hundreds of rules that work.
+     */
+    var cosmeticHasScript: ScriptHandler? = null
+    /** Host and rule generation [cosmeticSiteScript] was registered for; null while nothing is registered. */
+    var cosmeticKey: String? = null
     var incognito = false
     /** Uptime of the last tap or key press, the native side of "user activation" for bridges a page could call directly. */
     var lastInteraction = 0L
