@@ -228,8 +228,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         if (active && view.cosmeticScript == null) {
             view.cosmeticScript = WebViewCompat.addDocumentStartJavaScript(view, COSMETIC_SCRIPT, setOf("*"))
-            // The site's own sheet rides along with its script, so neither reaches any other origin.
-            view.youtubeScript = WebViewCompat.addDocumentStartJavaScript(view, YOUTUBE_SCRIPT, YouTubeAds.ORIGINS)
+            view.youtubeScript = WebViewCompat.addDocumentStartJavaScript(view, YouTubeAds.SCRIPT, YouTubeAds.ORIGINS)
         } else if (!active) {
             view.cosmeticScript?.remove()
             view.cosmeticScript = null
@@ -386,28 +385,10 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
                 "iframe[src*=\"amazon-adsystem.com\"],.ad-slot,.ad-banner,.ad-container,.ad-wrapper,.ad-placeholder," +
                 ".adsbox,.advertisement,.advert-container,.sponsored-ad,.banner-ads,[data-ad-slot],[data-ad-client]," +
                 "[aria-label=\"advertisement\" i]{display:none!important}"
-        /** Marks the style nodes [styleScript] adds, so the page-source view can tell them from the site's. */
-        internal const val AD_STYLE_ATTRIBUTE = "data-eddy"
-        /** Matches one marked style node whatever the WebView did to its serialisation. */
-        internal val AD_STYLE_NODE = Regex("<style $AD_STYLE_ATTRIBUTE=\"ad\">.*?</style>", RegexOption.DOT_MATCHES_ALL)
-        /**
-         * Adds one style node per sheet, marked so the page-source view can strip Eddy's styles again.
-         * Each sheet gets its own node: a selector the WebView does not understand invalidates its whole
-         * selector list, and that must not take the other sheets with it.
-         */
-        internal fun styleScript(vararg sheets: String): String =
-            "(function(){var h=document.head||document.documentElement;" +
-                "function add(c){var s=document.createElement('style');s.setAttribute('" + AD_STYLE_ATTRIBUTE + "','ad');" +
-                "s.textContent=c;h.appendChild(s)}" +
-                sheets.joinToString("") { "add('$it');" } + "})()"
         /** Injected before the document parses so slots never flash into view. */
-        private val COSMETIC_SCRIPT = styleScript(COSMETIC_CSS)
-        /**
-         * Everything injected on YouTube's origins: the site's ad-slot sheet and its response filter.
-         * The sheet is a statement of its own, so the semicolon is required: without it the filter would
-         * be parsed as a call on the sheet's return value, throw, and never install its hooks.
-         */
-        internal val YOUTUBE_SCRIPT = styleScript(YouTubeAds.CSS) + ";" + YouTubeAds.SCRIPT
+        private const val COSMETIC_SCRIPT =
+            "(function(){var s=document.createElement('style');s.textContent='" + COSMETIC_CSS + "';" +
+                "(document.head||document.documentElement).appendChild(s)})()"
         /**
          * Sets this frame's media to the posted speed, or seeks its started videos by the posted seconds,
          * and passes the message on to its own child frames.

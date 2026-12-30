@@ -10,14 +10,6 @@ internal object YouTubeAds {
     val ORIGINS = setOf("https://*.youtube.com", "https://www.youtube-nocookie.com")
 
     /**
-     * The ad slot inside a Shorts reel item. A `:has()` selector needs a style node of its own: a
-     * selector the WebView does not understand invalidates the whole selector list, so mixing it into
-     * the generic sheet would switch off all ad hiding on WebViews without `:has()`. Source: EasyList.
-     */
-    const val CSS =
-        "#shorts-inner-container > .ytd-shorts:has(> .ytd-reel-video-renderer > ytd-ad-slot-renderer){display:none!important}"
-
-    /**
      * YouTube streams ads from the same hosts as videos, so request blocking cannot catch them. This strips
      * the ad fields from player responses before the player reads them, and drops promoted entries from the
      * reel (Shorts) feed the way uBlock Origin's json-prune rules do. The whole entry goes, not only
@@ -30,7 +22,7 @@ internal object YouTubeAds {
         "(function(){var K=['adPlacements','adSlots','playerAds'];" +
             "function e(o){var a=o.entries;if(!a||!a.length||!a.splice)return;" +
             "for(var j=a.length-1;j>=0;j--){var c=a[j]&&a[j].command&&a[j].command.reelWatchEndpoint;" +
-            "if(c&&c.adClientParams)a.splice(j,1)}}" +
+            "if(c&&c.adClientParams&&c.adClientParams.isAd)a.splice(j,1)}}" +
             "function p(o){if(!o||typeof o!='object')return o;" +
             "for(var i=0;i<K.length;i++)delete o[K[i]];" +
             "if(o.playerResponse)p(o.playerResponse);e(o);" +

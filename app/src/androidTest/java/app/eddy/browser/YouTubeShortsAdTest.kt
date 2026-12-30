@@ -4,7 +4,7 @@ import android.webkit.WebView
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import app.eddy.browser.browser.WebViewFactory
+import app.eddy.browser.browser.sites.YouTubeAds
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -34,9 +34,10 @@ class YouTubeShortsAdTest {
     private val rootPath = "/reel/root-entries"
     private val playerPath = "/player"
 
-    /** The reel sequence as the site sends it: one promoted entry, then a real one. */
+    /** The reel sequence as the site sends it: one promoted entry, then two real ones, one of them marked as not an ad. */
     private val entries = """{"command":{"reelWatchEndpoint":{"videoId":"v1","adClientParams":{"isAd":true}}}},""" +
-        """{"command":{"reelWatchEndpoint":{"videoId":"v2"}}}"""
+        """{"command":{"reelWatchEndpoint":{"videoId":"v2"}}},""" +
+        """{"command":{"reelWatchEndpoint":{"videoId":"v3","adClientParams":{"isAd":false}}}}"""
     private val reelSequence = """{"reelWatchSequenceResponse":{"entries":[$entries]}}"""
     /** The same marker at the document root, the shape uBlock Origin's json-prune rule names. */
     private val rootEntries = """{"entries":[$entries]}"""
@@ -82,25 +83,19 @@ class YouTubeShortsAdTest {
     @Test fun reelSequenceResponseDropsTheAdEntry() = withScriptPage { page ->
         val sequence = page.getJSONObject("sequence")
         val entries = sequence.getJSONObject("reelWatchSequenceResponse").getJSONArray("entries")
-        assertEquals("only the real short is left", 1, entries.length())
-        assertEquals("v2", endpoint(entries, 0).getString("videoId"))
-        assertFalse("the promoted entry left a marker behind", sequence.toString().contains("adClientParams"))
+        assertOnlyRealShorts(entries)
     }
 
     @Test fun rootEntriesDropTheAdEntry() = withScriptPage { page ->
         val root = page.getJSONObject("rootEntries")
         val entries = root.getJSONArray("entries")
-        assertEquals("only the real short is left", 1, entries.length())
-        assertEquals("v2", endpoint(entries, 0).getString("videoId"))
-        assertFalse("the promoted entry left a marker behind", root.toString().contains("adClientParams"))
+        assertOnlyRealShorts(entries)
     }
 
     @Test fun jsonParsePathDropsTheEntryLikeTheFetchPath() = withScriptPage { page ->
         val parsed = page.getJSONObject("parsed")
         val entries = parsed.getJSONArray("entries")
-        assertEquals("only the real short is left", 1, entries.length())
-        assertEquals("v2", endpoint(entries, 0).getString("videoId"))
-        assertFalse("the promoted entry left a marker behind", parsed.toString().contains("adClientParams"))
+        assertOnlyRealShorts(entries)
     }
 
     @Test fun playerResponseKeepsItsForeignKeys() = withScriptPage { page ->
@@ -111,6 +106,9 @@ class YouTubeShortsAdTest {
         assertEquals("abc", player.getJSONObject("videoDetails").getString("videoId"))
     }
 
+    private fun assertOnlyRealShorts(entries: JSONArray) =
+        assertEquals(listOf("v2", "v3"), List(entries.length()) { endpoint(entries, it).getString("videoId") })
+
     private fun endpoint(entries: JSONArray, index: Int): JSONObject =
         entries.getJSONObject(index).getJSONObject("command").getJSONObject("reelWatchEndpoint")
 
@@ -119,9 +117,8 @@ class YouTubeShortsAdTest {
         instrumentation.runOnMainSync {
             web = WebView(instrumentation.targetContext)
             web.settings.javaScriptEnabled = true
-            // The registered source, not the bare filter: a broken composition has to fail here too.
             // A loopback origin carries a port, which is not an accepted match pattern; "*" keeps the fixture simple.
-            WebViewCompat.addDocumentStartJavaScript(web, WebViewFactory.YOUTUBE_SCRIPT, setOf("*"))
+            WebViewCompat.addDocumentStartJavaScript(web, YouTubeAds.SCRIPT, setOf("*"))
             web.loadUrl(fixture.origin + "/shorts.html")
         }
         view = web
