@@ -1,0 +1,1 @@
+* Los Shorts promocionados ya no aparecen en el feed de Shorts de YouTube cuando el bloqueo está activado.

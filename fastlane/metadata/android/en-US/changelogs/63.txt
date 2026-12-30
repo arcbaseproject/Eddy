@@ -1,0 +1,1 @@
+* Promoted Shorts no longer appear in the YouTube Shorts feed when blocking is on.

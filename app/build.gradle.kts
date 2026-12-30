@@ -17,8 +17,8 @@ android {
         applicationId = "app.eddy.browser"
         minSdk = 29
         targetSdk = 37
-        versionCode = 62
-        versionName = "0.6.52-beta"
+        versionCode = 63
+        versionName = "0.6.53-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -51,7 +51,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    // F-Droid rejects the encrypted Google dependency blob AGP adds to the APK signing block.
+    // Leaves out the encrypted dependency blob AGP adds to the APK signing block; only Google can read it.
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
