@@ -31,7 +31,7 @@ internal class CosmeticIndex(private val byDomain: Map<String, List<CosmeticRule
                     selectors.getOrPut(domain) { LinkedHashSet() }.add(CosmeticRules.Entry(rule.selector, rule.exception))
                 }
             }
-            return CosmeticIndex(selectors.mapValues { it.value.toList() })
+            return index(selectors)
         }
 
         /** Union of several parsed sets: the same list may reach us twice, and a domain may gain entries. */
@@ -43,8 +43,11 @@ internal class CosmeticIndex(private val byDomain: Map<String, List<CosmeticRule
                     set.entries(domain)?.let { target.addAll(it) }
                 }
             }
-            if (selectors.isEmpty()) return Empty
-            return CosmeticIndex(selectors.mapValues { it.value.toList() })
+            return index(selectors)
         }
+
+        /** Both builders end the same way: the sets become read-only lists, an empty map is [Empty]. */
+        private fun index(selectors: Map<String, LinkedHashSet<CosmeticRules.Entry>>): CosmeticIndex =
+            if (selectors.isEmpty()) Empty else CosmeticIndex(selectors.mapValues { it.value.toList() })
     }
 }
