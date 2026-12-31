@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.BufferedReader
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -163,16 +164,10 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
         conn.setRequestProperty("Accept-Encoding", "gzip")
         try {
             check(conn.responseCode == 200) { "HTTP ${conn.responseCode}" }
+            // Compressed length when the server sends gzip, -1 when it does not say; the read below enforces it.
+            check(conn.contentLengthLong <= MAX_LIST_BYTES) { "declared size ${conn.contentLengthLong}" }
             val raw = if (conn.contentEncoding == "gzip") GZIPInputStream(conn.inputStream) else conn.inputStream
-            val domains = LinkedHashSet<String>()
-            raw.bufferedReader().useLines { lines ->
-                lines.forEach { line ->
-                    val trimmed = line.trim()
-                    val domain = parseLine(trimmed)
-                    if (domain != null) domains.add(domain)
-                    else if (NetworkRule.parse(trimmed) != null) domains.add(trimmed)
-                }
-            }
+            val domains = readDomains(raw.bufferedReader())
             check(domains.isNotEmpty()) { "empty list" }
             val tmp = File(cacheDir, cacheFile(list).name + ".tmp")
             tmp.bufferedWriter().use { w -> domains.forEach { w.write(it); w.newLine() } }
@@ -184,6 +179,10 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
 
     companion object {
         const val ASSET_PREFIX = "asset://"
+
+        /** No real list comes near this; the largest one Eddy ships is about 1.2 MB. Anything past it is broken or hostile. */
+        internal const val MAX_LIST_BYTES = 8L * 1024 * 1024
+
         private const val FIRST_LOAD_TIMEOUT_S = 20L
         private const val BLOCKED = "blocked"
         private const val STRIPPED = "stripped"
@@ -225,6 +224,27 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
                 label.isNotEmpty() && label.first() != '-' && label.last() != '-' &&
                     label.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
             }
+
+        /**
+         * Keeps the domains and `||domain^` rules a downloaded list offers and drops what Eddy cannot use.
+         * Reading stops with an [IllegalStateException] past [maxBytes], counting characters: the lists are ASCII,
+         * so character count and byte count are the same, and a runaway download cannot fill memory.
+         */
+        internal fun readDomains(reader: BufferedReader, maxBytes: Long = MAX_LIST_BYTES): LinkedHashSet<String> {
+            val domains = LinkedHashSet<String>()
+            var bytes = 0L
+            reader.useLines { lines ->
+                lines.forEach { line ->
+                    bytes += line.length + 1
+                    check(bytes <= maxBytes) { "list exceeds $maxBytes bytes" }
+                    val trimmed = line.trim()
+                    val domain = parseLine(trimmed)
+                    if (domain != null) domains.add(domain)
+                    else if (NetworkRule.parse(trimmed) != null) domains.add(trimmed)
+                }
+            }
+            return domains
+        }
 
         /** Same-site requests are never blocked so a blocked vendor's own website keeps working. */
         fun isThirdParty(requestHost: String, pageHost: String) =
