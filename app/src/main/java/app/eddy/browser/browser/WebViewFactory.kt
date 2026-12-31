@@ -223,7 +223,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
     }
 
     /**
-     * Request blocking removes the ad but leaves its empty slot behind; this hides the slot too. The generic
+     * Request blocking removes the ad but leaves its empty slot behind; this hides the slot too. The built-in
      * stylesheet is host-independent and stays registered while blocking is on; the site's own rules from the
      * filter lists are swapped whenever the host or the loaded rule set changes.
      *

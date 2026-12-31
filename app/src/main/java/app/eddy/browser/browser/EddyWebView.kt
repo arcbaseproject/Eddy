@@ -32,9 +32,6 @@ class EddyWebView(private val ctx: MutableContextWrapper) : WebView(ctx) {
     var cosmeticHasScript: ScriptHandler? = null
     /** Host and rule generation [cosmeticSiteScript] was registered for; null while nothing is registered. */
     var cosmeticKey: String? = null
-    /** Token collector for the generic rules; registered together with the message listener it answers to. */
-    var genericScript: ScriptHandler? = null
-    var cosmeticBridge = false
     var incognito = false
     /** Uptime of the last tap or key press, the native side of "user activation" for bridges a page could call directly. */
     var lastInteraction = 0L
