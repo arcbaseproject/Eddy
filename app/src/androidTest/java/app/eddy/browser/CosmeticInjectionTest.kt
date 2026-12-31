@@ -38,7 +38,7 @@ class CosmeticInjectionTest {
 
     @Before fun setUp() {
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
-        fixture = HttpFixture().also { it.routes["/ads"] = page }
+        fixture = HttpFixture(routes = mapOf("/ads" to HttpFixture.Page(page)))
     }
 
     @After fun tearDown() {
