@@ -1,0 +1,1 @@
+* Si tu dispositivo está en un idioma como español, alemán, francés o chino, Eddy ahora añade la lista de bloqueo de anuncios de ese idioma. Puedes desactivarla en los ajustes de listas de filtros.

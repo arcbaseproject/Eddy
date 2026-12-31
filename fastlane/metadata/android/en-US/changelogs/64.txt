@@ -1,0 +1,1 @@
+* If your device is set to a language such as Spanish, German, French or Chinese, Eddy now adds the ad-blocking list made for it. You can turn it off in the filter list settings.
