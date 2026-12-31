@@ -247,7 +247,7 @@ class SettingsStore(private val context: Context) {
         this[K.adBlock] = s.adBlock
         this[K.trackers] = s.trackerProtection
         this[K.filterLists] = encodeFilterLists(s.filterLists)
-        this[K.filterDefaultsSeen] = DefaultFilterLists.map { it.id }.toSet()
+        this[K.filterDefaultsSeen] = seenDefaults(this[K.filterDefaultsSeen])
         this[K.filterUpdated] = s.filterListsUpdatedAt
         this[K.cookies] = s.cookieMode.name
         this[K.js] = s.javascript
@@ -476,11 +476,27 @@ class SettingsStore(private val context: Context) {
                 val o = arr.getJSONObject(it)
                 FilterList(o.getString("id"), o.getString("n"), o.getString("u"), o.optBoolean("e", true), o.optBoolean("b"), o.optBoolean("t"))
             }
-            // Lists shipped after the user's settings were written are added, keeping their default state. Older
-            // settings have no record, but their decoder already re-added every default, so all count as seen.
-            val known = seen ?: DefaultFilterLists.map { it.id }.toSet()
-            saved + DefaultFilterLists.filter { d -> d.id !in known && saved.none { it.id == d.id || it.url == d.url } }
+            mergeDefaults(saved, seen)
         }.getOrDefault(DefaultFilterLists)
+
+        /**
+         * Lists shipped after the user's settings were written are added, keeping their default state. Older settings
+         * have no record, but their decoder already re-added every default, so all count as seen.
+         */
+        internal fun mergeDefaults(
+            saved: List<FilterList>, seen: Set<String>?, defaults: List<FilterList> = DefaultFilterLists,
+        ): List<FilterList> {
+            val known = seen ?: defaults.map { it.id }.toSet()
+            return saved + defaults.filter { d -> d.id !in known && saved.none { it.id == d.id || it.url == d.url } }
+        }
+
+        /**
+         * The record only grows. Every write stores the defaults of the current language, so replacing the record
+         * would forget a list the user removed and the decoder would add it back after a language change.
+         */
+        internal fun seenDefaults(
+            previous: Set<String>?, defaults: List<FilterList> = DefaultFilterLists,
+        ): Set<String> = previous.orEmpty() + defaults.map { it.id }
 
         internal fun encodeDataTypes(types: Set<DataType>): String =
             DataType.entries.filter { it in types && it != DataType.PASSWORDS }.joinToString(",") { it.name }
