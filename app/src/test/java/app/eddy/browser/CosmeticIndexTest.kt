@@ -58,13 +58,27 @@ class CosmeticIndexTest {
         assertNull(index.css("golem.de"))
     }
 
-    @Test fun countsSelectors() {
-        assertEquals(3, index("golem.de##.a", "golem.de#@#.b", "a.com,b.com##.c").size)
+    @Test fun countsStoredEntries() {
+        // One entry per domain and selector, un-hiding entries included: that is what the file stores.
+        assertEquals(4, index("golem.de##.a", "golem.de#@#.b", "a.com,b.com##.c").size)
     }
 
-    @Test fun keepsEverySelectorInOneStyleText() {
-        val css = index("golem.de##.a", "golem.de##.b").css("golem.de")!!
+    @Test fun keepsEverySelectorInOneStyleText() {        val css = index("golem.de##.a", "golem.de##.b").css("golem.de")!!
         assertNotNull(css)
         assertEquals(".a{display:none!important}\n.b{display:none!important}", css)
+    }
+}
+
+class CosmeticMergeTest {
+    private fun index(vararg lines: String) = CosmeticIndex.build(lines.map { CosmeticRule.parse(it)!! })
+
+    @Test fun mergesTwoListsIntoOneSet() {
+        // A list update merges the segments of the enabled lists; the same domain may gain a selector.
+        val first = index("golem.de##.a", "other.de##.x")
+        val second = index("golem.de##.b", "golem.de#@#.x")
+        val merged = CosmeticIndex.merge(listOf(first, second))
+        assertEquals(".a{display:none!important}\n.b{display:none!important}", merged.css("golem.de"))
+        assertEquals(".x{display:none!important}", merged.css("other.de"))
+        assertEquals(0, CosmeticIndex.merge(emptyList()).size)
     }
 }

@@ -1,46 +1,22 @@
 package app.eddy.browser.privacy
 
 /**
- * Element-hiding selectors indexed by the domain they were written for.
+ * Element hiding while the lists are being parsed: a map from domain to the entries written for it.
  *
- * Lookups walk the host's parent domains the same way the domain blocker does, so a rule for `golem.de`
- * also applies to `www.golem.de`. Exceptions (`#@#`) are subtracted along the same chain, which is how
- * the lists un-hide a slot a broader rule covers.
+ * This is the form the merge of several lists needs, because a merge has to see every domain. The rule set
+ * that a cold start loads does not use it: [CosmeticStore] reads the same grouping from the compiled file
+ * without turning 28 000 rules into objects nobody asked for.
  */
-internal class CosmeticIndex(
-    private val byDomain: Map<String, List<String>>,
-    private val exceptions: Map<String, Set<String>>,
-) {
-    /** Number of indexed selectors, for diagnostics only. */
-    val size: Int = byDomain.values.sumOf { it.size }
+internal class CosmeticIndex(private val byDomain: Map<String, List<CosmeticRules.Entry>>) : CosmeticRules() {
 
-    /** Selectors for [host] as one CSS text, or null when nothing applies. */
-    fun css(host: String): String? = build(host, has = false)
+    override val size: Int = byDomain.values.sumOf { it.size }
 
-    /**
-     * The same for `:has()` selectors only. They get their own style node: a WebView that does not know
-     * `:has()` throws away the whole selector list it appears in, which would take the plain rules with it.
-     */
-    fun cssHas(host: String): String? = build(host, has = true)
+    override fun forEachDomain(action: (String) -> Unit) = byDomain.keys.sorted().forEach(action)
 
-    private fun build(host: String, has: Boolean): String? {
-        if (host.isEmpty() || byDomain.isEmpty()) return null
-        val excepted = HashSet<String>()
-        forEachParentDomain(host) { domain -> exceptions[domain]?.let { excepted.addAll(it) } }
-        val selected = LinkedHashSet<String>()
-        forEachParentDomain(host) { domain ->
-            byDomain[domain]?.forEach { selector ->
-                if (selector !in excepted && selector.contains(HAS) == has) selected.add(selector)
-            }
-        }
-        return selected.takeIf { it.isNotEmpty() }?.joinToString("\n") { it + HIDE }
-    }
+    override fun entries(domain: String): List<CosmeticRules.Entry>? = byDomain[domain]
 
     companion object {
-        private const val HAS = ":has("
-        private const val HIDE = "{display:none!important}"
-
-        val Empty = CosmeticIndex(emptyMap(), emptyMap())
+        val Empty = CosmeticIndex(emptyMap())
 
         /**
          * Rules without a domain stay out: a few thousand selectors on every page would blow the payload
@@ -48,39 +24,27 @@ internal class CosmeticIndex(
          * the lists do not know: 0 of 65 empty slots closed, one added).
          */
         fun build(rules: Iterable<CosmeticRule>): CosmeticIndex {
-            val selectors = HashMap<String, MutableList<String>>()
-            val seen = HashMap<String, MutableSet<String>>()
-            val excepted = HashMap<String, MutableSet<String>>()
+            val selectors: HashMap<String, LinkedHashSet<CosmeticRules.Entry>> = HashMap()
             for (rule in rules) {
                 if (rule.domains.isEmpty()) continue
                 for (domain in rule.domains) {
-                    if (rule.exception) {
-                        excepted.getOrPut(domain) { HashSet() }.add(rule.selector)
-                    } else if (seen.getOrPut(domain) { HashSet() }.add(rule.selector)) {
-                        selectors.getOrPut(domain) { ArrayList() }.add(rule.selector)
-                    }
+                    selectors.getOrPut(domain) { LinkedHashSet() }.add(CosmeticRules.Entry(rule.selector, rule.exception))
                 }
             }
-            return CosmeticIndex(selectors, excepted)
+            return CosmeticIndex(selectors.mapValues { it.value.toList() })
         }
-    }
-}
 
-/**
- * Visits [host] and every parent domain down to the last two labels: a rule for `golem.de` also covers
- * `www.golem.de`, the same way the domain blocker reads the lists.
- */
-internal inline fun forEachParentDomain(host: String, action: (String) -> Unit) {
-    var h = host.lowercase()
-    while (true) {
-        action(h)
-        val dot = h.indexOf('.')
-        if (dot < 0) return
-        val rest = h.substring(dot + 1)
-        if (!rest.contains('.')) {
-            action(rest)
-            return
+        /** Union of several parsed sets: the same list may reach us twice, and a domain may gain entries. */
+        fun merge(sets: Iterable<CosmeticRules>): CosmeticIndex {
+            val selectors = HashMap<String, LinkedHashSet<CosmeticRules.Entry>>()
+            for (set in sets) {
+                set.forEachDomain { domain ->
+                    val target = selectors.getOrPut(domain) { LinkedHashSet() }
+                    set.entries(domain)?.let { target.addAll(it) }
+                }
+            }
+            if (selectors.isEmpty()) return Empty
+            return CosmeticIndex(selectors.mapValues { it.value.toList() })
         }
-        h = rest
     }
 }

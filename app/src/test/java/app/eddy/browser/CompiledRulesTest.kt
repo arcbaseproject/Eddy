@@ -1,6 +1,7 @@
 package app.eddy.browser
 
 import app.eddy.browser.privacy.CompiledRules
+import app.eddy.browser.privacy.CosmeticIndex
 import app.eddy.browser.privacy.CosmeticRule
 import app.eddy.browser.privacy.DomainSet
 import org.junit.Assert.assertEquals
@@ -16,14 +17,17 @@ class CompiledRulesTest {
 
     private fun write(file: File, stamp: Long = 7L) = CompiledRules.write(
         file, stamp,
+        listIds = listOf("easylist", "easyprivacy"),
         ads = DomainSet.build(listOf("ads.example.com", "doubleclick.net")),
         trackers = DomainSet.build(listOf("tracker.example.org")),
         adUrls = listOf("||ads.example.com/x.js"),
         trackerUrls = listOf("||track.example.org^"),
-        cosmetic = listOf(
-            CosmeticRule(listOf("example.com", "www.example.com"), ".ad-slot", false),
-            CosmeticRule(emptyList(), "#banner", false),
-            CosmeticRule(listOf("example.com"), ".kept", true),
+        cosmetic = CosmeticIndex.build(
+            listOf(
+                CosmeticRule(listOf("example.com", "www.example.com"), ".ad-slot", false),
+                CosmeticRule(emptyList(), "#banner", false),
+                CosmeticRule(listOf("example.com"), ".kept", true),
+            ),
         ),
     )
 
@@ -33,19 +37,27 @@ class CompiledRulesTest {
         val snapshot = CompiledRules.read(file, 7L)
         assertNotNull(snapshot)
         snapshot!!
+        assertEquals(listOf("easylist", "easyprivacy"), snapshot.listIds)
         assertEquals(listOf("ads.example.com", "doubleclick.net"), snapshot.ads.toList())
         assertEquals(listOf("tracker.example.org"), snapshot.trackers.toList())
         assertEquals(listOf("||ads.example.com/x.js"), snapshot.adUrls)
         assertEquals(listOf("||track.example.org^"), snapshot.trackerUrls)
+        // Two domains, three entries: ".ad-slot" is written for both of them.
         assertEquals(3, snapshot.cosmetic.size)
-        assertEquals(listOf("example.com", "www.example.com"), snapshot.cosmetic[0].domains)
-        assertEquals(".ad-slot", snapshot.cosmetic[0].selector)
-        assertFalse(snapshot.cosmetic[0].exception)
-        assertTrue(snapshot.cosmetic[1].domains.isEmpty())
-        assertEquals("#banner", snapshot.cosmetic[1].selector)
-        assertEquals(".kept", snapshot.cosmetic[2].selector)
-        // Only the un-hiding form flips, so a lost flag would hide what the list un-hides.
-        assertTrue(snapshot.cosmetic[2].exception)
+        assertEquals(".ad-slot{display:none!important}", snapshot.cosmetic.css("example.com"))
+        assertEquals(".ad-slot{display:none!important}", snapshot.cosmetic.css("www.example.com"))
+        // The un-hiding form flips, so a lost flag would hide what the list un-hides.
+        assertTrue(snapshot.cosmetic.entries("example.com")!!.any { it.selector == ".kept" && it.exception })
+        // Rules without a domain stay out; ":has()" rules go to their own style node.
+        assertEquals(1, snapshot.cosmetic.entries("example.com")!!.count { it.selector == ".ad-slot" })
+        assertNull(snapshot.cosmetic.cssHas("example.com"))
+    }
+
+    @Test fun aSegmentSurvivesAnotherBuild() {
+        val file = tempFile()
+        write(file, stamp = 7L)
+        assertEquals(listOf("easylist", "easyprivacy"), CompiledRules.readSegment(file)!!.listIds)
+        assertNull(CompiledRules.read(file, 8L))
     }
 
     @Test fun anotherBuildIsIgnored() {
@@ -72,6 +84,14 @@ class CompiledRulesTest {
         val bytes = file.readBytes()
         bytes[3] = (bytes[3].toInt() + 1).toByte()
         file.writeBytes(bytes)
+        assertNull(CompiledRules.read(file, 7L))
+    }
+
+    @Test fun aPayloadCutByOneByteIsIgnored() {
+        val file = tempFile()
+        write(file)
+        val bytes = file.readBytes()
+        file.writeBytes(bytes.copyOf(bytes.size - 1))
         assertNull(CompiledRules.read(file, 7L))
     }
 }

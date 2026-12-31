@@ -57,4 +57,37 @@ class DomainSetTest {
         assertTrue(domains.contains("ads.example.co"))
         assertFalse(domains.contains("ads.example.comm"))
     }
+
+    @Test fun crossesBlockBoundaries() {
+        // The offsets are gone: every sixteenth entry starts a block and carries its own bytes.
+        val hosts = (1..100).map { "host$it.example.com" } + listOf("zzz.example.com", "aaa.example.com")
+        val domains = DomainSet.build(hosts)
+        assertEquals(hosts.size, domains.size)
+        for (host in hosts) assertTrue(host, domains.contains(host))
+        assertFalse(domains.contains("host0.example.com"))
+        assertFalse(domains.contains("host101.example.com"))
+        assertEquals(hosts.sorted().first(), domains.toList().first())
+    }
+
+    @Test fun mergesTwoSetsWithoutDuplicates() {
+        // What a list update does: the segments of all enabled lists become one set.
+        val a = set("ads.example.com", "doubleclick.net", "shared.example.org")
+        val b = set("shared.example.org", "tracker.example.net")
+        val merged = DomainSet.merge(listOf(a, b))
+        assertEquals(4, merged.size)
+        assertEquals(listOf("ads.example.com", "doubleclick.net", "shared.example.org", "tracker.example.net"), merged.toList())
+        for (host in listOf("ads.example.com", "doubleclick.net", "shared.example.org", "tracker.example.net")) {
+            assertTrue(host, merged.contains(host))
+        }
+        assertEquals(a.toList(), DomainSet.merge(listOf(a)).toList())
+        assertEquals(0, DomainSet.merge(listOf(DomainSet.Empty)).size)
+    }
+
+    @Test fun reportsThePositionOfAHost() {
+        // The element-hiding store needs the position, the request blocker only the yes/no answer.
+        val domains = set("a.example.com", "b.example.com", "c.example.com")
+        assertEquals(0, domains.indexOf("a.example.com"))
+        assertEquals(2, domains.indexOf("c.example.com"))
+        assertEquals(-1, domains.indexOf("d.example.com"))
+    }
 }
