@@ -109,7 +109,9 @@ runtime permissions, external apps, fullscreen video) leaves the ViewModel as a 
 - **Blocking.** Lists are parsed once and cached on disk, then matched on WebView's IO thread in
   `shouldInterceptRequest`. Domain rules (hosts files, domain lists, `||domain^`) block third-party
   requests only. URL rules with paths can also block a site's own ad scripts, and they honour `@@`
-  exceptions, `$domain=` and `$third-party`. A built-in stylesheet hides common ad slots, and YouTube
+  exceptions, `$domain=` and `$third-party`. A built-in stylesheet hides common ad slots, and the
+  lists add each site's own: domain-scoped `##` rules are indexed by host and injected as a
+  document-start script, so a slot the request blocker emptied disappears before it paints. YouTube
   gets its own ad-stripping script. Per-site switch, custom lists, daily background refresh via
   `JobScheduler`.
 - **Downloads.** Own resumable HTTP engine (Range/ETag) with a foreground service; finished files are
@@ -123,7 +125,7 @@ runtime permissions, external apps, fullscreen video) leaves the ViewModel as a 
 
 - WebView does not implement the Web Notifications API, so there is no per-site notification switch.
 - `blob:` downloads and password autofill need a recent Android System WebView. On older ones Eddy says so and turns the password switches off.
-- Element hiding uses one built-in stylesheet; `##` element-hiding rules in filter lists are ignored.
+- Element hiding covers the domain-scoped `##` and `#@#` rules of the enabled lists. Generic rules (no domain) and scriptlet or procedural rules (`#?#`, `#$#`) are ignored.
 - The app is in English and Spanish. Other languages need a `res/values-<lang>/strings.xml` (and changelogs under `fastlane/metadata/android/<locale>/`).
 
 ## Privacy and legal

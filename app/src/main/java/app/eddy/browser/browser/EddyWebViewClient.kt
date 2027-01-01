@@ -152,6 +152,10 @@ class EddyWebViewClient(
     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
         if (url.startsWith(ERROR_SCHEME) || (tab.popup && blockAdNavigation(view, url))) return
         tab.pageHost = UrlUtils.host(url)
+        // Back, forward and redirects reach a page without passing WebViewFactory.load(), so the site's
+        // element-hiding script and the per-site switches would still be the previous host's. prepare()
+        // is idempotent: the host is part of the cosmetic key, so the same site is not re-registered.
+        (view as? EddyWebView)?.let { factory.prepare(tab, it, url) }
         val newPage = tab.url != url
         tab.url = url
         tab.isLoading = true

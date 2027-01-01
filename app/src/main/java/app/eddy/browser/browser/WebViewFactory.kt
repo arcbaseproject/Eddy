@@ -213,7 +213,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         tab.trackerBlockingActive = s.trackerProtection && blockingAllowed
         tab.shieldShown = s.adBlock || s.trackerProtection
         tab.siteBlockingOff = !blockingAllowed
-        applyCosmetic(view, tab.blockingActive)
+        applyCosmetic(view, tab.blockingActive, UrlUtils.host(url))
         // Offline: prefer whatever the HTTP cache has instead of failing outright.
         view.settings.cacheMode = when {
             tab.incognito -> WebSettings.LOAD_NO_CACHE
@@ -222,19 +222,42 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         }
     }
 
-    /** Request blocking removes the ad but leaves its empty slot behind; this hides the slot too. */
+    /**
+     * Request blocking removes the ad but leaves its empty slot behind; this hides the slot too. The generic
+     * stylesheet is host-independent and stays registered while blocking is on; the site's own rules from the
+     * filter lists are swapped whenever the host or the loaded rule set changes.
+     *
+     * [siteHost] is the host of the URL being loaded, not the host of the current document: this runs before
+     * the navigation commits.
+     */
     @SuppressLint("RequiresFeature")
-    private fun applyCosmetic(view: EddyWebView, active: Boolean) {
+    private fun applyCosmetic(view: EddyWebView, active: Boolean, siteHost: String) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         if (active && view.cosmeticScript == null) {
             view.cosmeticScript = WebViewCompat.addDocumentStartJavaScript(view, COSMETIC_SCRIPT, setOf("*"))
             view.youtubeScript = WebViewCompat.addDocumentStartJavaScript(view, YouTubeAds.SCRIPT, YouTubeAds.ORIGINS)
-        } else if (!active) {
+        } else if (!active && view.cosmeticScript != null) {
             view.cosmeticScript?.remove()
             view.cosmeticScript = null
             view.youtubeScript?.remove()
             view.youtubeScript = null
         }
+        // prepare() also runs on every settings change; re-registering hundreds of selectors for nothing would
+        // churn script handlers. The generation is part of the key, so a list refresh reaches the next navigation.
+        val blocker = host.blocker
+        val key = if (active) siteHost + "@" + blocker.cosmeticGeneration() else ""
+        if (key == view.cosmeticKey) return
+        view.cosmeticSiteScript?.remove()
+        view.cosmeticSiteScript = null
+        view.cosmeticHasScript?.remove()
+        view.cosmeticHasScript = null
+        view.cosmeticKey = key
+        if (!active || siteHost.isEmpty()) return
+        fun register(css: String?) = CosmeticScript.wrap(css, siteHost)?.let {
+            WebViewCompat.addDocumentStartJavaScript(view, it, setOf("*"))
+        }
+        view.cosmeticSiteScript = register(blocker.cosmeticCss(siteHost))
+        view.cosmeticHasScript = register(blocker.cosmeticCssHas(siteHost))
     }
 
     /**
