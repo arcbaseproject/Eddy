@@ -12,6 +12,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FilterInputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.CountDownLatch
@@ -198,17 +200,11 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
         conn.setRequestProperty("Accept-Encoding", "gzip")
         try {
             check(conn.responseCode == 200) { "HTTP ${conn.responseCode}" }
-            val raw = if (conn.contentEncoding == "gzip") GZIPInputStream(conn.inputStream) else conn.inputStream
-            val kept = LinkedHashSet<String>()
-            raw.bufferedReader().useLines { lines ->
-                lines.forEach { line ->
-                    val trimmed = line.trim()
-                    val domain = parseLine(trimmed)
-                    if (domain != null) kept.add(domain)
-                    else if (NetworkRule.parse(trimmed) != null) kept.add(trimmed)
-                    else if (CosmeticRule.parse(trimmed) != null) kept.add(trimmed)
-                }
-            }
+            // A declared length is the compressed body when the server gzips it and -1 when it says nothing;
+            // the read below counts the bytes the decompressor hands out.
+            check(conn.contentLengthLong <= MAX_LIST_BYTES) { "declared size ${conn.contentLengthLong}" }
+            val body = if (conn.contentEncoding == "gzip") GZIPInputStream(conn.inputStream) else conn.inputStream
+            val kept = readDomains(body)
             check(kept.isNotEmpty()) { "empty list" }
             val tmp = File(cacheDir, cacheFile(list).name + ".tmp")
             tmp.bufferedWriter().use { w -> kept.forEach { w.write(it); w.newLine() } }
@@ -223,6 +219,13 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
 
     companion object {
         const val ASSET_PREFIX = "asset://"
+
+        /**
+         * Bytes one list may unpack to. A source that is broken or no longer the one the user subscribed to can
+         * hand out data without end, and every domain Eddy keeps is held for the whole session.
+         */
+        internal const val MAX_LIST_BYTES = 32L * 1024 * 1024
+
         private const val FIRST_LOAD_TIMEOUT_S = 20L
         private const val BLOCKED = "blocked"
         private const val STRIPPED = "stripped"
@@ -283,6 +286,42 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
                 label.isNotEmpty() && label.first() != '-' && label.last() != '-' &&
                     label.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
             }
+
+        /**
+         * Keeps the domains, URL rules and element-hiding rules a downloaded list offers and drops what Eddy cannot use.
+         * Reading stops with an [IllegalStateException] past [maxBytes] bytes as they leave [source], before a line
+         * is assembled, so a body that never sends a line break cannot be buffered first.
+         */
+        internal fun readDomains(source: InputStream, maxBytes: Long = MAX_LIST_BYTES): LinkedHashSet<String> {
+            val domains = LinkedHashSet<String>()
+            CappedInputStream(source, maxBytes).bufferedReader().useLines { lines ->
+                lines.forEach { line ->
+                    val trimmed = line.trim()
+                    val domain = parseLine(trimmed)
+                    if (domain != null) domains.add(domain)
+                    else if (NetworkRule.parse(trimmed) != null) domains.add(trimmed)
+                    else if (CosmeticRule.parse(trimmed) != null) domains.add(trimmed)
+                }
+            }
+            return domains
+        }
+
+        /** Counts the bytes that come out of the stream and fails once [maxBytes] are passed. */
+        private class CappedInputStream(source: InputStream, private val maxBytes: Long) : FilterInputStream(source) {
+            private var read = 0L
+
+            private fun count(bytes: Long) {
+                read += bytes
+                check(read <= maxBytes) { "list exceeds $maxBytes bytes" }
+            }
+
+            override fun read(): Int = super.read().also { if (it >= 0) count(1L) }
+
+            override fun read(b: ByteArray, off: Int, len: Int): Int =
+                super.read(b, off, len).also { if (it > 0) count(it.toLong()) }
+
+            override fun skip(n: Long): Long = super.skip(n).also { if (it > 0) count(it) }
+        }
 
         /** Same-site requests are never blocked so a blocked vendor's own website keeps working. */
         fun isThirdParty(requestHost: String, pageHost: String) =
