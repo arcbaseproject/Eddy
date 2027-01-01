@@ -94,7 +94,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
     fun create(tab: BrowserTab): EddyWebView {
         val view = EddyWebView(MutableContextWrapper(activity ?: appContext))
         view.incognito = tab.incognito
-        if (tab.incognito && incognitoIsolated) WebViewCompat.setProfile(view, incognitoProfile)
+        if (incognitoIsolated && (tab.incognito || tab.second)) WebViewCompat.setProfile(view, profileName(tab))
         if (!sslPreferencesCleared) {
             // Chromium may outlive the previous ViewModel. Do not inherit untracked SSL decisions.
             view.clearSslPreferences()
@@ -185,7 +185,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
             WebSettingsCompat.setAlgorithmicDarkeningAllowed(view.settings, s.darkenPages)
         }
-        val cookies = cookieManager(view.incognito)
+        val cookies = if (incognitoIsolated) WebViewCompat.getProfile(view).cookieManager else CookieManager.getInstance()
         cookies.setAcceptCookie(s.cookieMode != CookieMode.BLOCK_ALL)
         cookies.setAcceptThirdPartyCookies(view, s.cookieMode == CookieMode.ALLOW_ALL)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -217,7 +217,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         applyDesktopExtras(view, desktop)
         tab.desktopActive = desktop
         val thirdParty = site?.thirdPartyCookies?.let { it == SiteSettings.ALLOW } ?: (s.cookieMode == CookieMode.ALLOW_ALL)
-        cookieManager(tab.incognito).setAcceptThirdPartyCookies(view, thirdParty && s.cookieMode != CookieMode.BLOCK_ALL)
+        cookieManager(tab).setAcceptThirdPartyCookies(view, thirdParty && s.cookieMode != CookieMode.BLOCK_ALL)
         val blockingAllowed = site?.contentBlocking != SiteSettings.BLOCK
         tab.blockingActive = s.adBlock && blockingAllowed
         tab.trackerBlockingActive = s.trackerProtection && blockingAllowed
@@ -376,17 +376,13 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
     }
 
     @SuppressLint("RequiresFeature")
-    fun cookieManager(incognito: Boolean): CookieManager =
-        if (incognito && incognitoIsolated) {
-            ProfileStore.getInstance().getOrCreateProfile(incognitoProfile).cookieManager
-        } else {
-            CookieManager.getInstance()
-        }
+    fun cookieManager(tab: BrowserTab): CookieManager =
+        if (incognitoIsolated) profile(tab).cookieManager else CookieManager.getInstance()
 
     /** Opens DNS/TCP/TLS to [url] before the user commits, so the navigation starts on a live connection. */
-    fun preconnect(url: String, incognito: Boolean) {
+    fun preconnect(url: String, tab: BrowserTab?) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.PRECONNECT) || !UrlUtils.isWebUrl(url)) return
-        runCatching { profile(incognito).preconnect(url) }
+        runCatching { profile(tab).preconnect(url) }
     }
 
     /**
@@ -414,20 +410,25 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
     /** Keeps a renderer process ready so the next page does not pay for process start-up. */
     fun warmUp() {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WARM_UP_RENDERER_PROCESS)) return
-        runCatching { profile(false).warmUpRendererProcess() }
+        runCatching { profile(null).warmUpRendererProcess() }
     }
 
     /** Web storage for the tab's profile; null for incognito sharing the normal profile, which must not be touched. */
     @SuppressLint("RequiresFeature")
-    fun webStorage(incognito: Boolean): android.webkit.WebStorage? = when {
-        !incognito -> android.webkit.WebStorage.getInstance()
-        incognitoIsolated -> profile(true).webStorage
+    fun webStorage(tab: BrowserTab): android.webkit.WebStorage? = when {
+        incognitoIsolated -> profile(tab).webStorage
+        !tab.incognito -> android.webkit.WebStorage.getInstance()
         else -> null
     }
 
-    private fun profile(incognito: Boolean): Profile = ProfileStore.getInstance().getOrCreateProfile(
-        if (incognito && incognitoIsolated) incognitoProfile else Profile.DEFAULT_PROFILE_NAME,
-    )
+    private fun profile(tab: BrowserTab?): Profile = ProfileStore.getInstance().getOrCreateProfile(profileName(tab))
+
+    private fun profileName(tab: BrowserTab?): String = when {
+        !incognitoIsolated -> Profile.DEFAULT_PROFILE_NAME
+        tab?.incognito == true -> incognitoProfile
+        tab?.second == true -> SECOND_PROFILE
+        else -> Profile.DEFAULT_PROFILE_NAME
+    }
 
     private fun longPress(tab: BrowserTab, view: EddyWebView): Boolean {
         val hit = view.hitTestResult
@@ -449,6 +450,13 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
 
     companion object {
         const val PROFILE_PREFIX = "eddy_incognito"
+        private const val SECOND_PROFILE = "eddy_second"
+
+        /** The storage behind second account tabs, or null if none was ever opened. Main thread only. */
+        @SuppressLint("RequiresFeature")
+        fun secondProfile(): Profile? =
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) ProfileStore.getInstance().getProfile(SECOND_PROFILE) else null
+
         private fun newProfileName() = PROFILE_PREFIX + "_" + java.util.UUID.randomUUID().toString().take(8)
         /** Rewrites viewport meta tags while the document parses, then stops watching. */
         private const val DESKTOP_VIEWPORT_SCRIPT =

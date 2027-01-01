@@ -79,6 +79,8 @@ data class DownloadEntity(
     val error: String = "",
     /** Incognito downloads are wiped when the last incognito tab closes. */
     @ColumnInfo(defaultValue = "0") val incognito: Boolean = false,
+    /** Started in a second account tab, so a resume reads that cookie jar. */
+    @ColumnInfo(defaultValue = "0") val second: Boolean = false,
 )
 
 /** Per-host overrides. A null column means "use the global default" (or "ask" for prompts). */

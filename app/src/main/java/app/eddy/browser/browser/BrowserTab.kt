@@ -29,6 +29,8 @@ class PageError(
 class BrowserTab(
     val id: String = UUID.randomUUID().toString(),
     val incognito: Boolean = false,
+    /** Uses the second cookie jar, so a site can be signed in to another account here. Never set on incognito tabs. */
+    val second: Boolean = false,
     initialUrl: String = "",
     initialTitle: String = "",
 ) {

@@ -176,6 +176,7 @@
     <string name="print">Print</string>
     <string name="new_tab">New tab</string>
     <string name="new_incognito_tab">New incognito tab</string>
+    <string name="second_account_tab">Second account tab</string>
     <string name="reopen_closed_tab">Reopen closed tab</string>
     <string name="desktop_site">Desktop site</string>
     <string name="full_screen">Full screen</string>

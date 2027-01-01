@@ -329,14 +329,14 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
 
     // ---- navigation -----------------------------------------------------------------------
 
-    private fun openHomeTab(incognito: Boolean = false, group: String? = null): BrowserTab {
+    private fun openHomeTab(incognito: Boolean = false, group: String? = null, second: Boolean = false): BrowserTab {
         val s = settings
         val custom = s.homepageMode == HomepageMode.CUSTOM && s.homepageUrl.isNotBlank()
-        return tabs.newTab(url = if (custom) UrlUtils.resolve(s.homepageUrl, s.searchEngine) else "", incognito = incognito, group = group)
+        return tabs.newTab(url = if (custom) UrlUtils.resolve(s.homepageUrl, s.searchEngine) else "", incognito = incognito, group = group, second = second)
     }
 
-    fun newTab(incognito: Boolean = settings.alwaysIncognito, group: String? = null) {
-        openHomeTab(incognito, group)
+    fun newTab(incognito: Boolean = settings.alwaysIncognito, group: String? = null, second: Boolean = false) {
+        openHomeTab(incognito, group, second)
         screen = Screen.BROWSER
         stopEditing()
         menuVisible = false
@@ -551,7 +551,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
             if (UrlUtils.isUrl(text)) {
                 val target = UrlUtils.resolve(text, settings.searchEngine)
                 val tab = tabs.selected
-                factory.preconnect(target, tab?.incognito == true)
+                factory.preconnect(target, tab)
                 tab?.webView?.let { factory.prerender(it, target) }
             }
             val local = suggestionSource.local(text)
@@ -822,20 +822,20 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     }
 
     fun cookieCount(tab: BrowserTab): Int =
-        factory.cookieManager(tab.incognito).getCookie(tab.url)?.split(';')?.count { it.isNotBlank() } ?: 0
+        factory.cookieManager(tab).getCookie(tab.url)?.split(';')?.count { it.isNotBlank() } ?: 0
 
     @android.annotation.SuppressLint("RequiresFeature")
     fun clearSiteData(tab: BrowserTab) {
-        val storage = factory.webStorage(tab.incognito)
+        val storage = factory.webStorage(tab)
         if (storage != null && androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DELETE_BROWSING_DATA)) {
             androidx.webkit.WebStorageCompat.deleteBrowsingDataForSite(storage, tab.url) {
-                factory.cookieManager(tab.incognito).flush()
+                factory.cookieManager(tab).flush()
                 tab.webView?.reload()
                 snackbar(str(R.string.site_data_cleared))
             }
             return
         }
-        val cm = factory.cookieManager(tab.incognito)
+        val cm = factory.cookieManager(tab)
         val url = tab.url
         // WebView only reveals names, and a cookie is deleted only by an exact Domain and Path match,
         // so expire each name for the host, every parent domain and every path prefix of this page.
@@ -850,7 +850,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         var pending = writes.size
         fun done() {
             cm.flush()
-            UrlUtils.origin(url)?.let { factory.webStorage(tab.incognito)?.deleteOrigin(it) }
+            UrlUtils.origin(url)?.let { factory.webStorage(tab)?.deleteOrigin(it) }
             tab.webView?.reload()
             snackbar(str(R.string.site_data_partially_cleared))
         }
@@ -863,7 +863,7 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         viewModelScope.launch {
             clearStoredBrowsingData(
                 app, container, types, historyRangeMillis,
-                webView = tabs.selected?.webView?.takeIf { !it.incognito },
+                webView = tabs.selected?.takeIf { !it.incognito && !it.second }?.webView,
             )
             snackbar(str(R.string.browsing_data_cleared))
         }
@@ -1325,8 +1325,8 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
     private fun openWebPdf(tab: BrowserTab, url: String, userAgent: String, contentDisposition: String, mime: String) {
         // Leaves the tab on the page the link was on, which is where Back returns.
         releaseDownloadTab(tab, url)
-        val cookie = runCatching { factory.cookieManager(tab.incognito).getCookie(url) }.getOrNull().orEmpty()
-        val request = DownloadRequest(url, userAgent, tab.url, contentDisposition, mime, -1, tab.incognito, cookie)
+        val cookie = runCatching { factory.cookieManager(tab).getCookie(url) }.getOrNull().orEmpty()
+        val request = DownloadRequest(url, userAgent, tab.url, contentDisposition, mime, -1, tab.incognito, cookie, tab.second)
         openTempPdf(UrlUtils.displayHost(url), tab.incognito) { downloads.fetch(request, it) }
     }
 
@@ -1415,9 +1415,9 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
                 ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) requestRuntimePermissions(listOf(Manifest.permission.POST_NOTIFICATIONS))
             if (tab.incognito && !sessionOpen()) return@launch
-            val cookie = runCatching { factory.cookieManager(tab.incognito).getCookie(url) }.getOrNull().orEmpty()
+            val cookie = runCatching { factory.cookieManager(tab).getCookie(url) }.getOrNull().orEmpty()
             runCatching {
-                downloads.enqueue(DownloadRequest(url, userAgent, tab.url, contentDisposition, mime, length, tab.incognito, cookie), sessionOpen)
+                downloads.enqueue(DownloadRequest(url, userAgent, tab.url, contentDisposition, mime, length, tab.incognito, cookie, tab.second), sessionOpen)
             }
                 .onSuccess {
                     snackbar(str(R.string.download_started), str(R.string.view)) { screen = Screen.DOWNLOADS }

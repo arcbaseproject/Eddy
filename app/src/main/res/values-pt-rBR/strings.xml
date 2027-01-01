@@ -176,6 +176,7 @@
     <string name="print">Imprimir</string>
     <string name="new_tab">Nova guia</string>
     <string name="new_incognito_tab">Nova guia anônima</string>
+    <string name="second_account_tab">Guia da segunda conta</string>
     <string name="reopen_closed_tab">Reabrir guia fechada</string>
     <string name="desktop_site">Versão para computador</string>
     <string name="full_screen">Tela cheia</string>

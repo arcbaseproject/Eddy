@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SwitchAccount
 import androidx.compose.material.icons.rounded.RemoveModerator
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Warning
@@ -163,6 +164,7 @@ fun BrowserBar(
                             if (tab?.incognito == true) Icons.Rounded.VisibilityOff else Icons.Rounded.Search, null,
                             Modifier.padding(horizontal = 12.dp).size(20.dp), tint = MaterialTheme.colorScheme.primary,
                         )
+                        if (tab?.second == true) Icon(Icons.Rounded.SwitchAccount, str(R.string.second_account_tab), Modifier.padding(end = 8.dp).size(18.dp), tint = MaterialTheme.colorScheme.tertiary)
                         Text(
                             label, Modifier.weight(1f),
                             style = UrlTextStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,

@@ -242,6 +242,51 @@ class BrowserAuditTest {
         return result
     }
 
+    @Test fun secondAccountTabsKeepTheirOwnSignIn() {
+        org.junit.Assume.assumeTrue("This WebView lacks profiles", vm.incognitoIsolated)
+        val container = (instrumentation.targetContext.applicationContext as EddyApp).container
+        HttpFixture().use { server ->
+            val page = server.origin + "/a"
+            fun loaded() = await { vm.tabs.selected!!.title == "A" && !vm.tabs.selected!!.isLoading }
+            main { vm.navigate(page) }
+            loaded()
+            javascript("document.cookie='who=first;path=/'")
+            main { vm.newTab(incognito = false, second = true); vm.navigate(page) }
+            loaded()
+            assertEquals("\"\"", javascript("document.cookie"))
+            javascript("document.cookie='who=second;path=/';localStorage.setItem('who','second')")
+
+            // Links keep the account, incognito does not, and closing and reopening returns to it.
+            main { vm.openInNewTab(page) }
+            loaded()
+            assertEquals("\"who=second\"", javascript("document.cookie"))
+            main {
+                val tab = vm.tabs.selected!!
+                assertFalse(vm.tabs.newTab(incognito = true, select = false, opener = tab).second)
+                vm.closeTab(tab)
+                assertTrue(vm.tabs.restoreClosed()!!.second)
+            }
+
+            // The tab list on disk has to remember the account, or a restart would load the page with the wrong one.
+            main { vm.tabs.persistNow() }
+            val index = File(instrumentation.targetContext.filesDir, "tabs.json")
+            await { runCatching { "\"second\":true" in index.readText() }.getOrDefault(false) }
+
+            // A download that lost its in-memory cookie reads the jar it was started from.
+            val target = File(instrumentation.targetContext.cacheDir, "second.pdf")
+            javascript("document.cookie='pdfAuth=yes;path=/'")
+            fun request(second: Boolean) = DownloadRequest(server.origin + "/report.pdf", "", "", "", "application/pdf", -1, second = second)
+            runBlocking {
+                container.downloads.fetch(request(second = true), target)
+                assertTrue(target.length() > 0)
+                assertTrue(runCatching { container.downloads.fetch(request(second = false), target) }.isFailure)
+            }
+
+            main { vm.clearBrowsingData(setOf(app.eddy.browser.data.models.DataType.COOKIES), null) }
+            await { app.eddy.browser.browser.WebViewFactory.secondProfile()!!.cookieManager.getCookie(page).isNullOrEmpty() }
+        }
+    }
+
     @Test fun historySurvivesEvictionAndRestore() {
         HttpFixture().use { server ->
             main { vm.navigate(server.origin + "/a") }

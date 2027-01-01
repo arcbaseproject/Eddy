@@ -15,6 +15,7 @@ import androidx.webkit.WebViewFeature
 import androidx.webkit.WebViewStartUpConfig
 import app.eddy.browser.bookmarks.BookmarkManager
 import app.eddy.browser.browser.FaviconCache
+import app.eddy.browser.browser.WebViewFactory
 import app.eddy.browser.data.database.EddyDatabase
 import app.eddy.browser.data.models.Settings
 import app.eddy.browser.data.preferences.SettingsStore
@@ -67,7 +68,11 @@ class AppContainer(private val app: Application) {
     val favicons by lazy { FaviconCache(app, scope) }
     val thumbnails by lazy { TabThumbnailManager(app, scope) }
     val blocker by lazy { ContentBlocker(app, scope) }
-    val downloads by lazy { DownloadEngine(app, scope, database.downloads(), { settings.value }) { android.webkit.CookieManager.getInstance().getCookie(it).orEmpty() } }
+    val downloads by lazy { DownloadEngine(app, scope, database.downloads(), { settings.value }) { url, second ->
+        // Downloads run off the main thread, but WebView only hands out profiles on it.
+        val jar = if (second) runBlocking(Dispatchers.Main) { WebViewFactory.secondProfile()?.cookieManager } else android.webkit.CookieManager.getInstance()
+        jar?.getCookie(url).orEmpty()
+    } }
 
     /** True when the app was installed earlier and has since been updated (first install time and last update differ). */
     private fun isUpdatedInstall(): Boolean = runCatching {

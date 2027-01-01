@@ -106,6 +106,9 @@ runtime permissions, external apps, fullscreen video) leaves the ViewModel as a 
 - **Incognito.** Uses a separate WebView *profile* (androidx.webkit multi-profile) whose cookies and
   storage are deleted when the last incognito tab closes. On WebViews without multi-profile support
   incognito still skips history/cache/thumbnails but shares cookies (Settings > Privacy says so).
+- **Second account tabs.** Use one more, permanent WebView profile, so a site can be signed in to two
+  accounts at once. History, bookmarks, site settings and saved passwords stay shared. The menu hides them
+  on WebViews without multi-profile support.
 - **Blocking.** Lists are parsed once and cached on disk, then matched on WebView's IO thread in
   `shouldInterceptRequest`. Domain rules (hosts files, domain lists, `||domain^`) block third-party
   requests only. URL rules with paths can also block a site's own ad scripts, and they honour `@@`

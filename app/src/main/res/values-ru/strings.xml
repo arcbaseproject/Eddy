@@ -177,6 +177,7 @@
     <string name="print">Печать</string>
     <string name="new_tab">Новая вкладка</string>
     <string name="new_incognito_tab">Новая вкладка инкогнито</string>
+    <string name="second_account_tab">Вкладка второго аккаунта</string>
     <string name="reopen_closed_tab">Открыть закрытую вкладку</string>
     <string name="desktop_site">Версия для ПК</string>
     <string name="full_screen">Полный экран</string>
