@@ -4,8 +4,14 @@ import app.eddy.browser.privacy.ContentBlocker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 class ContentBlockerTest {
     @Test fun parsesHostsPlainAndAdblockLines() {
@@ -33,9 +39,55 @@ class ContentBlockerTest {
         assertEquals("a-d.1x.com", ContentBlocker.parseLine("||a-d.1x.com^"))
     }
 
+    @Test fun readsDownloadedListsAndStopsPastTheSizeLimit() {
+        val list = "! comment\n0.0.0.0 ads.example.com\n\ntracker.net\n" +
+            "||ads.example.org^\$third-party\n||ads.example.net/banner/*\nexample.com##.ad\n"
+        assertEquals(
+            // Hosts and domain rules become domains; scope-carrying rules stay verbatim; cosmetics are dropped.
+            setOf("ads.example.com", "tracker.net", "ads.example.org", "||ads.example.net/banner/*"),
+            ContentBlocker.readDomains(ByteArrayInputStream(list.toByteArray())),
+        )
+    }
+
+    @Test fun stopsAtTheCapWithoutWaitingForALineBreak() {
+        val body = SingleLine(8 * 1024 * 1024)
+        assertThrows(IllegalStateException::class.java) {
+            ContentBlocker.readDomains(body, maxBytes = 64 * 1024)
+        }
+        // The cap is enforced while reading, so only a buffer worth of bytes was ever held.
+        assertTrue("served ${body.served}", body.served < 1024 * 1024)
+    }
+
+    @Test fun theCapCountsDecompressedBytes() {
+        // A small gzip body that unpacks to 4 MB: its declared length says nothing about the real size.
+        val gz = ByteArrayOutputStream().also { bytes ->
+            GZIPOutputStream(bytes).use { out ->
+                repeat(256) { out.write(ByteArray(16 * 1024) { 'a'.code.toByte() }) }
+            }
+        }.toByteArray()
+        assertThrows(IllegalStateException::class.java) {
+            ContentBlocker.readDomains(GZIPInputStream(ByteArrayInputStream(gz)), maxBytes = 256L * 1024)
+        }
+    }
+
     @Test fun firstPartyRequestsAreNeverThirdParty() {
         assertFalse(ContentBlocker.isThirdParty("cdn.example.com", "www.example.com"))
         assertTrue(ContentBlocker.isThirdParty("ads.tracker.net", "www.example.com"))
         assertFalse(ContentBlocker.isThirdParty("ads.tracker.net", ""))
+    }
+
+    /** Ends only when its budget runs out and never sends a line break, so the whole body is one line. */
+    private class SingleLine(private val total: Int) : InputStream() {
+        var served = 0
+
+        override fun read(): Int = if (served < total) { served++; 'a'.code } else -1
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = minOf(len, total - served)
+            if (n <= 0) return -1
+            b.fill('a'.code.toByte(), off, off + n)
+            served += n
+            return n
+        }
     }
 }
