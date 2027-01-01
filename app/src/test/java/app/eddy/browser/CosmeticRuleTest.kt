@@ -74,6 +74,25 @@ class CosmeticRuleTest {
         assertNull(CosmeticRule.parse("golem.de##.a##.b"))
     }
 
+    @Test fun rejectsWhatCouldSwallowLaterRules() {
+        // An unterminated comment would eat every rule after it in the style node.
+        assertNull(CosmeticRule.parse("golem.de##.bad/*"))
+        // A trailing escape would escape the '{' that opens the declaration block instead.
+        assertNull(CosmeticRule.parse("golem.de##.bad" + "\\"))
+        // A complete escape is fine: it encodes a literal backslash.
+        assertEquals(".a" + "\\\\", CosmeticRule.parse("golem.de##.a" + "\\\\")!!.selector)
+        // An unclosed '[' or '(' takes the rules after it down the same way, and a count would let
+        // '])' pass as closed.
+        assertNull(CosmeticRule.parse("golem.de##.bad["))
+        assertNull(CosmeticRule.parse("golem.de##.bad:not("))
+        assertNull(CosmeticRule.parse("golem.de##.bad[)"))
+        assertNull(CosmeticRule.parse("golem.de##.bad]["))
+        assertEquals("div:not(.a)[data-x]", CosmeticRule.parse("golem.de##div:not(.a)[data-x]")!!.selector)
+        // Brackets inside a quoted value are data; 12 rules of the standard lists carry one.
+        assertEquals("""[onclick="recordClick("]""", CosmeticRule.parse("""golem.de##[onclick="recordClick("]""")!!.selector)
+        assertEquals("""div[class*="px\]"]""", CosmeticRule.parse("""golem.de##div[class*="px\]"]""")!!.selector)
+    }
+
     @Test fun keepsQuotedAttributeSelectors() {
         val rule = CosmeticRule.parse("""reddit.com##[data-faceplate-tracking-context*="\"promoted\":true"]""")!!
         assertEquals("""[data-faceplate-tracking-context*="\"promoted\":true"]""", rule.selector)

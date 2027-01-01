@@ -19,7 +19,7 @@ internal class CosmeticRule(
         private const val UNHIDE = "#@#"
         private const val MAX_SELECTOR = 512
         private val foreignMarkers = listOf("#?#", "#$#", "#%#", "#@$#", "#@?#")
-        private val rejected = listOf("{", "}", "<", "\n", "@import", "expression(", "url(")
+        private val rejected = listOf("{", "}", "<", "\n", "/*", "@import", "expression(", "url(")
 
         /** Returns null for anything this feature does not support; callers keep the line for the next parser. */
         fun parse(raw: String): CosmeticRule? {
@@ -48,18 +48,21 @@ internal class CosmeticRule(
             // A second marker means this line is something else than one selector.
             if (HIDE in selector || UNHIDE in selector) return false
             if (foreignMarkers.any { it in selector }) return false
-            if (smugglesDeclarations(selector)) return false
+            if (breaksOutOfItsRule(selector)) return false
+            // An unclosed escape would take the '{' that opens the declaration block with it.
+            if (selector.takeLastWhile { it == '\\' }.length % 2 == 1) return false
             return true
         }
 
         /**
          * `;` belongs to a declaration block, and a declaration block would escape the rule we wrap every
          * selector in. Inside a quoted attribute value it is just data: `[style="min-height:250px;"]`
-         * carries one in 384 rules of the standard lists. An unclosed quote would swallow every later
-         * rule in the style node, so it counts as smuggling too.
+         * carries one in 384 rules of the standard lists. An unclosed quote, and an unclosed or wrongly
+         * nested `[` or `(`, end the rule the same way and take every later one with them.
          */
-        private fun smugglesDeclarations(selector: String): Boolean {
+        private fun breaksOutOfItsRule(selector: String): Boolean {
             var quote: Char? = null
+            val open = ArrayDeque<Char>()
             var i = 0
             while (i < selector.length) {
                 val c = selector[i]
@@ -69,10 +72,14 @@ internal class CosmeticRule(
                     quote != null -> if (c == quote) quote = null
                     c == '"' || c == '\'' -> quote = c
                     c == ';' -> return true
+                    // Matching is by type and order: unlike a plain count, '])' does not close a '['.
+                    c == '[' -> open.addLast(']')
+                    c == '(' -> open.addLast(')')
+                    c == ']' || c == ')' -> if (open.removeLastOrNull() != c) return true
                 }
                 i++
             }
-            return quote != null
+            return quote != null || open.isNotEmpty()
         }
 
         /**
