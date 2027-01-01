@@ -264,6 +264,14 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
             settingsState.map { it.filterLists }.distinctUntilChanged().drop(1).collect { blocker.reload(it) }
         }
         viewModelScope.launch {
+            // A page prepared before the lists were parsed (cold start) has no element hiding, and a script
+            // registered at page start reaches only the next document. Paint the rules into the live page.
+            // No drop(1): on a cold start the first rule set can arrive before this collector subscribes.
+            blocker.generations.collect {
+                tabs.tabs.forEach { t -> t.webView?.let { w -> factory.paintCosmetic(t, w) } }
+            }
+        }
+        viewModelScope.launch {
             settingsState.map { it.dnsServer }.distinctUntilChanged().drop(1).collect { SecureDns.apply(it) }
         }
         viewModelScope.launch {

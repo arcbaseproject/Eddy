@@ -30,6 +30,16 @@ import app.eddy.browser.data.models.UserAgentMode
 import app.eddy.browser.util.UrlUtils
 import java.util.concurrent.ConcurrentHashMap
 
+/**
+ * Whether a rule set that arrived late may re-register the site's hiding script for [host]. A history move
+ * prepares the host it lands on before the move happens, and that preparation has to survive: only a key of
+ * another host means a prepared target is waiting. An empty key is no registration at all.
+ */
+internal fun mayRegisterCosmeticFor(key: String?, host: String): Boolean {
+    val registered = key?.substringBefore('@') ?: return true
+    return registered.isEmpty() || registered == host
+}
+
 /** Builds and configures WebViews. All per-tab and per-site policy is applied here in one place. */
 @androidx.annotation.OptIn(markerClass = [WebSettingsCompat.ExperimentalSpeculativeLoading::class,
     Profile.ExperimentalPreconnect::class, Profile.ExperimentalWarmUpRendererProcess::class])
@@ -228,9 +238,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
      * applied to the wrong host; the rest arrives with the page start of the committed document.
      */
     fun prepareCosmetic(tab: BrowserTab, view: EddyWebView, url: String) {
-        val s = host.settings
-        val site = host.sites.peek(UrlUtils.displayHost(url), tab.incognito)
-        applyCosmetic(view, s.adBlock && site?.contentBlocking != SiteSettings.BLOCK, UrlUtils.host(url))
+        applyCosmetic(view, cosmeticActive(tab, url), UrlUtils.host(url))
     }
 
     /**
@@ -264,12 +272,50 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         view.cosmeticHasScript = null
         view.cosmeticKey = key
         if (!active || siteHost.isEmpty()) return
-        fun register(css: String?) = CosmeticScript.wrap(css, siteHost)?.let {
-            WebViewCompat.addDocumentStartJavaScript(view, it, setOf("*"))
-        }
-        view.cosmeticSiteScript = register(blocker.cosmeticCss(siteHost))
-        view.cosmeticHasScript = register(blocker.cosmeticCssHas(siteHost))
+        val scripts = siteScripts(siteHost)
+        view.cosmeticSiteScript = scripts.css?.let { WebViewCompat.addDocumentStartJavaScript(view, it, setOf("*")) }
+        view.cosmeticHasScript = scripts.has?.let { WebViewCompat.addDocumentStartJavaScript(view, it, setOf("*")) }
     }
+
+    /**
+     * Element hiding for the page that is already showing.
+     *
+     * The lists are parsed in the background, so the first page after a cold start is prepared before its
+     * rules exist. A document-start script registered at that point reaches only the next document, so a new
+     * rule set has to be painted into the live page as well.
+     *
+     * [WebView.getUrl] is the document on screen, unlike `tab.url`, which already carries the target while a
+     * navigation is running: the script of the wrong host would be refused by its own host guard.
+     */
+    fun paintCosmetic(tab: BrowserTab, view: EddyWebView) {
+        val url = view.url ?: return
+        val siteHost = UrlUtils.host(url)
+        if (siteHost.isEmpty()) return
+        val active = cosmeticActive(tab, url)
+        // The registration has to keep up too: reload() does not prepare, and a script registered at page start
+        // reaches only the next document, so a reload would show the empty slots again. A history move, though,
+        // has already prepared its target; a rule set arriving in between must not undo that.
+        if (mayRegisterCosmeticFor(view.cosmeticKey, siteHost)) applyCosmetic(view, active, siteHost)
+        val css = if (active) host.blocker.cosmeticCss(siteHost) else null
+        val cssHas = if (active) host.blocker.cosmeticCssHas(siteHost) else null
+        CosmeticScript.paint(css, siteHost)?.let { view.evaluateJavascript(it, null) }
+        CosmeticScript.paintHas(cssHas, siteHost)?.let { view.evaluateJavascript(it, null) }
+    }
+
+    /** Whether element hiding applies to [url]: blocking on in the settings, and not off for the site. */
+    private fun cosmeticActive(tab: BrowserTab, url: String): Boolean {
+        val s = host.settings
+        val site = host.sites.peek(UrlUtils.displayHost(url), tab.incognito)
+        return s.adBlock && site?.contentBlocking != SiteSettings.BLOCK
+    }
+
+    /** The site's element-hiding scripts for [siteHost]; null when the lists hold nothing for it. */
+    private fun siteScripts(siteHost: String) = SiteScripts(
+        CosmeticScript.wrap(host.blocker.cosmeticCss(siteHost), siteHost),
+        CosmeticScript.wrapHas(host.blocker.cosmeticCssHas(siteHost), siteHost),
+    )
+
+    private class SiteScripts(val css: String?, val has: String?)
 
     /**
      * The UA string alone is not enough: sites also read client hints, and responsive pages lay out at

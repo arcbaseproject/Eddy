@@ -54,6 +54,18 @@ class CosmeticScriptTest {
         assertNull(CosmeticScript.wrap(".x{display:none!important}", ""))
     }
 
+    @Test fun paintsNothingAsARemovalButRegistersNothing() {
+        // Document start has nothing to register when the lists hold nothing; a repaint has to take the node out,
+        // otherwise a rule from a list the user just disabled keeps hiding elements.
+        assertNull(CosmeticScript.wrap(null, "golem.de"))
+        val removal = CosmeticScript.paint(null, "golem.de")!!
+        assertTrue(removal.contains("querySelector('style[data-eddy=cosmetic]')"))
+        assertTrue(removal.contains("s.remove()"))
+        assertTrue(removal.contains("location.hostname==='golem.de'"))
+        // The two rule sets clear independently of each other.
+        assertTrue(CosmeticScript.paintHas(null, "golem.de")!!.contains("style[data-eddy=cosmetic-has]"))
+    }
+
     @Test fun capsThePayload() {
         val largest = ".x".repeat(32 * 1024 - 50) + "{display:none!important}"
         assertTrue(largest.toByteArray(Charsets.UTF_8).size <= 64 * 1024)

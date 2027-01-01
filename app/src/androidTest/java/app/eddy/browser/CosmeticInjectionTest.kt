@@ -94,6 +94,51 @@ class CosmeticInjectionTest {
         assertEquals("block", display("wrap"))
     }
 
+    @Test fun paintsIntoThePageThatIsAlreadyLoaded() {
+        // The cold start without any timing: the page is loaded before its rules exist, then they arrive.
+        // A document-start script reaches only the next document, so the browser paints the live page instead.
+        open(null, null, "127.0.0.1")
+        assertNotEquals("none", display("ad-slot"))
+        paint("#ad-slot{display:none!important}", null, "127.0.0.1")
+        assertEquals("none", display("ad-slot"))
+    }
+
+    @Test fun paintingTwiceKeepsOneNodeAndTheNewestRules() {
+        // A cold start installs several rule sets in a row, and each one paints again.
+        open(null, null, "127.0.0.1")
+        paint("#ad-slot{display:none!important}", null, "127.0.0.1")
+        paint("#wrap{display:none!important}", null, "127.0.0.1")
+        assertEquals("1", styleNodes("cosmetic"))
+        assertEquals("none", display("wrap"))
+        // The node is replaced, not appended to: the first rule no longer applies.
+        assertNotEquals("none", display("ad-slot"))
+    }
+
+    @Test fun paintingNothingRemovesTheNode() {
+        // A list the user turns off, or the site's blocking switch: the rules are gone, so the node has to go.
+        open(null, null, "127.0.0.1")
+        paint("#ad-slot{display:none!important}", null, "127.0.0.1")
+        assertEquals("none", display("ad-slot"))
+        paint(null, null, "127.0.0.1")
+        assertEquals("0", styleNodes("cosmetic"))
+        assertNotEquals("none", display("ad-slot"))
+    }
+
+    @Test fun paintingStaysInertOnAnotherHost() {
+        open(null, null, "127.0.0.1")
+        paint("#ad-slot{display:none!important}", null, "other.example")
+        assertNotEquals("none", display("ad-slot"))
+    }
+
+    @Test fun hasRulesPaintIntoTheirOwnNode() {
+        open(null, null, "127.0.0.1")
+        paint("#ad-slot{display:none!important}", "#wrap:has(#child){display:none!important}", "127.0.0.1")
+        assertEquals("1", styleNodes("cosmetic"))
+        assertEquals("1", styleNodes("cosmetic-has"))
+        assertEquals("none", display("wrap"))
+        assertEquals("none", display("ad-slot"))
+    }
+
     @Test fun appliesToTheNextNavigationAsWell() {
         // Back and forward never pass the code that prepares a load, so the browser re-registers on every page
         // start instead. That only works because a handler added before a navigation reaches that document too.
@@ -134,11 +179,9 @@ class CosmeticInjectionTest {
     private fun register(css: String?, cssHas: String?, host: String) {
         instrumentation.runOnMainSync {
             val w = view!!
-            fun add(text: String?) {
-                CosmeticScript.wrap(text, host)?.let { scripts += WebViewCompat.addDocumentStartJavaScript(w, it, setOf("*")) }
-            }
-            add(css)
-            add(cssHas)
+            // The two rule sets live in nodes of their own, exactly as the browser registers them.
+            CosmeticScript.wrap(css, host)?.let { scripts += WebViewCompat.addDocumentStartJavaScript(w, it, setOf("*")) }
+            CosmeticScript.wrapHas(cssHas, host)?.let { scripts += WebViewCompat.addDocumentStartJavaScript(w, it, setOf("*")) }
         }
     }
 
@@ -163,16 +206,29 @@ class CosmeticInjectionTest {
         load("/ads")
     }
 
-    private fun display(id: String): String {
+    /**
+     * A rule set arriving after the document started: what the browser does on a cold start, when the lists
+     * were still being parsed while the page loaded. The scripts are the ones the document-start path registers.
+     */
+    private fun paint(css: String?, cssHas: String?, host: String) {
+        listOfNotNull(CosmeticScript.paint(css, host), CosmeticScript.paintHas(cssHas, host)).forEach { js(it) }
+    }
+
+    private fun display(id: String): String = js("getComputedStyle(document.getElementById('$id')).display")
+
+    private fun styleNodes(node: String): String = js("document.querySelectorAll('style[data-eddy=$node]').length")
+
+    /** Runs [script] in the page and waits for its value, so no test has to sleep for anything. */
+    private fun js(script: String): String {
         val latch = CountDownLatch(1)
         var result = ""
         instrumentation.runOnMainSync {
-            view!!.evaluateJavascript("getComputedStyle(document.getElementById('$id')).display") { value ->
+            view!!.evaluateJavascript(script) { value ->
                 result = value.trim('"')
                 latch.countDown()
             }
         }
-        assertTrue("no answer for #$id", latch.await(10, TimeUnit.SECONDS))
+        assertTrue("no answer to $script", latch.await(10, TimeUnit.SECONDS))
         return result
     }
 }

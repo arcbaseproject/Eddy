@@ -36,6 +36,9 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
     @Volatile private var rules = Rules(emptySet(), emptySet())
     /** Bumped whenever [rules] is replaced. */
     @Volatile private var generation = 0
+    private val _generations = MutableStateFlow(0)
+    /** Every new rule set, so a page prepared before its rules existed can still get its element hiding. */
+    val generations: StateFlow<Int> = _generations
     private val firstLoad = CountDownLatch(1)
     private val mutex = Mutex()
     private val cacheDir = File(context.filesDir, "filters").apply { mkdirs() }
@@ -135,6 +138,7 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
         }
         rules = Rules(ads, trackers, NetworkRules(adUrls), NetworkRules(trackerUrls), CosmeticIndex.build(cosmetic))
         generation++
+        _generations.value = generation
         _ruleCount.value = ads.size + trackers.size
     }
 
