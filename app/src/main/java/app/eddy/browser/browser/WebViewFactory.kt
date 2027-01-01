@@ -223,6 +223,17 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
     }
 
     /**
+     * Registers the target page's element-hiding script before a history move. Everything else in [prepare]
+     * changes settings of the page that is still on screen, and a move the user cancels would leave those
+     * applied to the wrong host; the rest arrives with the page start of the committed document.
+     */
+    fun prepareCosmetic(tab: BrowserTab, view: EddyWebView, url: String) {
+        val s = host.settings
+        val site = host.sites.peek(UrlUtils.displayHost(url), tab.incognito)
+        applyCosmetic(view, s.adBlock && site?.contentBlocking != SiteSettings.BLOCK, UrlUtils.host(url))
+    }
+
+    /**
      * Request blocking removes the ad but leaves its empty slot behind; this hides the slot too. The generic
      * stylesheet is host-independent and stays registered while blocking is on; the site's own rules from the
      * filter lists are swapped whenever the host or the loaded rule set changes.

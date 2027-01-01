@@ -396,14 +396,36 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         when {
             // The blocked link never loaded, so the page underneath is still the one to go back to.
             tab.error?.kind == ErrorKind.BLOCKED -> tab.error = null
-            view != null && view.canGoBack() -> { tab.error?.sslHandler?.cancel(); tab.error = null; view.goBack() }
+            view != null && view.canGoBack() -> {
+                tab.error?.sslHandler?.cancel()
+                tab.error = null
+                prepareHistory(tab, view, -1)
+                view.goBack()
+            }
             // A tab opened from another one goes back to it, like closing a popup, instead of to the start page.
             tab.openerId != null && tabs.tabs.any { it.id == tab.openerId } -> tabs.close(tab, remember = false)
             !tab.isHome -> tabs.showHome(tab)
         }
     }
 
-    fun goForward() { tabs.selected?.webView?.takeIf { it.canGoForward() }?.goForward() }
+    fun goForward() {
+        val tab = tabs.selected ?: return
+        val view = tab.webView?.takeIf { it.canGoForward() } ?: return
+        prepareHistory(tab, view, 1)
+        view.goForward()
+    }
+
+    /**
+     * Element hiding is registered per host, and a document-start script added at page start reaches only the
+     * next document. So the host of the entry the history move lands on is prepared while the WebView still
+     * shows the old page; only the script, because the move can still be cancelled. A redirect stays one page
+     * without its own rules, its target is unknown that early.
+     */
+    private fun prepareHistory(tab: BrowserTab, view: EddyWebView, delta: Int) {
+        val list = view.copyBackForwardList()
+        val url = list.getItemAtIndex(list.currentIndex + delta)?.url ?: return
+        factory.prepareCosmetic(tab, view, url)
+    }
 
     fun reloadOrStop() {
         val tab = tabs.selected ?: return

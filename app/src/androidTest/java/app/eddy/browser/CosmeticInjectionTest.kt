@@ -38,7 +38,7 @@ class CosmeticInjectionTest {
 
     @Before fun setUp() {
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
-        fixture = HttpFixture(routes = mapOf("/ads" to HttpFixture.Page(page)))
+        fixture = HttpFixture(routes = mapOf("/ads" to HttpFixture.Page(page), "/other" to HttpFixture.Page(page)))
     }
 
     @After fun tearDown() {
@@ -105,6 +105,19 @@ class CosmeticInjectionTest {
         assertEquals("none", display("ad-slot"))
     }
 
+    @Test fun appliesToBackNavigationOnAnotherHostAfterRegisteringBeforehand() {
+        // A history move never passes load(), and a script added at page start reaches only the next document.
+        // So the browser reads the target from the history list and registers before it leaves the page;
+        // the target here is another host, which the guard of the first host's script would not cover.
+        openView()
+        load("/other", aliasOrigin())
+        load("/ads")
+        assertNotEquals("none", display("ad-slot"))
+        register("#ad-slot{display:none!important}", null, "localhost")
+        back()
+        assertEquals("none", display("ad-slot"))
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun openView() {
         instrumentation.runOnMainSync {
@@ -129,9 +142,18 @@ class CosmeticInjectionTest {
         }
     }
 
-    private fun load(path: String) {
+    /** The same fixture under a second host name, so a history move can cross hosts. */
+    private fun aliasOrigin() = fixture!!.origin.replace("127.0.0.1", "localhost")
+
+    private fun load(path: String, origin: String = fixture!!.origin) {
         finished = CountDownLatch(1)
-        instrumentation.runOnMainSync { view!!.loadUrl(fixture!!.origin + path) }
+        instrumentation.runOnMainSync { view!!.loadUrl(origin + path) }
+        assertTrue("page did not finish", finished.await(20, TimeUnit.SECONDS))
+    }
+
+    private fun back() {
+        finished = CountDownLatch(1)
+        instrumentation.runOnMainSync { view!!.goBack() }
         assertTrue("page did not finish", finished.await(20, TimeUnit.SECONDS))
     }
 
