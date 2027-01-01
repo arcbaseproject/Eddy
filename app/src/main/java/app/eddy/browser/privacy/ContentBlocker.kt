@@ -24,14 +24,23 @@ import java.util.zip.GZIPInputStream
 /**
  * Request blocker with domain hash sets and domain-indexed URL rules. Subscriptions retain scoped
  * rules and exceptions on disk; legacy domain caches remain usable until the next update.
+ *
+ * Three parsers share every line: [CosmeticRule] for element hiding (`domain##selector`), [parseLine]
+ * for domains and [NetworkRule] for URL rules.
  */
 class ContentBlocker(private val context: Context, private val scope: CoroutineScope) {
 
     private class Rules(val ads: Set<String>, val trackers: Set<String>,
         val adUrls: NetworkRules = NetworkRules(emptyList()),
-        val trackerUrls: NetworkRules = NetworkRules(emptyList()))
+        val trackerUrls: NetworkRules = NetworkRules(emptyList()),
+        val cosmetic: CosmeticIndex = CosmeticIndex.Empty)
 
     @Volatile private var rules = Rules(emptySet(), emptySet())
+    /** Bumped whenever [rules] is replaced. */
+    @Volatile private var generation = 0
+    private val _generations = MutableStateFlow(0)
+    /** Every new rule set, so a page prepared before its rules existed can still get its element hiding. */
+    val generations: StateFlow<Int> = _generations
     private val firstLoad = CountDownLatch(1)
     private val mutex = Mutex()
     private val cacheDir = File(context.filesDir, "filters").apply { mkdirs() }
@@ -54,15 +63,10 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
         if (!ads && !trackers) return false
         awaitFirstLoad()
         val r = rules
-        var h = host
-        while (true) {
+        forEachParentDomain(host) { h ->
             if ((ads && h in r.ads) || (trackers && h in r.trackers)) return true
-            val dot = h.indexOf('.')
-            if (dot < 0) return false
-            val rest = h.substring(dot + 1)
-            if (!rest.contains('.')) return (ads && rest in r.ads) || (trackers && rest in r.trackers)
-            h = rest
         }
+        return false
     }
 
     /** URL rules can block same-site resources; domain-only lists retain their third-party safeguard. */
@@ -105,27 +109,38 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
         val trackers = HashSet<String>()
         val adUrls = ArrayList<String>()
         val trackerUrls = ArrayList<String>()
+        val cosmetic = ArrayList<CosmeticRule>()
         for (list in lists) {
             if (!list.enabled) continue
             val target = if (list.tracker) trackers else ads
             val urls = if (list.tracker) trackerUrls else adUrls
             fun read(lines: Sequence<String>) {
                 lines.forEach { line ->
-                    val domain = parseLine(line)
-                    if (domain != null) target.add(domain)
-                    else if (NetworkRule.parse(line) != null) urls.add(line)
+                    val rule = CosmeticRule.parse(line)
+                    if (rule != null) cosmetic.add(rule)
+                    else {
+                        val domain = parseLine(line)
+                        if (domain != null) target.add(domain)
+                        else if (NetworkRule.parse(line) != null) urls.add(line)
+                    }
                 }
             }
             runCatching {
                 if (list.url.startsWith(ASSET_PREFIX)) {
                     context.assets.open(list.url.removePrefix(ASSET_PREFIX)).bufferedReader().useLines { read(it) }
                 } else {
-                    val f = cacheFile(list).takeIf { it.exists() } ?: legacyCacheFile(list)
+                    // v2 cache first, then the caches written before element hiding existed, so the
+                    // request blocker keeps working until the next list refresh replaces them.
+                    val f = cacheFile(list).takeIf { it.exists() }
+                        ?: legacyCacheFile(list).takeIf { it.exists() }
+                        ?: domCacheFile(list)
                     if (f.exists()) f.bufferedReader().useLines { read(it) }
                 }
             }
         }
-        rules = Rules(ads, trackers, NetworkRules(adUrls), NetworkRules(trackerUrls))
+        rules = Rules(ads, trackers, NetworkRules(adUrls), NetworkRules(trackerUrls), CosmeticIndex.build(cosmetic))
+        generation++
+        _generations.value = generation
         _ruleCount.value = ads.size + trackers.size
     }
 
@@ -153,10 +168,30 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
     fun deleteCache(list: FilterList) {
         cacheFile(list).delete()
         legacyCacheFile(list).delete()
+        domCacheFile(list).delete()
     }
 
-    private fun cacheFile(list: FilterList) = File(cacheDir, "${list.id.filter { it.isLetterOrDigit() || it == '-' }}.rules")
-    private fun legacyCacheFile(list: FilterList) = File(cacheDir, "${list.id.filter { it.isLetterOrDigit() || it == '-' }}.dom")
+    /**
+     * Element-hiding CSS for [host], or null when no rule applies. Injected before the page renders, so it
+     * never waits for the network-blocking decision of a single request.
+     *
+     * Deliberately does not wait for the first load: this is read on the main thread while a navigation
+     * starts, where the multi-second parse of the downloaded lists would freeze the UI.
+     */
+    fun cosmeticCss(host: String): String? = rules.cosmetic.css(host)
+
+    /** The `:has()` part of the same rules, for its own style node. */
+    fun cosmeticCssHas(host: String): String? = rules.cosmetic.cssHas(host)
+
+    /** Changes with every new rule set, so a tab can re-register its site CSS after a list update. */
+    fun cosmeticGeneration(): Int = generation
+
+    private fun fileId(list: FilterList) = list.id.filter { it.isLetterOrDigit() || it == '-' }
+
+    /** `.v2`: caches written before element hiding existed carry no cosmetic lines, so they get replaced once. */
+    private fun cacheFile(list: FilterList) = File(cacheDir, "${fileId(list)}.v2.rules")
+    private fun legacyCacheFile(list: FilterList) = File(cacheDir, "${fileId(list)}.rules")
+    private fun domCacheFile(list: FilterList) = File(cacheDir, "${fileId(list)}.dom")
 
     private fun download(list: FilterList) {
         val conn = URL(list.url).openConnection() as HttpURLConnection
@@ -169,11 +204,14 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
             // the read below counts the bytes the decompressor hands out.
             check(conn.contentLengthLong <= MAX_LIST_BYTES) { "declared size ${conn.contentLengthLong}" }
             val body = if (conn.contentEncoding == "gzip") GZIPInputStream(conn.inputStream) else conn.inputStream
-            val domains = readDomains(body)
-            check(domains.isNotEmpty()) { "empty list" }
+            val kept = readDomains(body)
+            check(kept.isNotEmpty()) { "empty list" }
             val tmp = File(cacheDir, cacheFile(list).name + ".tmp")
-            tmp.bufferedWriter().use { w -> domains.forEach { w.write(it); w.newLine() } }
+            tmp.bufferedWriter().use { w -> kept.forEach { w.write(it); w.newLine() } }
             check(tmp.renameTo(cacheFile(list)) || cacheFile(list).delete() && tmp.renameTo(cacheFile(list)))
+            // The older files carry no cosmetic lines; keeping them would only waste space now.
+            legacyCacheFile(list).delete()
+            domCacheFile(list).delete()
         } finally {
             conn.disconnect()
         }
@@ -223,15 +261,34 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
             return candidate.takeIf { isDomain(it) && it != "localhost.localdomain" }
         }
 
+        /**
+         * Calls [action] for [host] and every parent domain down to the last two labels: a rule for `golem.de`
+         * also decides for `www.golem.de`. Inline, because this runs per request and per lookup.
+         */
+        internal inline fun forEachParentDomain(host: String, action: (String) -> Unit) {
+            var h = host.lowercase()
+            while (true) {
+                action(h)
+                val dot = h.indexOf('.')
+                if (dot < 0) return
+                val rest = h.substring(dot + 1)
+                if (!rest.contains('.')) {
+                    action(rest)
+                    return
+                }
+                h = rest
+            }
+        }
+
         // Runs on every line of every list; a regex here costs seconds at startup on Android.
-        private fun isDomain(s: String): Boolean = '.' in s && s.any { it !in '0'..'9' && it != '.' } &&
+        internal fun isDomain(s: String): Boolean = '.' in s && s.any { it !in '0'..'9' && it != '.' } &&
             s.split('.').all { label ->
                 label.isNotEmpty() && label.first() != '-' && label.last() != '-' &&
                     label.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
             }
 
         /**
-         * Keeps the domains and `||domain^` rules a downloaded list offers and drops what Eddy cannot use.
+         * Keeps the domains, URL rules and element-hiding rules a downloaded list offers and drops what Eddy cannot use.
          * Reading stops with an [IllegalStateException] past [maxBytes] bytes as they leave [source], before a line
          * is assembled, so a body that never sends a line break cannot be buffered first.
          */
@@ -243,6 +300,7 @@ class ContentBlocker(private val context: Context, private val scope: CoroutineS
                     val domain = parseLine(trimmed)
                     if (domain != null) domains.add(domain)
                     else if (NetworkRule.parse(trimmed) != null) domains.add(trimmed)
+                    else if (CosmeticRule.parse(trimmed) != null) domains.add(trimmed)
                 }
             }
             return domains

@@ -41,10 +41,10 @@ class ContentBlockerTest {
 
     @Test fun readsDownloadedListsAndStopsPastTheSizeLimit() {
         val list = "! comment\n0.0.0.0 ads.example.com\n\ntracker.net\n" +
-            "||ads.example.org^\$third-party\n||ads.example.net/banner/*\nexample.com##.ad\n"
+            "||ads.example.org^\$third-party\n||ads.example.net/banner/*\nexample.com##.ad\nexample.com##+js(x)\n"
         assertEquals(
-            // Hosts and domain rules become domains; scope-carrying rules stay verbatim; cosmetics are dropped.
-            setOf("ads.example.com", "tracker.net", "ads.example.org", "||ads.example.net/banner/*"),
+            // Hosts and domain rules become domains; scope-carrying and element-hiding rules stay verbatim; scriptlets are dropped.
+            setOf("ads.example.com", "tracker.net", "ads.example.org", "||ads.example.net/banner/*", "example.com##.ad"),
             ContentBlocker.readDomains(ByteArrayInputStream(list.toByteArray())),
         )
     }

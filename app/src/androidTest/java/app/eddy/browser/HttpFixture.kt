@@ -34,7 +34,10 @@ class HttpFixture(tls: Boolean = false, private val routes: Map<String, Page> = 
         workers.execute {
             while (!socket.isClosed) {
                 val client = runCatching { socket.accept() }.getOrNull() ?: break
-                workers.execute {
+                // close() shuts the pool down while a WebView that outlives the fixture still opens connections.
+                // A rejection escaping this worker thread would abort the whole instrumentation run, so the
+                // connection is dropped instead.
+                runCatching { workers.execute {
                     runCatching { client.use {
                         val reader = it.getInputStream().bufferedReader()
                         val request = reader.readLine().orEmpty().split(' ')
@@ -123,7 +126,7 @@ class HttpFixture(tls: Boolean = false, private val routes: Map<String, Page> = 
                             if (path != "/redirect" && path != "/download.php") it.getOutputStream().write(body)
                         }
                     } }
-                }
+                } }.onFailure { runCatching { client.close() } }
             }
         }
     }
