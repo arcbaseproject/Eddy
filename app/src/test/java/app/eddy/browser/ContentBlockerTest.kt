@@ -7,8 +7,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.BufferedReader
-import java.io.StringReader
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 class ContentBlockerTest {
     @Test fun parsesHostsPlainAndAdblockLines() {
@@ -42,11 +45,28 @@ class ContentBlockerTest {
         assertEquals(
             // Hosts and domain rules become domains; scope-carrying rules stay verbatim; cosmetics are dropped.
             setOf("ads.example.com", "tracker.net", "ads.example.org", "||ads.example.net/banner/*"),
-            ContentBlocker.readDomains(BufferedReader(StringReader(list))),
+            ContentBlocker.readDomains(ByteArrayInputStream(list.toByteArray())),
         )
-        // Past the cap a runaway list fails instead of growing without bound.
+    }
+
+    @Test fun stopsAtTheCapWithoutWaitingForALineBreak() {
+        val body = SingleLine(8 * 1024 * 1024)
         assertThrows(IllegalStateException::class.java) {
-            ContentBlocker.readDomains(BufferedReader(StringReader(list)), maxBytes = 40)
+            ContentBlocker.readDomains(body, maxBytes = 64 * 1024)
+        }
+        // The cap is enforced while reading, so only a buffer worth of bytes was ever held.
+        assertTrue("served ${body.served}", body.served < 1024 * 1024)
+    }
+
+    @Test fun theCapCountsDecompressedBytes() {
+        // A small gzip body that unpacks to 4 MB: its declared length says nothing about the real size.
+        val gz = ByteArrayOutputStream().also { bytes ->
+            GZIPOutputStream(bytes).use { out ->
+                repeat(256) { out.write(ByteArray(16 * 1024) { 'a'.code.toByte() }) }
+            }
+        }.toByteArray()
+        assertThrows(IllegalStateException::class.java) {
+            ContentBlocker.readDomains(GZIPInputStream(ByteArrayInputStream(gz)), maxBytes = 256L * 1024)
         }
     }
 
@@ -54,5 +74,20 @@ class ContentBlockerTest {
         assertFalse(ContentBlocker.isThirdParty("cdn.example.com", "www.example.com"))
         assertTrue(ContentBlocker.isThirdParty("ads.tracker.net", "www.example.com"))
         assertFalse(ContentBlocker.isThirdParty("ads.tracker.net", ""))
+    }
+
+    /** Ends only when its budget runs out and never sends a line break, so the whole body is one line. */
+    private class SingleLine(private val total: Int) : InputStream() {
+        var served = 0
+
+        override fun read(): Int = if (served < total) { served++; 'a'.code } else -1
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = minOf(len, total - served)
+            if (n <= 0) return -1
+            b.fill('a'.code.toByte(), off, off + n)
+            served += n
+            return n
+        }
     }
 }
