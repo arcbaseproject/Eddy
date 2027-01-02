@@ -47,7 +47,8 @@ class YouTubeAdTimerTest {
 
     @After fun stop() {
         view?.let { web -> instrumentation.runOnMainSync { web.destroy() } }
-        fixture.close()
+        // An unsupported DOCUMENT_START_SCRIPT skips the test in @Before, which leaves the fixture unset.
+        if (::fixture.isInitialized) fixture.close()
     }
 
     @Test fun restoresTheNewAdVideoAfterTwoAdsInARow() = withScriptPage { web ->
