@@ -1,0 +1,3 @@
+* Ahora puedes tener dos cuentas abiertas en el mismo sitio. Abre el menú y elige Pestaña de segunda cuenta, que guarda sus propias sesiones. Los marcadores, el historial y las contraseñas se comparten.
+* Eddy ahora oculta muchos de los espacios vacíos que dejan los anuncios bloqueados. Empieza cuando se actualicen tus listas de filtros.
+* Ahora se rechazan las listas de filtros demasiado grandes, para que una lista dañada no ralentice Eddy.
