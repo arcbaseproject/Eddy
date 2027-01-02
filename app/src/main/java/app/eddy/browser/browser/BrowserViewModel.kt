@@ -914,9 +914,8 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app), Br
         // ponytail: the live DOM, not the raw response, so script changes show; fetch the URL if exact bytes matter.
         val js = "(document.doctype?new XMLSerializer().serializeToString(document.doctype)+'\\n':'')+document.documentElement.outerHTML"
         view.evaluateJavascript(js) { raw ->
-            // The ad-hiding style is ours, not the site's.
+            // Element hiding is an adopted stylesheet, so there is no style node of ours to take out here.
             val text = runCatching { JSONObject("{\"t\":$raw}").getString("t") }.getOrNull()
-                ?.replace("<style>${WebViewFactory.COSMETIC_CSS}</style>", "")
             if (text.isNullOrEmpty()) return@evaluateJavascript snackbar(str(R.string.could_not_read_page_source))
             openSource = OpenSource(tab.url, text, Screen.BROWSER)
             screen = Screen.SOURCE

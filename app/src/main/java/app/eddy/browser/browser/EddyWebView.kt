@@ -25,7 +25,7 @@ class EddyWebView(private val ctx: MutableContextWrapper) : WebView(ctx) {
     var youtubeScript: ScriptHandler? = null
     /** Element hiding from the filter lists, registered for the host in [cosmeticKey]. */
     var cosmeticSiteScript: ScriptHandler? = null
-    /** The `:has()` rules, in a node of their own so a selector this WebView cannot parse drops only itself. */
+    /** The `:has()` rules, in a stylesheet of their own so a selector this WebView cannot parse drops only itself. */
     var cosmeticHasScript: ScriptHandler? = null
     /** Host and rule generation [cosmeticSiteScript] was registered for; null while nothing is registered. */
     var cosmeticKey: String? = null
