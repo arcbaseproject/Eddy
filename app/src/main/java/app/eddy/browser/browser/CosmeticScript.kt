@@ -16,6 +16,11 @@ import java.util.Base64
  * slots; adopted stylesheets are not checked by that directive. It also places them after the page's own
  * sheets, so `display:none!important` wins even where the page sets it too.
  *
+ * The sheets belong to the document, not to us: a page that assigns `document.adoptedStyleSheets` without
+ * keeping the entries already there drops them, and no script of ours can prevent that. The next rule set,
+ * or the next navigation, adopts them again; wrapping the setter would buy the start-up case only, at the
+ * price of a patched spec API on every page, and would still miss in-place changes such as `splice`.
+ *
  * There is no style-element fallback: a WebView that runs a document-start script at all is 88 or newer,
  * and this API has been in Chromium since 73.
  *

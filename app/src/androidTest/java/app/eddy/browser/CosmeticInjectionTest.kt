@@ -9,6 +9,7 @@ import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.eddy.browser.browser.CosmeticScript
+import app.eddy.browser.browser.WebViewFactory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -32,6 +33,7 @@ class CosmeticInjectionTest {
 
     private val page = "<!doctype html><title>Ads</title>" +
         "<div id='ad-slot' class='go-ad-slot'>Ad</div>" +
+        "<div id='builtin-slot' class='ad-slot'>Ad</div>" + // matched by the built-in selectors, not by a list
         "<div id='wrap'><span id='child'>text</span></div>" +
         "<div id='quoted' data-note=\"it's\">quoted</div>" +
         "<div id='content'>Content</div>"
@@ -180,16 +182,21 @@ class CosmeticInjectionTest {
     }
 
     @Test fun givesTheSheetBackWhenThePageThrowsItAway() {
-        // A page that replaces the array instead of appending to it takes our sheet out. The next rule set
-        // adopts a new one, so the loss lasts only until then - not until the page is reloaded.
+        // A page that replaces the array instead of appending to it takes our sheets out. The next rule set
+        // adopts new ones, so the loss lasts only until then - not until the page is reloaded.
         open(null, null, "127.0.0.1")
         paint("#ad-slot{display:none!important}", null, "127.0.0.1")
         assertEquals("none", display("ad-slot"))
+        assertEquals("none", display("builtin-slot"))
         js("(function(){document.adoptedStyleSheets=[];return 'ok'})()")
         assertNotEquals("none", display("ad-slot"))
+        assertNotEquals("none", display("builtin-slot"))
         paint("#ad-slot{display:none!important}", null, "127.0.0.1")
         assertEquals("1", ownedSheets("cosmetic"))
+        // The built-in sheet is registered at page start only, so this repaint is the one path back for it.
+        assertEquals("1", ownedSheets("builtin"))
         assertEquals("none", display("ad-slot"))
+        assertEquals("none", display("builtin-slot"))
     }
 
     @Test fun appliesToTheNextNavigationAsWell() {
@@ -232,7 +239,9 @@ class CosmeticInjectionTest {
     private fun register(css: String?, cssHas: String?, host: String) {
         instrumentation.runOnMainSync {
             val w = view!!
-            // The two rule sets live in stylesheets of their own, exactly as the browser registers them.
+            // The three rule sets live in stylesheets of their own, exactly as the browser registers them.
+            CosmeticScript.builtIn(WebViewFactory.COSMETIC_CSS)
+                ?.let { scripts += WebViewCompat.addDocumentStartJavaScript(w, it, setOf("*")) }
             CosmeticScript.wrap(css, host)?.let { scripts += WebViewCompat.addDocumentStartJavaScript(w, it, setOf("*")) }
             CosmeticScript.wrapHas(cssHas, host)?.let { scripts += WebViewCompat.addDocumentStartJavaScript(w, it, setOf("*")) }
         }
@@ -264,7 +273,11 @@ class CosmeticInjectionTest {
      * were still being parsed while the page loaded. The scripts are the ones the document-start path registers.
      */
     private fun paint(css: String?, cssHas: String?, host: String) {
-        listOfNotNull(CosmeticScript.paint(css, host), CosmeticScript.paintHas(cssHas, host)).forEach { js(it) }
+        listOfNotNull(
+            CosmeticScript.builtIn(WebViewFactory.COSMETIC_CSS),
+            CosmeticScript.paint(css, host),
+            CosmeticScript.paintHas(cssHas, host),
+        ).forEach { js(it) }
     }
 
     private fun display(id: String): String = js("getComputedStyle(document.getElementById('$id')).display")

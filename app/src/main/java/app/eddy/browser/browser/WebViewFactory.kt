@@ -297,6 +297,9 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         if (mayRegisterCosmeticFor(view.cosmeticKey, siteHost)) applyCosmetic(view, active, siteHost)
         val css = if (active) host.blocker.cosmeticCss(siteHost) else null
         val cssHas = if (active) host.blocker.cosmeticCssHas(siteHost) else null
+        // The built-in sheet is registered at page start only, so a page that replaces document.adoptedStyleSheets
+        // would not get it back at all; the script finds its sheet by the marker or adopts a new one.
+        if (active) view.evaluateJavascript(BUILT_IN_SCRIPT, null)
         CosmeticScript.paint(css, siteHost)?.let { view.evaluateJavascript(it, null) }
         CosmeticScript.paintHas(cssHas, siteHost)?.let { view.evaluateJavascript(it, null) }
     }
