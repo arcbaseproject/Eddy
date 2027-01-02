@@ -16,7 +16,9 @@ internal object YouTubeAds {
      * `adClientParams.isAd`: the mobile app keeps drawing its "Sponsored" chrome as soon as `adClientParams`
      * exists, and an emptied item would still take a place in the "1 of N" counter and in snap scrolling.
      * Ads that still get through are muted and fast-forwarded: seeking past them would skip the video too
-     * when the ad is stitched into the stream.
+     * when the ad is stitched into the stream. A second ad can reuse the player slot with a fresh video
+     * element; the remembered element is restored before the new one is recorded, otherwise it would stay
+     * muted and fast-forwarded on its own.
      */
     const val SCRIPT =
         "(function(){var K=['adPlacements','adSlots','playerAds'];" +
@@ -30,8 +32,9 @@ internal object YouTubeAds {
             "var jp=JSON.parse;JSON.parse=function(){return p(jp.apply(this,arguments))};" +
             "var rj=Response.prototype.json;Response.prototype.json=function(){return rj.apply(this,arguments).then(p)};" +
             "var r;try{Object.defineProperty(window,'ytInitialPlayerResponse',{configurable:true,get:function(){return r},set:function(v){r=p(v)}})}catch(e){}" +
-            "var s=null;setInterval(function(){var v=document.querySelector('.ad-showing video');" +
-            "if(v){if(!s)s={v:v,m:v.muted,r:v.playbackRate};v.muted=true;v.playbackRate=16;" +
-            "var b=document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');if(b)b.click()}" +
-            "else if(s){s.v.muted=s.m;s.v.playbackRate=s.r;s=null}},300)})()"
+            "var s=null;function u(){if(s){s.v.muted=s.m;s.v.playbackRate=s.r;s=null}}" +
+            "setInterval(function(){var v=document.querySelector('.ad-showing video');" +
+            "if(!v)return u();if(s&&s.v!==v)u();" +
+            "if(!s)s={v:v,m:v.muted,r:v.playbackRate};v.muted=true;v.playbackRate=16;" +
+            "var b=document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');if(b)b.click()},300)})()"
 }
