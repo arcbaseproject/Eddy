@@ -32,7 +32,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-class ClosedTab(val url: String, val title: String, var state: Bundle?)
+class ClosedTab(val url: String, val title: String, val second: Boolean, var state: Bundle?)
 
 /**
  * Owns every tab and decides which ones keep a live WebView. Only a few WebViews stay alive; the
@@ -70,8 +70,11 @@ class TabManager(
 
     // ---- creation / selection -------------------------------------------------------------
 
-    fun newTab(url: String = "", incognito: Boolean = false, select: Boolean = true, opener: BrowserTab? = null, group: String? = opener?.group): BrowserTab {
-        val tab = BrowserTab(incognito = incognito, initialUrl = url).also { it.openerId = opener?.id; it.group = group }
+    fun newTab(
+        url: String = "", incognito: Boolean = false, select: Boolean = true, opener: BrowserTab? = null, group: String? = opener?.group,
+        second: Boolean = !incognito && opener?.second == true,
+    ): BrowserTab {
+        val tab = BrowserTab(incognito = incognito, second = second, initialUrl = url).also { it.openerId = opener?.id; it.group = group }
         if (incognito && tabs.none { it.incognito }) factory().startIncognitoSession()
         val at = opener?.let { tabs.indexOf(it) + 1 }?.takeIf { it > 0 } ?: tabs.size
         tabs.add(at, tab)
@@ -164,7 +167,7 @@ class TabManager(
 
     fun createPopup(parent: BrowserTab, resultMsg: Message): Boolean {
         val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
-        val tab = BrowserTab(incognito = parent.incognito, initialUrl = "about:blank").also { it.openerId = parent.id; it.popup = true; it.group = parent.group }
+        val tab = BrowserTab(incognito = parent.incognito, second = parent.second, initialUrl = "about:blank").also { it.openerId = parent.id; it.popup = true; it.group = parent.group }
         tabs.add(tabs.indexOf(parent) + 1, tab)
         val view = factory().create(tab)
         tab.painted = false
@@ -239,7 +242,7 @@ class TabManager(
     fun restoreClosed(): BrowserTab? {
         val c = closed.removeFirstOrNull() ?: return null
         closedCount = closed.size
-        val tab = BrowserTab(initialUrl = c.url, initialTitle = c.title)
+        val tab = BrowserTab(second = c.second, initialUrl = c.url, initialTitle = c.title)
         tab.savedState = c.state
         tabs.add(tab)
         select(tab)
@@ -250,7 +253,7 @@ class TabManager(
     private fun rememberClosed(tab: BrowserTab) {
         // saveState must run on the main thread; the persisted copy is read off it and filled in after.
         val live = tab.webView?.let { v -> Bundle().also { v.saveState(it) } } ?: tab.savedState
-        val entry = ClosedTab(tab.url, tab.title, live)
+        val entry = ClosedTab(tab.url, tab.title, tab.second, live)
         closed.addFirst(entry)
         while (closed.size > MAX_CLOSED) closed.removeLast()
         closedCount = closed.size
@@ -362,7 +365,7 @@ class TabManager(
         val index = JSONObject().put("selected", selectedNormal).put(
             "tabs",
             JSONArray().also { arr ->
-                normal.forEach { arr.put(JSONObject().put("id", it.id).put("url", it.url).put("title", it.title).put("group", it.group)) }
+                normal.forEach { arr.put(JSONObject().put("id", it.id).put("url", it.url).put("title", it.title).put("group", it.group).put("second", it.second)) }
             },
         ).toString()
         val ids = normal.map { it.id }.toSet()
@@ -387,7 +390,7 @@ class TabManager(
             val id = o.optString("id").takeIf { it.matches(Regex("[a-fA-F0-9-]{36}")) } ?: continue
             if (tabs.any { it.id == id }) continue
             tabs.add(
-                BrowserTab(id = id, initialUrl = o.optString("url"), initialTitle = o.optString("title"))
+                BrowserTab(id = id, second = o.optBoolean("second") && factory().incognitoIsolated, initialUrl = o.optString("url"), initialTitle = o.optString("title"))
                     .also { it.hasPersistedState = File(stateDir, "$id.bin").exists(); it.group = o.optString("group").ifEmpty { null } },
             )
         }

@@ -54,6 +54,7 @@ class DownloadRequest(
     val incognito: Boolean = false,
     /** Cookie header for [url], taken from the tab's own jar. Incognito has a separate one. */
     val cookie: String = "",
+    val second: Boolean = false,
 )
 
 /** Momentary progress that is too chatty to write to the database. */
@@ -68,8 +69,8 @@ class DownloadEngine(
     private val scope: CoroutineScope,
     private val dao: DownloadDao,
     private val settings: () -> Settings,
-    /** Cookie header for a normal-profile URL, so a download resumed after a restart still signs in. */
-    private val profileCookie: (String) -> String = { "" },
+    /** Cookie header for a URL from the normal or second account jar, so a download resumed after a restart still signs in. */
+    private val profileCookie: (url: String, second: Boolean) -> String = { _, _ -> "" },
 ) {
     private val partDir = File(context.filesDir, "downloads").apply { mkdirs() }
     private class Transfer(val job: Job, val settled: CompletableDeferred<Unit> = CompletableDeferred())
@@ -113,7 +114,7 @@ class DownloadEngine(
                 DownloadEntity(
                     url = request.url, fileName = name, mimeType = DownloadNames.typeFor(name, request.mimeType),
                     totalBytes = request.contentLength, userAgent = request.userAgent, referer = request.referer,
-                    incognito = request.incognito,
+                    incognito = request.incognito, second = request.second,
                 ),
             )
             if (request.cookie.isNotEmpty()) cookies[id] = hostOf(request.url) to request.cookie
@@ -223,7 +224,7 @@ class DownloadEngine(
         val d = DownloadEntity(
             id = id, url = request.url, mimeType = request.mimeType, userAgent = request.userAgent, referer = request.referer,
             fileName = sanitize(DownloadNames.forDownload(request.url, request.contentDisposition, request.mimeType)),
-            incognito = request.incognito,
+            incognito = request.incognito, second = request.second,
         )
         if (request.cookie.isNotEmpty()) cookies[id] = hostOf(request.url) to request.cookie
         try {
@@ -362,7 +363,7 @@ class DownloadEngine(
         if (d.userAgent.isNotBlank()) conn.setRequestProperty("User-Agent", d.userAgent)
         DownloadPolicy.referrerFor(d.referer, url)?.let { conn.setRequestProperty("Referer", it) }
         val cookie = cookies[d.id]?.takeIf { it.first == hostOf(url) }?.second
-            ?: if (!d.incognito) runCatching { profileCookie(url) }.getOrNull().orEmpty() else ""
+            ?: if (!d.incognito) runCatching { profileCookie(url, d.second) }.getOrNull().orEmpty() else ""
         if (cookie.isNotEmpty()) conn.setRequestProperty("Cookie", cookie)
         if (offset > 0) {
             conn.setRequestProperty("Range", "bytes=$offset-")

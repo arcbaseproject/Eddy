@@ -176,6 +176,7 @@
     <string name="print">Imprimir</string>
     <string name="new_tab">Pestaña nueva</string>
     <string name="new_incognito_tab">Pestaña de incógnito nueva</string>
+    <string name="second_account_tab">Pestaña de segunda cuenta</string>
     <string name="reopen_closed_tab">Reabrir pestaña cerrada</string>
     <string name="desktop_site">Versión para ordenador</string>
     <string name="full_screen">Pantalla completa</string>

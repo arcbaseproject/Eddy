@@ -176,6 +176,7 @@
     <string name="print">Imprimer</string>
     <string name="new_tab">Nouvel onglet</string>
     <string name="new_incognito_tab">Nouvel onglet privé</string>
+    <string name="second_account_tab">Onglet second compte</string>
     <string name="reopen_closed_tab">Rouvrir l’onglet fermé</string>
     <string name="desktop_site">Version ordinateur</string>
     <string name="full_screen">Plein écran</string>

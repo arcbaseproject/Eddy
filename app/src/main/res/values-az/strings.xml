@@ -175,6 +175,7 @@
     <string name="print">Çap et</string>
     <string name="new_tab">Yeni tab</string>
     <string name="new_incognito_tab">Yeni gizli tab</string>
+    <string name="second_account_tab">İkinci hesab tabı</string>
     <string name="reopen_closed_tab">Bağlanmış tabı yenidən aç</string>
     <string name="desktop_site">Masaüstü versiya</string>
     <string name="full_screen">Tam ekran</string>

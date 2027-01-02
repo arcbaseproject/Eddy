@@ -8,9 +8,11 @@ import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
 import androidx.webkit.WebStorageCompat
+import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.eddy.browser.AppContainer
 import app.eddy.browser.EddyApp
+import app.eddy.browser.browser.WebViewFactory
 import app.eddy.browser.data.models.DataType
 import app.eddy.browser.data.models.Settings
 import kotlinx.coroutines.CompletableDeferred
@@ -109,17 +111,12 @@ suspend fun clearBrowsingData(
             }
         },
         clearCookies = {
-            CookieManager.getInstance().apply { removeAllCookies(null); flush() }
-            WebStorage.getInstance().deleteAllData()
-            // deleteAllData leaves service workers and their caches behind.
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
-                val done = CompletableDeferred<Unit>()
-                WebStorageCompat.deleteBrowsingData(WebStorage.getInstance()) { done.complete(Unit) }
-                if (await) withTimeoutOrNull(5_000) { done.await() }
-            }
+            clearSiteStorage(CookieManager.getInstance(), WebStorage.getInstance(), await)
+            WebViewFactory.secondProfile()?.let { clearSiteStorage(it.cookieManager, it.webStorage, await) }
         },
         clearCache = {
             if (webView != null) webView.clearCache(true) else WebView(context).apply { clearCache(true); destroy() }
+            WebViewFactory.secondProfile()?.let { WebView(context).apply { WebViewCompat.setProfile(this, it.name); clearCache(true); destroy() } }
             withContext(Dispatchers.IO) { container.favicons.clear() }
             container.thumbnails.clear()
         },
@@ -127,6 +124,18 @@ suspend fun clearBrowsingData(
         clearSiteSettings = { withContext(Dispatchers.IO) { container.sites.resetAllNow() } },
         clearPasswords = { withContext(Dispatchers.IO) { container.passwords.deleteAllNow() } },
     )
+}
+
+private suspend fun clearSiteStorage(cookies: CookieManager, storage: WebStorage, await: Boolean) {
+    cookies.removeAllCookies(null)
+    cookies.flush()
+    storage.deleteAllData()
+    // deleteAllData leaves service workers and their caches behind.
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
+        val done = CompletableDeferred<Unit>()
+        WebStorageCompat.deleteBrowsingData(storage) { done.complete(Unit) }
+        if (await) withTimeoutOrNull(5_000) { done.await() }
+    }
 }
 
 internal suspend fun clearSelectedData(

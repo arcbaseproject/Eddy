@@ -175,6 +175,7 @@
     <string name="print">Drucken</string>
     <string name="new_tab">Neuer Tab</string>
     <string name="new_incognito_tab">Neuer Inkognito-Tab</string>
+    <string name="second_account_tab">Tab für Zweitkonto</string>
     <string name="reopen_closed_tab">Geschlossenen Tab wieder öffnen</string>
     <string name="desktop_site">Desktopversion</string>
     <string name="full_screen">Vollbild</string>

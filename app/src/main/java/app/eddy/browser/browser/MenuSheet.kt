@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.rounded.ChromeReaderMode
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.SwitchAccount
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.DesktopWindows
@@ -131,6 +132,7 @@ fun MenuSheet(vm: BrowserViewModel, tab: BrowserTab?, bookmarked: Boolean, hidde
         item(MenuItem.Print, Icons.Rounded.Print, webPage, healthy, click = act { vm.printPage() })
         item(MenuItem.NewTab, Icons.Rounded.Add, click = act { vm.newTab() })
         item(MenuItem.NewIncognitoTab, Icons.Rounded.VisibilityOff, click = act { vm.newTab(incognito = true) })
+        item(MenuItem.SecondAccountTab, Icons.Rounded.SwitchAccount, vm.incognitoIsolated, click = act { vm.newTab(incognito = false, second = true) })
         item(MenuItem.ReopenClosedTab, Icons.Rounded.Restore, vm.tabs.closedCount > 0, click = act { vm.restoreClosedTab() })
         item(MenuItem.DesktopSite, Icons.Rounded.DesktopWindows, webPage, ready, tab?.desktopActive == true, click = act { vm.toggleDesktop() })
         item(MenuItem.FullScreen, Icons.Rounded.Fullscreen, webPage, active = vm.fullscreen, click = act { vm.toggleFullscreen() })
@@ -287,6 +289,7 @@ private enum class MenuItem(val label: Int, val section: Section) {
     Print(R.string.print, Section.Quick),
     NewTab(R.string.new_tab, Section.Tabs),
     NewIncognitoTab(R.string.new_incognito_tab, Section.Tabs),
+    SecondAccountTab(R.string.second_account_tab, Section.Tabs),
     ReopenClosedTab(R.string.reopen_closed_tab, Section.Tabs),
     DesktopSite(R.string.desktop_site, Section.Page),
     FullScreen(R.string.full_screen, Section.Page),

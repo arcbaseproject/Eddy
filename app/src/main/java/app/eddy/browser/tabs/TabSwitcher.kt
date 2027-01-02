@@ -41,6 +41,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.SwitchAccount
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -339,6 +340,7 @@ private fun TabCard(vm: BrowserViewModel, tab: BrowserTab, selected: Boolean, co
                     Text(if (tab.isHome) str(R.string.start_page) else tab.url, style = MaterialTheme.typography.bodySmall,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+                if (tab.second) Icon(Icons.Rounded.SwitchAccount, str(R.string.second_account_tab), Modifier.size(18.dp), tint = scheme.tertiary)
                 EddyIconButton(if (tab.group == null) Icons.Rounded.FolderOpen else Icons.Rounded.Folder,
                     str(R.string.move_tab_to_folder, title), onFolder)
                 EddyIconButton(Icons.Rounded.Close, str(R.string.close, title), { haptics.confirm(); vm.closeTab(tab) })
@@ -347,6 +349,7 @@ private fun TabCard(vm: BrowserViewModel, tab: BrowserTab, selected: Boolean, co
                     if (tab.isHome) Icon(Icons.Rounded.Home, null, Modifier.size(20.dp), tint = scheme.primary)
                     else SiteIcon(tab.host, size = 20.dp, live = tab.favicon)
                     Text(title, Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (tab.second) Icon(Icons.Rounded.SwitchAccount, str(R.string.second_account_tab), Modifier.size(18.dp), tint = scheme.tertiary)
                     EddyIconButton(Icons.Rounded.Close, str(R.string.close, title), { haptics.confirm(); vm.closeTab(tab) }, Modifier.size(40.dp))
                 }
                 preview(Modifier.fillMaxWidth().height(thumbHeight))
