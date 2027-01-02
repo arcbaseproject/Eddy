@@ -1,6 +1,7 @@
 package app.eddy.browser
 
 import app.eddy.browser.browser.CosmeticScript
+import app.eddy.browser.browser.WebViewFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -39,10 +40,20 @@ class CosmeticScriptTest {
         assertTrue(script.contains("location.hostname.endsWith('.golem.de')"))
     }
 
-    @Test fun appendsToHeadOrRoot() {
+    @Test fun adoptsASheetInsteadOfAStyleNode() {
+        // A style element is dropped by any page whose CSP names style-src without 'unsafe-inline';
+        // a constructed stylesheet is not.
         val script = CosmeticScript.wrap(".x{display:none!important}", "golem.de")!!
-        assertTrue(script.contains("document.head||document.documentElement"))
-        assertTrue(script.contains("createElement('style')"))
+        assertTrue(script.contains("document.adoptedStyleSheets"))
+        assertTrue(script.contains("replaceSync"))
+        assertFalse("a style node would not survive a strict CSP", "createElement('style')" in script)
+    }
+
+    @Test fun findsItsOwnSheetAgainAndReplacesTheRules() {
+        // A cold start installs several rule sets in a row, so the second run must reuse its sheet.
+        val script = CosmeticScript.wrap(".x{display:none!important}", "golem.de")!!
+        assertTrue(script.contains("eddy==='cosmetic'"))
+        assertFalse("nothing is appended to the document any more", "appendChild" in script)
     }
 
     @Test fun rejectsWhatCannotBeInjected() {
@@ -55,15 +66,24 @@ class CosmeticScriptTest {
     }
 
     @Test fun paintsNothingAsARemovalButRegistersNothing() {
-        // Document start has nothing to register when the lists hold nothing; a repaint has to take the node out,
+        // Document start has nothing to register when the lists hold nothing; a repaint has to drop the sheet,
         // otherwise a rule from a list the user just disabled keeps hiding elements.
         assertNull(CosmeticScript.wrap(null, "golem.de"))
         val removal = CosmeticScript.paint(null, "golem.de")!!
-        assertTrue(removal.contains("querySelector('style[data-eddy=cosmetic]')"))
-        assertTrue(removal.contains("s.remove()"))
+        assertTrue(removal.contains("document.adoptedStyleSheets"))
+        assertTrue(removal.contains("eddy==='cosmetic'"))
         assertTrue(removal.contains("location.hostname==='golem.de'"))
         // The two rule sets clear independently of each other.
-        assertTrue(CosmeticScript.paintHas(null, "golem.de")!!.contains("style[data-eddy=cosmetic-has]"))
+        assertTrue(CosmeticScript.paintHas(null, "golem.de")!!.contains("eddy==='cosmetic-has'"))
+    }
+
+    @Test fun builtInRulesNeedNoHostGuard() {
+        // The built-in selectors are ours, not a site's: they apply everywhere, and they need a sheet of
+        // their own so a rule set from the lists can replace itself without touching them.
+        val script = CosmeticScript.builtIn(WebViewFactory.COSMETIC_CSS)!!
+        assertEquals(WebViewFactory.COSMETIC_CSS, payload(script))
+        assertFalse("the built-in sheet applies to every host", "location.hostname" in script)
+        assertTrue(script.contains("eddy==='builtin'"))
     }
 
     @Test fun capsThePayload() {

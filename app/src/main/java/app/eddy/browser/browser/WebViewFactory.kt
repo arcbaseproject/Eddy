@@ -252,7 +252,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
     private fun applyCosmetic(view: EddyWebView, active: Boolean, siteHost: String) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         if (active && view.cosmeticScript == null) {
-            view.cosmeticScript = WebViewCompat.addDocumentStartJavaScript(view, COSMETIC_SCRIPT, setOf("*"))
+            view.cosmeticScript = WebViewCompat.addDocumentStartJavaScript(view, BUILT_IN_SCRIPT, setOf("*"))
             view.youtubeScript = WebViewCompat.addDocumentStartJavaScript(view, YouTubeAds.SCRIPT, YouTubeAds.ORIGINS)
         } else if (!active && view.cosmeticScript != null) {
             view.cosmeticScript?.remove()
@@ -297,6 +297,9 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         if (mayRegisterCosmeticFor(view.cosmeticKey, siteHost)) applyCosmetic(view, active, siteHost)
         val css = if (active) host.blocker.cosmeticCss(siteHost) else null
         val cssHas = if (active) host.blocker.cosmeticCssHas(siteHost) else null
+        // The built-in sheet is registered at page start only, so a page that replaces document.adoptedStyleSheets
+        // would not get it back at all; the script finds its sheet by the marker or adopts a new one.
+        if (active) view.evaluateJavascript(BUILT_IN_SCRIPT, null)
         CosmeticScript.paint(css, siteHost)?.let { view.evaluateJavascript(it, null) }
         CosmeticScript.paintHas(cssHas, siteHost)?.let { view.evaluateJavascript(it, null) }
     }
@@ -466,16 +469,19 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
          * Generic ad-slot selectors, kept deliberately narrow: every one names advertising outright,
          * so a false positive hides only a slot the request blocker has already emptied.
          */
-        const val COSMETIC_CSS =
+        internal const val COSMETIC_CSS =
             ".adsbygoogle,ins.adsbygoogle,[id^=\"google_ads_iframe\"],[id^=\"div-gpt-ad\"],[id^=\"google_ads_\"]," +
                 "iframe[src*=\"doubleclick.net\"],iframe[src*=\"googlesyndication.com\"],iframe[src*=\"adnxs.com\"]," +
                 "iframe[src*=\"amazon-adsystem.com\"],.ad-slot,.ad-banner,.ad-container,.ad-wrapper,.ad-placeholder," +
                 ".adsbox,.advertisement,.advert-container,.sponsored-ad,.banner-ads,[data-ad-slot],[data-ad-client]," +
                 "[aria-label=\"advertisement\" i]{display:none!important}"
-        /** Injected before the document parses so slots never flash into view. */
-        private const val COSMETIC_SCRIPT =
-            "(function(){var s=document.createElement('style');s.textContent='" + COSMETIC_CSS + "';" +
-                "(document.head||document.documentElement).appendChild(s)})()"
+        /**
+         * Injected before the document parses so slots never flash into view. It is a constant far below the
+         * injection cap, so it cannot be missing.
+         */
+        private val BUILT_IN_SCRIPT: String = requireNotNull(CosmeticScript.builtIn(COSMETIC_CSS)) {
+            "the built-in stylesheet has to fit the injection cap"
+        }
         /**
          * Sets this frame's media to the posted speed, or seeks its started videos by the posted seconds,
          * and passes the message on to its own child frames.
