@@ -38,7 +38,12 @@ class CosmeticInjectionTest {
 
     @Before fun setUp() {
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
-        fixture = HttpFixture(routes = mapOf("/ads" to HttpFixture.Page(page), "/other" to HttpFixture.Page(page)))
+        fixture = HttpFixture(routes = mapOf(
+            "/ads" to HttpFixture.Page(page),
+            "/other" to HttpFixture.Page(page),
+            // A page that forbids inline styles: any style element we add there is dropped by the CSP.
+            "/strict" to HttpFixture.Page(page, headers = mapOf("Content-Security-Policy" to "style-src 'self'")),
+        ))
     }
 
     @After fun tearDown() {
@@ -71,7 +76,7 @@ class CosmeticInjectionTest {
         assertNotEquals("none", display("content"))
     }
 
-    @Test fun hasRulesHideTheParentFromTheirOwnNode() {
+    @Test fun hasRulesHideTheParentFromTheirOwnSheet() {
         // The index emits one rule per selector, so a selector this WebView cannot parse only drops its own rule.
         open(
             "#ad-slot{display:none!important}",
@@ -103,24 +108,24 @@ class CosmeticInjectionTest {
         assertEquals("none", display("ad-slot"))
     }
 
-    @Test fun paintingTwiceKeepsOneNodeAndTheNewestRules() {
+    @Test fun paintingTwiceKeepsOneSheetAndTheNewestRules() {
         // A cold start installs several rule sets in a row, and each one paints again.
         open(null, null, "127.0.0.1")
         paint("#ad-slot{display:none!important}", null, "127.0.0.1")
         paint("#wrap{display:none!important}", null, "127.0.0.1")
-        assertEquals("1", styleNodes("cosmetic"))
+        assertEquals("1", ownedSheets("cosmetic"))
         assertEquals("none", display("wrap"))
-        // The node is replaced, not appended to: the first rule no longer applies.
+        // The sheet is replaced, not added to: the first rule no longer applies.
         assertNotEquals("none", display("ad-slot"))
     }
 
-    @Test fun paintingNothingRemovesTheNode() {
-        // A list the user turns off, or the site's blocking switch: the rules are gone, so the node has to go.
+    @Test fun paintingNothingRemovesTheSheet() {
+        // A list the user turns off, or the site's blocking switch: the rules are gone, so the sheet has to go.
         open(null, null, "127.0.0.1")
         paint("#ad-slot{display:none!important}", null, "127.0.0.1")
         assertEquals("none", display("ad-slot"))
         paint(null, null, "127.0.0.1")
-        assertEquals("0", styleNodes("cosmetic"))
+        assertEquals("0", ownedSheets("cosmetic"))
         assertNotEquals("none", display("ad-slot"))
     }
 
@@ -130,12 +135,60 @@ class CosmeticInjectionTest {
         assertNotEquals("none", display("ad-slot"))
     }
 
-    @Test fun hasRulesPaintIntoTheirOwnNode() {
+    @Test fun hasRulesPaintIntoTheirOwnSheet() {
         open(null, null, "127.0.0.1")
         paint("#ad-slot{display:none!important}", "#wrap:has(#child){display:none!important}", "127.0.0.1")
-        assertEquals("1", styleNodes("cosmetic"))
-        assertEquals("1", styleNodes("cosmetic-has"))
+        assertEquals("1", ownedSheets("cosmetic"))
+        assertEquals("1", ownedSheets("cosmetic-has"))
         assertEquals("none", display("wrap"))
+        assertEquals("none", display("ad-slot"))
+    }
+
+    @Test fun hidesOnAPageThatForbidsInlineStyles() {
+        // style-src without 'unsafe-inline' drops every style element added to the page, ours included.
+        // A constructed stylesheet is not checked by that directive, so the slot disappears here too.
+        open("#ad-slot{display:none!important}", null, "127.0.0.1", "/strict")
+        assertEquals("none", display("ad-slot"))
+        assertEquals("0", js("document.querySelectorAll('style').length"))
+        // The page is really under that policy: a style element added here has to stay without effect,
+        // otherwise this test would keep passing if the fixture ever stopped sending the header.
+        js("(function(){var s=document.createElement('style');s.textContent='#content{color:red}';" +
+            "document.head.appendChild(s);return 'ok'})()")
+        assertNotEquals("rgb(255, 0, 0)", js("getComputedStyle(document.getElementById('content')).color"))
+    }
+
+    @Test fun paintsIntoAPageThatForbidsInlineStyles() {
+        // The same for a rule set that arrives after the document started: that path goes through
+        // evaluateJavascript instead of a document-start script, and has to survive the CSP as well.
+        open(null, null, "127.0.0.1", "/strict")
+        assertNotEquals("none", display("ad-slot"))
+        paint("#ad-slot{display:none!important}", null, "127.0.0.1")
+        assertEquals("none", display("ad-slot"))
+    }
+
+    @Test fun keepsThePagesOwnSheets() {
+        // Replacing our sheet means rewriting the array; a sheet the page adopted itself has to stay,
+        // or the page would lose its own styles every time a rule set arrives.
+        open(null, null, "127.0.0.1")
+        js("(function(){var s=new CSSStyleSheet();s.replaceSync('#content{color:red}');" +
+            "document.adoptedStyleSheets=[s];return 'ok'})()")
+        paint("#ad-slot{display:none!important}", null, "127.0.0.1")
+        paint("#wrap{display:none!important}", null, "127.0.0.1")
+        assertEquals("1", ownedSheets("cosmetic"))
+        assertTrue(js("String(document.adoptedStyleSheets.length)").toInt() >= 2)
+        assertEquals("rgb(255, 0, 0)", js("getComputedStyle(document.getElementById('content')).color"))
+    }
+
+    @Test fun givesTheSheetBackWhenThePageThrowsItAway() {
+        // A page that replaces the array instead of appending to it takes our sheet out. The next rule set
+        // adopts a new one, so the loss lasts only until then - not until the page is reloaded.
+        open(null, null, "127.0.0.1")
+        paint("#ad-slot{display:none!important}", null, "127.0.0.1")
+        assertEquals("none", display("ad-slot"))
+        js("(function(){document.adoptedStyleSheets=[];return 'ok'})()")
+        assertNotEquals("none", display("ad-slot"))
+        paint("#ad-slot{display:none!important}", null, "127.0.0.1")
+        assertEquals("1", ownedSheets("cosmetic"))
         assertEquals("none", display("ad-slot"))
     }
 
@@ -179,7 +232,7 @@ class CosmeticInjectionTest {
     private fun register(css: String?, cssHas: String?, host: String) {
         instrumentation.runOnMainSync {
             val w = view!!
-            // The two rule sets live in nodes of their own, exactly as the browser registers them.
+            // The two rule sets live in stylesheets of their own, exactly as the browser registers them.
             CosmeticScript.wrap(css, host)?.let { scripts += WebViewCompat.addDocumentStartJavaScript(w, it, setOf("*")) }
             CosmeticScript.wrapHas(cssHas, host)?.let { scripts += WebViewCompat.addDocumentStartJavaScript(w, it, setOf("*")) }
         }
@@ -200,10 +253,10 @@ class CosmeticInjectionTest {
         assertTrue("page did not finish", finished.await(20, TimeUnit.SECONDS))
     }
 
-    private fun open(css: String?, cssHas: String?, host: String) {
+    private fun open(css: String?, cssHas: String?, host: String, path: String = "/ads") {
         openView()
         register(css, cssHas, host)
-        load("/ads")
+        load(path)
     }
 
     /**
@@ -216,7 +269,9 @@ class CosmeticInjectionTest {
 
     private fun display(id: String): String = js("getComputedStyle(document.getElementById('$id')).display")
 
-    private fun styleNodes(node: String): String = js("document.querySelectorAll('style[data-eddy=$node]').length")
+    /** The sheets we own for [node]: adopted sheets identify themselves, the page's own sheets do not. */
+    private fun ownedSheets(node: String): String =
+        js("document.adoptedStyleSheets.filter(function(s){return s.eddy==='$node'}).length")
 
     /** Runs [script] in the page and waits for its value, so no test has to sleep for anything. */
     private fun js(script: String): String {

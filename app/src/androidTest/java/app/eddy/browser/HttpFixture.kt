@@ -9,8 +9,8 @@ import java.util.concurrent.Executors
  * through [routes], so this class carries no site-specific knowledge.
  */
 class HttpFixture(tls: Boolean = false, private val routes: Map<String, Page> = emptyMap()) : AutoCloseable {
-    /** An extra loopback page: the exact body plus the content type it is served with. */
-    class Page(val body: String, val contentType: String = "text/html") {
+    /** An extra loopback page: the exact body, the content type and any headers it is served with. */
+    class Page(val body: String, val contentType: String = "text/html", val headers: Map<String, String> = emptyMap()) {
         companion object {
             /** A page the site would serve as JSON. */
             fun json(body: String) = Page(body, "application/json")
@@ -50,7 +50,8 @@ class HttpFixture(tls: Boolean = false, private val routes: Map<String, Page> = 
                         }
                         routes[path.substringBefore('?')]?.let { page ->
                             val bytes = page.body.toByteArray()
-                            it.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: ${page.contentType}\r\n" +
+                            val extra = page.headers.entries.joinToString("") { (name, value) -> "$name: $value\r\n" }
+                            it.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: ${page.contentType}\r\n$extra" +
                                 "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray())
                             it.getOutputStream().write(bytes)
                             return@use
