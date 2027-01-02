@@ -273,6 +273,10 @@ class BrowserAuditTest {
             await { runCatching { "\"second\":true" in index.readText() }.getOrDefault(false) }
 
             // A download that lost its in-memory cookie reads the jar it was started from.
+            // Other tests sign in to the PDF page with the first account.
+            val cleared = CountDownLatch(1)
+            main { android.webkit.CookieManager.getInstance().removeAllCookies { cleared.countDown() } }
+            assertTrue(cleared.await(5, TimeUnit.SECONDS))
             val target = File(instrumentation.targetContext.cacheDir, "second.pdf")
             javascript("document.cookie='pdfAuth=yes;path=/'")
             fun request(second: Boolean) = DownloadRequest(server.origin + "/report.pdf", "", "", "", "application/pdf", -1, second = second)

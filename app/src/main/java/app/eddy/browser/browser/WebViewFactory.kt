@@ -60,7 +60,7 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
     private val mainExecutor by lazy { java.util.concurrent.Executor { Handler(Looper.getMainLooper()).post(it) } }
     private val connectivity = appContext.getSystemService(ConnectivityManager::class.java)
     private val certificateExceptions = mutableSetOf<String>()
-    private var sslPreferencesCleared = false
+    private val sslClearedProfiles = mutableSetOf<String>()
 
     fun rememberCertificateException(url: String) { certificateExceptions.add(UrlUtils.host(url)) }
     fun hasCertificateException(url: String): Boolean = UrlUtils.host(url) in certificateExceptions
@@ -95,10 +95,9 @@ class WebViewFactory(private val appContext: Context, private val host: BrowserH
         val view = EddyWebView(MutableContextWrapper(activity ?: appContext))
         view.incognito = tab.incognito
         if (incognitoIsolated && (tab.incognito || tab.second)) WebViewCompat.setProfile(view, profileName(tab))
-        if (!sslPreferencesCleared) {
+        if (sslClearedProfiles.add(profileName(tab))) {
             // Chromium may outlive the previous ViewModel. Do not inherit untracked SSL decisions.
             view.clearSslPreferences()
-            sslPreferencesCleared = true
         }
 
         // Pages that set no background of their own must render like they do in any browser: dark text on white.
